@@ -413,7 +413,7 @@ function showUyl(id){
 const IG_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>';
 const PN={KL:'Kaleci',DF:'Defans',OS:'Orta saha',FV:'Forvet',AY:'Takımdan ayrıldı'};
 const IGDM='https://ig.me/m/futurekanarya';
-const FORM=/(^|\.)fkmac\.com$|\.netlify\.app$/.test(location.hostname);
+const FORM=false; // Cloudflare'de form altyapısı kurulunca açılacak; şimdilik Instagram mesajı
 function report(ctx){
   stack.push(['r',ctx]);const[k,a,b]=ctx.split('|');let title='Öneri / sorun bildir',subj='',extra='';
   if(k==='pos'){const cur=POS[a]||'OS';title='Mevki düzeltmesi öner';subj=`${b} · ${a} · Şu an: ${PN[cur]}`;
