@@ -324,13 +324,15 @@ def main():
                     if a[1] not in known_players and a[7]: rapor['yeni_oyuncu'].append(f'{cat} · {a[1]}')
             else:
                 # elle girilmiş eksik maç: TFF artık daha fazla bilgi veriyorsa kadro/kart/değişiklikleri ekle, golleri koru
+                snap = lambda: jd([cur, [g for g in DATA['G'] if g['m'] == mid], [c for c in DATA['C'] if c['m'] == mid], [a for a in DATA['A'] if a[0] == mid]])
+                before = snap()
                 hasA = any(a[0] == mid for a in DATA['A'])
                 igG = [g for g in DATA['G'] if g['m'] == mid]
                 if not A and not (G and not igG):
                     if M['st'] != 'Tam': rapor['eksik'].append(label + f": {cur['st']} (TFF'de hâlâ eksik)")
                     continue
                 if A and not hasA:
-                    DATA['A'] += A; changed = True
+                    DATA['A'] += A
                     if not any(c['m'] == mid for c in DATA['C']): DATA['C'] += C
                 tff_fb = sorted(g['p'] for g in G if g['fb'] and not g['own'])
                 ig_fb = sorted(g['p'] for g in igG if g['fb'] and not g['own'])
@@ -345,8 +347,9 @@ def main():
                     if not cur.get(k) and M.get(k): cur[k] = M[k]
                 if (cur.get('fb'), cur.get('op')) != (M['fb'], M['op']):
                     rapor['uyari'].append(label + f": TFF skoru sitedekinden ({cur.get('fb')}-{cur.get('op')}) farklı; site korundu")
-                cur['st'] = st; changed = True
-                rapor['tamamlanan'].append(label + f' — {st}')
+                cur['st'] = st
+                if snap() != before:
+                    changed = True; rapor['tamamlanan'].append(label + f' — {st}')
         # puan durumu
         if table and not KONTROL:
             fbrow = next((x for x in table if x[0] == 'Fenerbahçe'), None)
