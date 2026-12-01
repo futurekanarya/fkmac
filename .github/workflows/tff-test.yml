@@ -1,0 +1,34 @@
+name: TFF erisim testi
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tff-test.yml']
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ornek sayfalari indir
+        run: |
+          mkdir -p ham
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+          for p in 1750 1752 1753 1754 1755; do
+            curl -sS -L -A "$UA" -o ham/fikstur_$p.html -w "fikstur $p %{http_code} %{size_download}\n" "https://www.tff.org/Default.aspx?pageID=$p" || echo "fikstur $p HATA"
+          done
+          curl -sS -L -A "$UA" -o ham/u14_g1.html -w "u14g %{http_code} %{size_download}\n" "https://www.tff.org/Default.aspx?pageID=1755&grupID=3902" || true
+          for m in 359230 320391 365278; do
+            curl -sS -L -A "$UA" -o ham/mac_$m.html -w "mac $m %{http_code} %{size_download}\n" "https://www.tff.org/Default.aspx?pageId=29&macId=$m" || echo "mac $m HATA"
+          done
+          curl -sS -L -A "$UA" -o ham/uefa.json -w "uefa %{http_code} %{size_download}\n" "https://match.uefa.com/v5/matches?competitionId=2008&seasonYear=2027&limit=200&offset=0" || echo "uefa HATA"
+          ls -la ham
+      - name: Sonuclari kaydet
+        run: |
+          git config user.name "fkmac-bot"
+          git config user.email "bildirim@fkmac.com"
+          git checkout -b tff-ham
+          git add ham
+          git commit -m "TFF erisim testi: ham sayfalar" || true
+          git push -f origin tff-ham
