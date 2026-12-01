@@ -1,0 +1,79 @@
+**Yeni planlanan maçlar**
+- U17 · 10.04.2027 15:00 · Fenerbahçe – Kocaelispor
+- U17 · 03.04.2027 14:00 · Kasımpaşa – Fenerbahçe
+- U17 · 27.03.2027 15:00 · Fenerbahçe – İstanbulspor
+- U17 · 20.03.2027 13:00 · Başakşehir – Fenerbahçe
+- U17 · 13.03.2027 15:00 · Fenerbahçe – Galatasaray
+- U17 · 27.02.2027 15:00 · Eyüpspor – Fenerbahçe
+- U17 · 20.02.2027 15:00 · Fenerbahçe – Esenler Erokspor
+- U17 · 13.02.2027 13:00 · Ümraniyespor – Fenerbahçe
+- U17 · 06.02.2027 15:00 · Fenerbahçe – Bursaspor
+- U17 · 30.01.2027 15:00 · Beşiktaş – Fenerbahçe
+- U17 · 26.01.2027 15:00 · Fenerbahçe – Sakaryaspor
+- U17 · 23.01.2027 15:30 · Sarıyer – Fenerbahçe
+- U17 · 16.01.2027 15:00 · Fenerbahçe – Pendikspor
+- U17 · 09.01.2027 13:00 · Fatih Karagümrük – Fenerbahçe
+- U17 · 02.01.2027 13:00 · Kocaelispor – Fenerbahçe
+- U17 · 26.12.2026 15:00 · Fenerbahçe – Kasımpaşa
+- U17 · 19.12.2026 14:00 · İstanbulspor – Fenerbahçe
+- U16 · 10.04.2027 13:00 · Fenerbahçe – Kocaelispor
+- U16 · 03.04.2027 12:00 · Kasımpaşa – Fenerbahçe
+- U16 · 27.03.2027 13:00 · Fenerbahçe – İstanbulspor
+- U16 · 20.03.2027 11:00 · Başakşehir – Fenerbahçe
+- U16 · 13.03.2027 13:00 · Fenerbahçe – Galatasaray
+- U16 · 27.02.2027 13:00 · Eyüpspor – Fenerbahçe
+- U16 · 20.02.2027 13:00 · Fenerbahçe – Esenler Erokspor
+- U16 · 13.02.2027 11:00 · Ümraniyespor – Fenerbahçe
+- U16 · 06.02.2027 13:00 · Fenerbahçe – Bursaspor
+- U16 · 30.01.2027 13:00 · Beşiktaş – Fenerbahçe
+- U16 · 26.01.2027 13:00 · Fenerbahçe – Sakaryaspor
+- U16 · 23.01.2027 13:30 · Sarıyer – Fenerbahçe
+- U16 · 16.01.2027 13:00 · Fenerbahçe – Pendikspor
+- U16 · 09.01.2027 11:00 · Fatih Karagümrük – Fenerbahçe
+- U16 · 02.01.2027 11:00 · Kocaelispor – Fenerbahçe
+- U16 · 26.12.2026 13:00 · Fenerbahçe – Kasımpaşa
+- U16 · 19.12.2026 12:00 · İstanbulspor – Fenerbahçe
+- U15 · 31.03.2027 15:00 · Fenerbahçe – Kocaelispor
+- U15 · 28.03.2027 14:00 · Kasımpaşa – Fenerbahçe
+- U15 · 21.03.2027 15:00 · Fenerbahçe – İstanbulspor
+- U15 · 14.03.2027 13:00 · Başakşehir – Fenerbahçe
+- U15 · 07.03.2027 15:00 · Fenerbahçe – Galatasaray
+- U15 · 21.02.2027 15:00 · Eyüpspor – Fenerbahçe
+- U15 · 14.02.2027 15:00 · Fenerbahçe – Esenler Erokspor
+- U15 · 07.02.2027 13:00 · Ümraniyespor – Fenerbahçe
+- U15 · 31.01.2027 15:00 · Fenerbahçe – Bursaspor
+- U15 · 28.01.2027 15:00 · Beşiktaş – Fenerbahçe
+- U15 · 24.01.2027 15:00 · Fenerbahçe – Sakaryaspor
+- U15 · 17.01.2027 15:00 · Sarıyer – Fenerbahçe
+- U15 · 10.01.2027 15:00 · Fenerbahçe – Pendikspor
+- U15 · 03.01.2027 13:00 · Fatih Karagümrük – Fenerbahçe
+- U15 · 27.12.2026 13:00 · Kocaelispor – Fenerbahçe
+- U15 · 20.12.2026 15:00 · Fenerbahçe – Kasımpaşa
+- U15 · 13.12.2026 13:30 · İstanbulspor – Fenerbahçe
+- U14 · 31.03.2027 13:00 · Fenerbahçe – Kocaelispor
+- U14 · 28.03.2027 12:00 · Kasımpaşa – Fenerbahçe
+- U14 · 21.03.2027 13:00 · Fenerbahçe – İstanbulspor
+- U14 · 14.03.2027 11:00 · Başakşehir – Fenerbahçe
+- U14 · 07.03.2027 13:00 · Fenerbahçe – Galatasaray
+- U14 · 21.02.2027 13:00 · Eyüpspor – Fenerbahçe
+- U14 · 14.02.2027 13:00 · Fenerbahçe – Esenler Erokspor
+- U14 · 07.02.2027 11:00 · Ümraniyespor – Fenerbahçe
+- U14 · 31.01.2027 13:00 · Fenerbahçe – Bursaspor
+- U14 · 28.01.2027 13:00 · Beşiktaş – Fenerbahçe
+- U14 · 24.01.2027 13:00 · Fenerbahçe – Sakaryaspor
+- U14 · 17.01.2027 13:30 · Sarıyer – Fenerbahçe
+- U14 · 10.01.2027 13:00 · Fenerbahçe – Pendikspor
+- U14 · 03.01.2027 11:00 · Fatih Karagümrük – Fenerbahçe
+- U14 · 27.12.2026 11:00 · Kocaelispor – Fenerbahçe
+- U14 · 20.12.2026 13:00 · Fenerbahçe – Kasımpaşa
+- U14 · 13.12.2026 12:00 · İstanbulspor – Fenerbahçe
+
+**Uyarılar**
+- U17 · 21.11.2026 · Fenerbahçe 4-0 Eyüpspor: kartlar farklı: site [] / TFF [('Berat Eymen Kaya', 'sarı'), ('Mehmet Emin Bozkurt', 'sarı'), ('Yakup Kavçin', 'kırmızı'), ('Yağız Ege Şalcı', 'sarı')]
+- U16 · 24.10.2026 · Fenerbahçe 3-0 Beşiktaş: kadro farkı: sitede fazla [('Aras Yuztemur', None, 1, 0, None, 90, 1), ('Deniz Demirci', None, 1, 0, 70, 70, 1), ('Doruk Yazıcı', None, 1, 0, None, 90, 1)] / TFF fazla [('Aras Yuztemur', 5, 1, 0, None, 90, 1), ('Deniz Demirci', 25, 1, 0, 70, 70, 1), ('Doruk Yazıcı', 1, 1, 0, None, 90, 1)]
+- U15 · 15.11.2026 · Fenerbahçe 2-0 Eyüpspor: kadro farkı: sitede fazla [('Mohamed Abbas Adam Ishag', 23, 0, 46, 78, 32, 1)] / TFF fazla [('Mohamed Abbas Adam Ishag Mohamed Abbas Adam Ishag', 23, 0, 46, 78, 32, 1)]
+- U15 · 01.11.2026 · Fenerbahçe 5-0 Ümraniyespor: kadro farkı: sitede fazla [('Mohamed Abbas Adam Ishag', 24, 1, 0, 40, 40, 1)] / TFF fazla [('Mohamed Abbas Adam Ishag Mohamed Abbas Adam Ishag', 24, 1, 0, 40, 40, 1)]
+
+**Hatalar**
+- U16 359262: maç sayfası okunamadı (maç sayfasında skor yok)
+- U15 368813: maç sayfası okunamadı (maç sayfasında skor yok)
