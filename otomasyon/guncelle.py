@@ -46,7 +46,9 @@ def team(s):
     return tc(s)
 
 def pname(s):
-    return tc(re.sub(r'\s*\(.*\)', '', s).strip())
+    w = re.sub(r'\s*\(.*\)', '', s).split()
+    if len(w) >= 4 and len(w) % 2 == 0 and w[:len(w) // 2] == w[len(w) // 2:]: w = w[:len(w) // 2]  # TFF bazen adı iki kez yazıyor
+    return tc(' '.join(w))
 
 def txt(s):
     return html.unescape(re.sub(r'<[^>]+>', '', s or '')).replace('\xa0', ' ').strip()
@@ -278,11 +280,12 @@ def main():
                 when = ddate(r['d'], r['t'])
                 old = up_old.get(mid, {})
                 u = dict(c=cat, d=r['d'], t=r['t'], h=home, o=opp, id=mid)
-                late = wmed.get(r['w']) and dkey(r['d']) > wmed[r['w']] and (int(dkey(r['d'])) - int(wmed[r['w']])) > 3
+                wm = wmed.get(r['w'])
+                late = bool(wm) and (datetime.datetime.strptime(dkey(r['d']), '%Y%m%d') - datetime.datetime.strptime(wm, '%Y%m%d')).days > 3
                 if old.get('n'): u['n'] = old['n']
                 elif late: u['n'] = f"{r['w']}. hafta maçı, ertelenmiş"
                 if mid in Mi: continue  # sonucu elle (Instagram'dan) girilmiş
-                if when.date() >= (TODAY - datetime.timedelta(days=4)).date():
+                if (TODAY - datetime.timedelta(days=4)).date() <= when.date() <= (TODAY + datetime.timedelta(days=35)).date():
                     new_up.append(u)
                     if when < TODAY - datetime.timedelta(hours=2):
                         rapor['eksik'].append(f"{cat} · {r['d']} · {'Fenerbahçe – ' + opp if home else opp + ' – Fenerbahçe'}: oynandı ama TFF'de skor yok")
@@ -292,11 +295,20 @@ def main():
             # oynanmış maç
             cur = Mi.get(mid)
             if cur and cur.get('st') == 'Tam' and not KONTROL: continue
-            try:
-                pm = parse_match(fetch(f'https://www.tff.org/Default.aspx?pageId=29&macId={mid}'))
-                M, G, C, A = build_records(mid, cat, r['w'], pm)
-            except Exception as e:
-                rapor['hata'].append(f'{cat} {mid}: maç sayfası okunamadı ({e})'); continue
+            M = None
+            for deneme in range(2):
+                try:
+                    pm = parse_match(fetch(f'https://www.tff.org/Default.aspx?pageId=29&macId={mid}'))
+                    M, G, C, A = build_records(mid, cat, r['w'], pm); break
+                except Exception as e:
+                    err = e; time.sleep(5)
+            if M is None:
+                if cur is not None: continue  # sitede zaten var; TFF sayfası bu sefer okunamadı
+                if 'skor yok' not in str(err):
+                    rapor['hata'].append(f'{cat} {mid}: maç sayfası okunamadı ({err})'); continue
+                M = dict(id=mid, c=cat, w=r['w'], d=r['d'], t=r['t'], h=home, o=opp,
+                         fb=r['hs'] if home else r['as_'], op=r['as_'] if home else r['hs'], v='', td='', ref='',
+                         st='Yalnızca skor (kadro/gol yok)'); G, C, A = [], [], []
             label = f"{cat} · {M['d']} · {'Fenerbahçe ' + str(M['fb']) + '-' + str(M['op']) + ' ' + M['o'] if M['h'] else M['o'] + ' ' + str(M['op']) + '-' + str(M['fb']) + ' Fenerbahçe'}"
             if KONTROL:
                 if cur:
