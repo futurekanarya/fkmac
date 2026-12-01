@@ -1,0 +1,78 @@
+name: Otomatik veri güncelleme
+# TFF ve UEFA'dan maç verisini çeker. Değişiklik varsa "otomatik-guncelleme" dalına yazar,
+# yayına alma isteği (pull request) açar ve futurekanarya@gmail.com'a özet maili gönderir.
+# Siteye ancak istek onaylanınca (Merge) çıkar.
+on:
+  schedule:
+    - cron: '30 18 * * *'   # her gün 21:30 (Türkiye)
+    - cron: '30 6 * * *'    # her gün 09:30 (Türkiye)
+  workflow_dispatch:
+    inputs:
+      kontrol:
+        description: 'Kontrol modu (sitedeki maçları TFF ile karşılaştır, değişiklik yapma)'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: otomatik-guncelleme
+  cancel-in-progress: false
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DAL: otomatik-guncelleme
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Veriyi çek ve işle
+        id: g
+        run: |
+          if [ "${{ inputs.kontrol }}" = "true" ]; then python3 otomasyon/guncelle.py --kontrol; else python3 otomasyon/guncelle.py; fi
+      - name: Kontrol sonucunu kaydet
+        if: ${{ inputs.kontrol }}
+        run: |
+          git config user.name "fkmac-bot"; git config user.email "bildirim@fkmac.com"
+          git checkout -b kontrol-sonucu
+          git add -f otomasyon/rapor.md otomasyon/rapor.json
+          git commit -m "Kontrol sonucu" && git push -f origin kontrol-sonucu
+      - name: Değişiklikleri dala yaz ve istek aç
+        if: ${{ !inputs.kontrol && steps.g.outputs.degisti == '1' }}
+        run: |
+          git config user.name "fkmac-bot"; git config user.email "bildirim@fkmac.com"
+          # Aynı değişiklik zaten bekleyen istekte varsa tekrar mail atma
+          if git fetch -q origin "$DAL" 2>/dev/null && git diff --quiet FETCH_HEAD -- data.js form.js uyl.js; then
+            echo "Bekleyen istekte aynı veri var, atlanıyor."; exit 0
+          fi
+          git checkout -B "$DAL"
+          git add data.js form.js uyl.js
+          git commit -q -m "Otomatik veri güncellemesi $(TZ=Europe/Istanbul date '+%d.%m.%Y %H:%M')"
+          git push -q -f origin "$DAL"
+          PR=$(gh pr list --head "$DAL" --state open --json url -q '.[0].url')
+          if [ -z "$PR" ]; then
+            PR=$(gh pr create --head "$DAL" --base main --title "Otomatik veri güncellemesi" --body-file otomasyon/rapor.md)
+          else
+            gh pr edit "$PR" --body-file otomasyon/rapor.md
+          fi
+          echo "PR=$PR" >> "$GITHUB_ENV"
+          echo "YENI=1" >> "$GITHUB_ENV"
+      - name: Mail gönder
+        if: ${{ !inputs.kontrol && (env.YENI == '1' || (steps.g.outputs.hata == '1' && github.event.schedule == '30 18 * * *')) }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, urllib.request
+          r = open('otomasyon/rapor.md', encoding='utf-8').read()
+          pr = os.environ.get('PR', '')
+          on = 'https://otomatik-guncelleme.fkmac.pages.dev/'
+          if pr:
+              mesaj = r[:1150] + ('\n…' if len(r) > 1150 else '') + f"\n\nÖnizleme: {on}\nOnay (Merge): {pr}\nYayınlamak için GitHub'da isteği onayla ya da Claude'a 'yayınla' de."
+              konu = 'Yeni maç verisi onay bekliyor'
+          else:
+              mesaj = r[:1300] + "\n\nOtomatik güncelleme veri okurken hata aldı. Claude'a bildir."
+              konu = 'Hata'
+          body = json.dumps(dict(tur='Otomatik güncelleme', konu=konu, mesaj=mesaj, ad='fkmac-bot', sayfa=pr)).encode()
+          req = urllib.request.Request('https://fkmac.com/api/bildir', data=body, headers={'content-type': 'application/json', 'Origin': 'https://fkmac.com', 'User-Agent': 'fkmac-bot'})
+          print(urllib.request.urlopen(req, timeout=30).read().decode())
+          EOF
