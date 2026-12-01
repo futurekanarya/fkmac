@@ -154,7 +154,7 @@ function puan(){const cs=cat==='ALL'?CATS:[cat];return cs.map(c=>{const t=`<sect
 function mrow(m,up){
   const h=m.h?'Fenerbahçe':m.o,a=m.h?m.o:'Fenerbahçe';
   const mid=up?`<span class="tim">${esc(m.t)}</span>`:`<span class="sc ${res(m)}">${m.fb==null?'?':m.h?m.fb+' - '+m.op:m.op+' - '+m.fb}</span>`;
-  return`<button class="mrow" ${up?`data-up="${UPS.indexOf(m)}"`:`${m.uyl?'data-u':'data-m'}="${m.id}"`}><span class="dt" title="${day(m.d)} ${m.d}${m.w?' · '+m.w+'. hafta':''}">${CL(m)}<span class="dd"><b>${+m.d.slice(0,2)}</b><small>${day(m.d)}${cat==='ALL'?' · '+m.c:''}${up&&m.n?'<em>ertelendi</em>':''}</small></span></span><span class="h ${m.h?'me':''}">${esc(h)}</span><span class="mid">${mid}</span><span class="a ${m.h?'':'me'}">${esc(a)}</span></button>`;
+  return`<button class="mrow" ${up?`data-up="${UPS.indexOf(m)}"`:`${m.uyl?'data-u':'data-m'}="${m.id}"`}><span class="dt" title="${day(m.d)} ${m.d}${m.w?' · '+m.w+'. hafta':''}">${CL(m)}<span class="dd"><b>${+m.d.slice(0,2)}</b><small>${day(m.d)}${cat==='ALL'?' · '+m.c:''}${up&&m.n?'<em>ertelendi</em>':''}</small></span></span><span class="h ${m.h?'me':''}"><span class="mn">${esc(h)}</span>${tb(h,'mlg')}</span><span class="mid">${mid}</span><span class="a ${m.h?'':'me'}">${tb(a,'mlg')}<span class="mn">${esc(a)}</span></span></button>`;
 }
 function maclar(){
   const f=x=>cat==='ALL'||x.c===cat;
@@ -162,7 +162,9 @@ function maclar(){
   const fc=x=>mcomp==='all'||(mcomp==='uyl'?!!x.uyl:!x.uyl),hasU=cat==='U19'||cat==='ALL';
   const U=UPS.filter(f).filter(x=>!hasU||fc(x)),P=allM(cat).slice().reverse().filter(x=>!hasU||fc(x));
   const mchips=hasU?`<div class="ctab">${[['all','Tümü'],['lig',cat==='ALL'?'Ligler':'U19 PAF Ligi'],['uyl','UEFA Gençlik Ligi']].map(([k,l])=>`<button class="cat${mcomp===k?' on':''}" data-mcomp="${k}" aria-pressed="${mcomp===k}">${k==='uyl'?'<img class="cl xs" src="logos/c-uyl.webp" alt="" width="128" height="128">':k==='lig'?'<img class="cl xs" src="logos/c-tff.webp" alt="" width="128" height="128">':''}${l}</button>`).join('')}</div>`:'';
-  return`${mchips}<div class="grid"><div><section class="card"><h2>Gelecek maçlar</h2>${U.length?byMon(U,true):'<p class="note">Planlanmış maç yok.</p>'}</section><section class="card"><h2>Oynanan maçlar</h2>${byMon(P,false)}</section></div><div>${cat==='ALL'?'':recent(cat)}${cat==='ALL'?'':`<section class="card"><h2>Puan durumu <button class="lnk" data-t="puan">Tam tablo</button></h2>${tableHTML(cat,true)}</section>`}</div></div>`;
+  const gl=`<section class="card"><h2>Gelecek maçlar</h2>${U.length?byMon(U,true):'<p class="note">Planlanmış maç yok.</p>'}</section>`,op=`<section class="card"><h2>Oynanan maçlar</h2>${byMon(P,false)}</section>`;
+  if(cat==='ALL')return`${mchips}<div class="hgrid2 mall"><div>${gl}</div><div>${op}</div></div>`;
+  return`${mchips}<div class="grid"><div>${gl}${op}</div><div>${cat==='ALL'?'':recent(cat)}${cat==='ALL'?'':`<section class="card"><h2>Puan durumu <button class="lnk" data-t="puan">Tam tablo</button></h2>${tableHTML(cat,true)}</section>`}</div></div>`;
 }
 let sk='no',sd=1;
 const SORTS={no:p=>p.no||999,n:p=>p.n,mp:p=>p.mp,xi:p=>p.xi,min:p=>p.min,g:p=>p.g,k:p=>p.y+p.r*2};

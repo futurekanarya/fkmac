@@ -23,7 +23,7 @@ const POS={
 'Doruk Özsaraç':'DF',
 'Eden Ada':'DF',
 'Edrıs Sakhızada':'DF',
-'Efe Akın':'DF',
+'Efe Akın':'FV',
 'Emir Kaçal':'DF',
 'Emre Kayra Akgün':'DF',
 'Ender Utku Kedi':'DF',
