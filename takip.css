@@ -65,3 +65,5 @@
 .hsil{color:#ff8a80;border-color:rgba(255,138,128,.35)}
 .gz p{color:var(--ink);opacity:.92}
 @media(max-width:560px){.hbtn .hl{display:none}.hbtn{padding:0 6px;margin-right:4px}}
+
+.gbtn iframe{color-scheme:light}
