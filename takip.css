@@ -43,3 +43,25 @@
 #ftoast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:80;background:#FDB91E;color:#06103f;font:800 14px/1 Inter,sans-serif;padding:12px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .2s,transform .2s;white-space:nowrap}
 #ftoast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:560px){.ftr{grid-template-columns:1fr 1fr}}
+
+/* Hesap */
+.hbtn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 6px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font:700 13px/1 Inter,sans-serif;cursor:pointer;white-space:nowrap;margin-right:8px}
+.hbtn:hover{border-color:var(--yel)}
+.hbtn svg{width:26px;height:26px;padding:4px;border-radius:50%;background:rgba(255,255,255,.1);fill:none;stroke:currentColor;stroke-width:2}
+.hav{width:26px;height:26px;border-radius:50%;background:var(--yel);color:#06103f;display:inline-flex;align-items:center;justify-content:center;padding:0;text-indent:0;letter-spacing:0;overflow:hidden;font:900 13px/1 Inter,sans-serif;flex:none}
+.hav.big{width:56px;height:56px;font-size:24px}
+.hhd{display:flex;gap:14px;align-items:center;margin-top:14px}
+.hsc p{margin:0 0 12px;color:var(--mute);line-height:1.5}
+.hsc p b{color:var(--ink)}
+.hsc>h2{margin-bottom:8px}
+.gbtn{min-height:48px;display:flex;justify-content:center;margin:6px 0 10px}
+.hguv{font-size:13px;text-align:center}
+.hsc .lnk{display:block;margin:0 auto}
+.hlab{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc-l)}
+.hlab input{display:block;width:100%;margin-top:8px;font:600 17px/1.2 Inter,sans-serif;text-transform:none;letter-spacing:0;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--ink)}
+.hlab input:focus{outline:none;border-color:var(--yel)}
+.hsc .note{margin:8px 0 14px}
+.hbt{display:flex;flex-wrap:wrap;gap:8px}
+.hsil{color:#ff8a80;border-color:rgba(255,138,128,.35)}
+.gz p{color:var(--ink);opacity:.92}
+@media(max-width:560px){.hbtn .hl{display:none}.hbtn{padding:0 6px;margin-right:4px}}

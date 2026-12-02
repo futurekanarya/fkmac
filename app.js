@@ -260,7 +260,7 @@ const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8
 function fBtn(k,id){const on=isF(k,id);return`<button class="fol${on?' on':''}" data-fol="${k}|${esc(id)}" aria-pressed="${on}" title="${on?'Takibi bırak':'Takip et'}">${STAR}<span>${on?'Takiptesin':'Takip et'}</span></button>`}
 const LNAME=id=>id==='UYL'?'UEFA Gençlik Ligi':LIG[id];
 function ftoast(t){let d=document.getElementById('ftoast');if(!d){d=document.createElement('div');d.id='ftoast';d.setAttribute('role','status');document.body.appendChild(d)}d.textContent=t;d.classList.add('on');clearTimeout(ftoast.t);ftoast.t=setTimeout(()=>d.classList.remove('on'),2200)}
-function toggleF(b){const[k,id]=b.dataset.fol.split('|');const on=isF(k,id);FOL[k]=on?FOL[k].filter(x=>x!==id):[...FOL[k],id];fsave();
+function toggleF(b){const[k,id]=b.dataset.fol.split('|');const on=isF(k,id);FOL[k]=on?FOL[k].filter(x=>x!==id):[...FOL[k],id];fsave();takipGonder();
   document.querySelectorAll('[data-fol]').forEach(x=>{if(x.dataset.fol===b.dataset.fol)x.outerHTML=fBtn(k,id)});
   ftoast(on?'Takipten çıkarıldı':'Takip ediliyor · ana sayfada görünecek');if(cat==='ALL'&&tab==='genel'&&!sheet.open)render()}
 function fPlayer(n){const P=players('ALL').find(p=>p.n===n);if(!P)return'';
@@ -279,6 +279,58 @@ function followCard(){const n=FOL.p.length+FOL.t.length+FOL.l.length;
   if(!n)return`<section class="card fcard fempty"><p>${STAR}<span><b>Takip etmeye başla.</b> Oyuncu, takım ve lig sayfalarındaki <b>Takip et</b> düğmesine bas; takip ettiklerin burada, ana sayfanın en üstünde görünsün.</span></p></section>`;
   const items=[...FOL.t.filter(c=>CATS.includes(c)).sort((a,b)=>CATS.indexOf(a)-CATS.indexOf(b)).map(fTeam),...FOL.p.map(fPlayer),...FOL.l.map(fLeague)].join('');
   return`<section class="card fcard"><h2>Takip ettiklerin<span>${n} · bu cihazda</span></h2><div class="fgrid">${items}</div></section>`}
+
+/* ===== Hesap: sadece Google ile giriş. E-posta/ad/fotoğraf saklanmaz. ===== */
+const GCID='';
+const HAPI='/api/hesap';
+let TOK=(()=>{try{return localStorage.getItem('fk_oturum')||''}catch(e){return''}})();
+let UYE=null;
+function tokYaz(t){TOK=t||'';try{t?localStorage.setItem('fk_oturum',t):localStorage.removeItem('fk_oturum')}catch(e){}}
+async function hapi(yol,m='GET',body){const r=await fetch(HAPI+(yol?'/'+yol:''),{method:m,headers:{'content-type':'application/json',...(TOK?{authorization:'Bearer '+TOK}:{})},body:body?JSON.stringify(body):undefined});let j={};try{j=await r.json()}catch(e){}if(r.status===401&&yol!=='giris'){tokYaz('');UYE=null;hBtn()}return{s:r.status,...j}}
+let _ts=0;function takipGonder(){if(!TOK)return;clearTimeout(_ts);_ts=setTimeout(()=>hapi('takip','PUT',FOL).catch(()=>{}),600)}
+function hBtn(){const sr=document.querySelector('.brand .sr');if(!sr)return;let b=document.getElementById('hbtn');if(!b){b=document.createElement('button');b.id='hbtn';b.className='hbtn';b.setAttribute('data-hesap','');sr.prepend(b)}
+  if(TOK&&UYE&&UYE.ad){b.innerHTML=`<span class="hav">${esc(UYE.ad.slice(0,1).toLocaleUpperCase('tr'))}</span><span class="hl">${esc(UYE.ad)}</span>`;b.title='Hesabın'}
+  else if(TOK){b.innerHTML=`<span class="hav">•</span><span class="hl">Hesabın</span>`;b.title='Hesabın'}
+  else{b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="hl">Giriş yap</span>`;b.title='Giriş yap'}}
+const GIZ=`<p>FK Maç Merkezi'nde hesap açmak isteğe bağlıdır. Hesapsız da her şeyi görebilir, takip ettiklerini o cihazda saklayabilirsin.</p>
+<p><b>Ne saklıyoruz?</b> Google ile giriş yaptığında Google bize senin kim olduğunu doğrular. Biz bundan sadece <b>tek yönlü şifrelenmiş bir kimlik numarası</b> üretip saklarız. Bunun yanında seçtiğin <b>kullanıcı adı</b> ve <b>takip listen</b> durur.</p>
+<p><b>Ne saklamıyoruz?</b> E-posta adresin, adın, profil fotoğrafın ve şifren. Şifreni zaten hiçbir zaman görmeyiz; giriş Google'ın kendi sayfasında olur.</p>
+<p><b>Kim görebilir?</b> Takip listeni ve kullanıcı adını sadece sen görürsün; başkalarına gösterilmez. Veriler Cloudflare'in sunucularında tutulur.</p>
+<p><b>Silme:</b> "Hesabımı sil" düğmesi hesabını ve bütün verilerini kalıcı olarak hemen siler.</p>
+<p class="note">FK Maç Merkezi resmî bir Fenerbahçe sitesi değildir; FutureKanarya taraftar projesidir. Sorular için: futurekanarya@gmail.com</p>`;
+let gsiP=null;function gsiYukle(){if(window.google&&google.accounts&&google.accounts.id)return Promise.resolve();if(gsiP)return gsiP;gsiP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=1;s.onload=ok;s.onerror=()=>{gsiP=null;no()};document.head.appendChild(s)});return gsiP}
+const jwtYuk=t=>{try{return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){return{}}};
+const adOner=c=>{const n=(jwtYuk(c).given_name||'taraftar').toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}]/gu,'').slice(0,12)||'taraftar';return n+(Math.floor(Math.random()*900)+100)};
+async function gCred(resp){const st=document.getElementById('hst');if(st){st.className='rpst';st.textContent='Giriş yapılıyor…'}
+  const r=await hapi('giris','POST',{credential:resp.credential,takip:FOL}).catch(()=>({s:0}));
+  if(!r.ok){if(st){st.className='rpst err';st.textContent=r.hata==='veritabani-yok'||r.hata==='google-ayarsiz'?'Hesap sistemi henüz kurulmadı.':'Giriş yapılamadı, tekrar dener misin?'}return}
+  tokYaz(r.token);UYE=r.uye;FOL=temizF(r.uye.takip);fsave();hBtn();render();
+  if(r.yeni)return hAdSor(adOner(resp.credential),true);hesapAc();ftoast('Giriş yapıldı · takiplerin her cihazda')}
+const temizF=v=>({p:(v&&v.p)||[],t:(v&&v.t)||[],l:(v&&v.l)||[]});
+function hAdSor(oneri,ilk){openSheet(`<div class="ph"><button class="back" data-hkapat>✕ Kapat</button><h3 style="margin:14px 0 4px">${ilk?'Hoş geldin!':'Kullanıcı adı'}</h3><p>${ilk?'Kendine bir kullanıcı adı seç. Sadece sen göreceksin; istediğin zaman değiştirebilirsin.':'Yeni kullanıcı adını yaz.'}</p></div><div class="pb"><section class="card hsc"><label class="hlab">Kullanıcı adı<input id="hadi" maxlength="20" autocomplete="off" value="${esc(oneri||'')}"></label><p class="note">3–20 karakter: harf, rakam, alt çizgi, nokta ya da tire.</p><button class="btn pri" id="hadk">Kaydet</button><p class="rpst" id="hst" role="status"></p></section></div>`);setTimeout(()=>document.getElementById('hadi')?.focus(),50)}
+async function hAdKaydet(){const v=document.getElementById('hadi').value.trim(),st=document.getElementById('hst');const r=await hapi('profil','PUT',{ad:v}).catch(()=>({}));
+  if(r.ok){UYE={...(UYE||{}),ad:r.ad};hBtn();hesapAc();ftoast('Kaydedildi');return}
+  st.className='rpst err';st.textContent=r.hata==='ad-alinmis'?'Bu ad alınmış, başka bir tane dener misin?':r.hata==='ad-gecersiz'?'3–20 karakter; harf, rakam, _ . - kullanabilirsin.':'Kaydedilemedi.'}
+function hesapAc(){
+  if(!TOK){openSheet(`<div class="ph"><button class="back" data-hkapat>✕ Kapat</button><h3 style="margin:14px 0 4px">Giriş yap</h3><p>Takip ettiğin oyuncular, takımlar ve ligler telefonunda ve bilgisayarında aynı olsun.</p></div><div class="pb"><section class="card hsc"><div id="gbtn" class="gbtn">${GCID?'<p class="note">Google yükleniyor…</p>':'<p class="note">Google ile giriş çok yakında açılacak.</p>'}</div><p class="rpst" id="hst" role="status"></p><p class="hguv">🔒 E-postanı, adını ve fotoğrafını kaydetmiyoruz. Şifren hiçbir zaman bize gelmez.</p><button class="lnk" data-gizlilik>Gizlilik: neyi saklıyoruz? ›</button></section></div>`);
+    if(GCID)gsiYukle().then(()=>{google.accounts.id.initialize({client_id:GCID,callback:gCred,auto_select:false,itp_support:true,use_fedcm_for_button:true});const g=document.getElementById('gbtn');if(!g)return;g.innerHTML='';google.accounts.id.renderButton(g,{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',locale:'tr',width:280})}).catch(()=>{const g=document.getElementById('gbtn');if(g)g.innerHTML='<p class="note">Google yüklenemedi. Reklam/izleyici engelleyici açıksa bu site için kapatıp tekrar dene.</p>'});
+    return}
+  const n=FOL.p.length+FOL.t.length+FOL.l.length;
+  openSheet(`<div class="ph"><button class="back" data-hkapat>✕ Kapat</button><div class="hhd"><span class="hav big">${esc(((UYE&&UYE.ad)||'?').slice(0,1).toLocaleUpperCase('tr'))}</span><div><h3 style="margin:0">${esc((UYE&&UYE.ad)||'Hesabın')}</h3><p>Google ile giriş yapıldı</p></div></div></div>
+  <div class="pb"><section class="card hsc"><h2>Takip ettiklerin</h2><p>${n?`<b>${FOL.t.length}</b> takım · <b>${FOL.p.length}</b> oyuncu · <b>${FOL.l.length}</b> lig. Telefonunda ve bilgisayarında aynı.`:'Henüz bir şey takip etmiyorsun. Oyuncu, takım ve lig sayfalarındaki ⭐ Takip et düğmesine bas.'}</p><button class="btn sm" data-go="ALL">Ana sayfada gör</button></section>
+  <section class="card hsc"><h2>Bildirimler</h2><p class="note" style="margin:0">Takip ettiklerinin maç sonucu ve golleri için telefon bildirimleri yakında.</p></section>
+  <section class="card hsc"><h2>Hesap</h2><div class="hbt"><button class="btn sm" data-hadi>✎ Kullanıcı adını değiştir</button><button class="btn sm" data-gizlilik>Gizlilik</button><button class="btn sm" data-hcikis>Çıkış yap</button><button class="btn sm hsil" data-hsil>Hesabımı sil</button></div><p class="rpst" id="hst" role="status"></p></section></div>`)}
+function gizAc(){openSheet(`<div class="ph"><button class="back" data-hgeri>← Geri</button><h3 style="margin:14px 0 0">Gizlilik</h3></div><div class="pb"><section class="card hsc gz">${GIZ}</section></div>`)}
+async function hCikis(){await hapi('cikis','POST').catch(()=>{});tokYaz('');UYE=null;hBtn();shut();ftoast('Çıkış yapıldı · takiplerin bu cihazda kaldı')}
+async function hSil(b){if(!b.dataset.emin){b.dataset.emin=1;b.textContent='Emin misin? Kalıcı olarak silinecek — tekrar bas';return}
+  const r=await hapi('','DELETE').catch(()=>({}));if(r.ok){tokYaz('');UYE=null;hBtn();shut();ftoast('Hesabın ve verilerin silindi')}else{const st=document.getElementById('hst');st.className='rpst err';st.textContent='Silinemedi, tekrar dener misin?'}}
+document.addEventListener('click',e=>{
+  const x=e.target.closest('[data-hesap],[data-hkapat],[data-hgeri],[data-gizlilik],[data-hadi],[data-hcikis],[data-hsil],#hadk');if(!x)return;e.preventDefault();e.stopPropagation();
+  if(x.hasAttribute('data-hesap'))return hesapAc();if(x.hasAttribute('data-hkapat'))return shut();if(x.hasAttribute('data-hgeri'))return hesapAc();
+  if(x.hasAttribute('data-gizlilik'))return gizAc();if(x.hasAttribute('data-hadi'))return hAdSor(UYE&&UYE.ad);if(x.id==='hadk')return hAdKaydet();
+  if(x.hasAttribute('data-hcikis'))return hCikis();if(x.hasAttribute('data-hsil'))return hSil(x)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='hadi')hAdKaydet()});
+async function hesapBasla(){hBtn();if(!TOK)return;const r=await hapi('ben').catch(()=>null);if(r&&r.ok){UYE=r.uye;const yerel=FOL;FOL=temizF(r.uye.takip);fsave();hBtn();if(JSON.stringify(yerel)!==JSON.stringify(FOL))render()}}
 function _render(){render.ready=1;head();const v=document.getElementById('view');v.innerHTML=tab==='genel'?genel():tab==='puan'?puan():tab==='maclar'?maclar():tab==='kadro'?kadroV():tab==='oyuncu'?oyuncu():tab==='uyl'?uyl():takim()}
 const sheet=document.getElementById('sheet'),panel=document.getElementById('panel'),stack=[];
 function openSheet(h){panel.innerHTML=h;if(!sheet.open)sheet.showModal();sheet.scrollTop=0;panel.querySelector('.back')?.focus()}
@@ -413,7 +465,7 @@ document.addEventListener('click',e=>{
   const wkb=e.target.closest('[data-wk]');if(wkb){const v=+wkb.dataset.wk;wk=v===0?0:wk+v;render();return}
   if(e.target.closest('[data-uylt]')){showUylTable();return}
   if(e.target.closest('a.bl')){e.preventDefault();shut();goHome();render();window.scrollTo({top:0});return}
-  const g=e.target.closest('[data-go]');if(g){tab='genel';go(g.dataset.go);render();window.scrollTo({top:0});return}
+  const g=e.target.closest('[data-go]');if(g){shut();tab='genel';go(g.dataset.go);render();window.scrollTo({top:0});return}
   const up=e.target.closest('[data-up]');if(up){e.stopPropagation();showUp(up.dataset.up);return}
   const t=e.target.closest('[data-mcomp],[data-comp],[data-sort],[data-c],[data-t],[data-u],[data-m],[data-p],[data-more],#bk');if(!t)return;
   if(t.id==='bk')return back();
@@ -441,5 +493,5 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search'))rs.hidden=
 /* Kartlarda fareyi takip eden parlaklık */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){let raf=0,ev=null;
   document.addEventListener('pointermove',e=>{ev=e;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const c=ev.target.closest&&ev.target.closest('.hm,.rc,.fdi');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(ev.clientX-r.left)+'px');c.style.setProperty('--my',(ev.clientY-r.top)+'px')})},{passive:true})}
-fromPath();render();
+fromPath();render();hesapBasla();
 }
