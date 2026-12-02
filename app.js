@@ -281,7 +281,7 @@ function followCard(){const n=FOL.p.length+FOL.t.length+FOL.l.length;
   return`<section class="card fcard"><h2>Takip ettiklerin<span>${n} · bu cihazda</span></h2><div class="fgrid">${items}</div></section>`}
 
 /* ===== Hesap: sadece Google ile giriş. E-posta/ad/fotoğraf saklanmaz. ===== */
-const GCID='';
+const GCID='1097890867763-78n1u5369ebec9u1b543g4pq75jptet4.apps.googleusercontent.com';
 const HAPI='/api/hesap';
 let TOK=(()=>{try{return localStorage.getItem('fk_oturum')||''}catch(e){return''}})();
 let UYE=null;
