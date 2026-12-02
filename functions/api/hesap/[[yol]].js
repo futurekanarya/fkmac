@@ -4,7 +4,7 @@
 // Bağlama: D1 veritabanı "DB" adıyla (Pages → Ayarlar → Bağlamalar).
 // Değişken: GOOGLE_CLIENT_ID (Pages → Ayarlar → Değişkenler) ya da aşağıdaki sabit.
 
-const GOOGLE_CLIENT_ID_SABIT = "";
+const GOOGLE_CLIENT_ID_SABIT = "1097890867763-78n1u5369ebec9u1b543g4pq75jptet4.apps.googleusercontent.com";
 const OTURUM_GUN = 180;
 
 const json = (o, s = 200) => new Response(JSON.stringify(o), {
