@@ -1,6 +1,7 @@
 // FK Maç Merkezi · hesap API'si (Cloudflare Pages Functions + D1)
-// Giriş yalnızca Google ile. E-posta, ad ve fotoğraf SAKLANMAZ:
-// veritabanında sadece Google kimliğinin özeti (SHA-256), kullanıcının seçtiği ad ve takip listesi durur.
+// Giriş yalnızca Google ile. Google'dan gelen e-posta, ad ve fotoğraf SAKLANMAZ:
+// veritabanında sadece Google kimliğinin özeti (SHA-256), kullanıcının seçtiği ad, takip listesi
+// ve kullanıcı kendisi yüklerse küçültülmüş profil fotoğrafı (en çok 48 KB, WebP/JPEG) durur.
 // Bağlama: D1 veritabanı "DB" adıyla (Pages → Ayarlar → Bağlamalar).
 // Değişken: GOOGLE_CLIENT_ID (Pages → Ayarlar → Değişkenler) ya da aşağıdaki sabit.
 
@@ -25,6 +26,7 @@ async function sema(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS uye (id INTEGER PRIMARY KEY AUTOINCREMENT, gid TEXT UNIQUE NOT NULL, ad TEXT UNIQUE COLLATE NOCASE, takip TEXT NOT NULL DEFAULT '{"p":[],"t":[],"l":[]}', olus INTEGER NOT NULL, son INTEGER NOT NULL)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS oturum (th TEXT PRIMARY KEY, uid INTEGER NOT NULL, bitis INTEGER NOT NULL)`),
     db.prepare(`CREATE INDEX IF NOT EXISTS oturum_uid ON oturum(uid)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS foto (uid INTEGER PRIMARY KEY, tip TEXT NOT NULL, veri BLOB NOT NULL, zaman INTEGER NOT NULL)`),
   ]);
   semaHazir = true;
 }
@@ -73,7 +75,22 @@ const temizTakip = (v) => {
   }
   return o;
 };
-const uyeCikti = (u) => ({ ad: u.ad || null, takip: JSON.parse(u.takip || "{}") });
+const FOTO_MAX = 48 * 1024;
+function fotoTipi(b) {
+  if (b.length > 12 && b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return "image/webp";
+  if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  return null;
+}
+function b64(buf) {
+  const b = new Uint8Array(buf); let s = "";
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+async function fotoAl(db, uid) {
+  const f = await db.prepare(`SELECT tip,veri FROM foto WHERE uid=?`).bind(uid).first();
+  return f ? `data:${f.tip};base64,${b64(f.veri)}` : null;
+}
+const uyeCikti = (u, foto = null) => ({ ad: u.ad || null, takip: JSON.parse(u.takip || "{}"), foto });
 const adGecerli = (a) => /^[\p{L}\p{N}_.\-]{3,20}$/u.test(a);
 
 export async function onRequest({ request, env, params }) {
@@ -109,11 +126,25 @@ export async function onRequest({ request, env, params }) {
         db.prepare(`DELETE FROM oturum WHERE bitis<?`).bind(t),
         db.prepare(`INSERT INTO oturum (th,uid,bitis) VALUES (?,?,?)`).bind(await sha(ham), u.id, t + OTURUM_GUN * 86400),
       ]);
-      return json({ ok: true, token: ham, uye: uyeCikti(u), yeni: !u.ad });
+      return json({ ok: true, token: ham, uye: uyeCikti(u, await fotoAl(db, u.id)), yeni: !u.ad });
     }
     const u = await kimOturum(request, db);
     if (!u) return hata("oturum-yok", 401);
-    if (yol === "ben" && m === "GET") return json({ ok: true, uye: uyeCikti(u) });
+    if (yol === "ben" && m === "GET") return json({ ok: true, uye: uyeCikti(u, await fotoAl(db, u.id)) });
+    if (yol === "foto" && m === "PUT") {
+      const uz = Number(request.headers.get("content-length") || 0);
+      if (uz > FOTO_MAX) return hata("foto-buyuk", 413);
+      const b = new Uint8Array(await request.arrayBuffer());
+      if (!b.length || b.length > FOTO_MAX) return hata("foto-buyuk", 413);
+      const tip = fotoTipi(b);
+      if (!tip) return hata("foto-gecersiz");
+      await db.prepare(`INSERT INTO foto (uid,tip,veri,zaman) VALUES (?,?,?,?) ON CONFLICT(uid) DO UPDATE SET tip=excluded.tip,veri=excluded.veri,zaman=excluded.zaman`).bind(u.id, tip, b, simdi()).run();
+      return json({ ok: true, foto: `data:${tip};base64,${b64(b)}` });
+    }
+    if (yol === "foto" && m === "DELETE") {
+      await db.prepare(`DELETE FROM foto WHERE uid=?`).bind(u.id).run();
+      return json({ ok: true });
+    }
     if (yol === "takip" && m === "PUT") {
       const b = temizTakip(await request.json().catch(() => ({})));
       await db.prepare(`UPDATE uye SET takip=?,son=? WHERE id=?`).bind(JSON.stringify(b), simdi(), u.id).run();
@@ -135,6 +166,7 @@ export async function onRequest({ request, env, params }) {
     if (yol === "" && m === "DELETE") {
       await db.batch([
         db.prepare(`DELETE FROM oturum WHERE uid=?`).bind(u.id),
+        db.prepare(`DELETE FROM foto WHERE uid=?`).bind(u.id),
         db.prepare(`DELETE FROM uye WHERE id=?`).bind(u.id),
       ]);
       return json({ ok: true });
