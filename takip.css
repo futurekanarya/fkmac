@@ -1,0 +1,45 @@
+/* Takip: oyuncu / takım / lig */
+.fol{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:6px 12px 6px 9px;font:700 13px/1 Inter,sans-serif;min-height:34px;cursor:pointer;transition:background .15s,border-color .15s,transform .15s;vertical-align:middle}
+.fol svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.fol:hover{border-color:var(--yel)}
+.fol:active{transform:scale(.96)}
+.fol.on{background:var(--yel);border-color:var(--yel);color:#06103f}
+.fol.on svg{fill:currentColor;stroke:currentColor}
+.card>h2 .fol{margin-left:auto;font-size:12px;min-height:30px;padding:5px 11px 5px 8px}
+#hfol{display:block;margin-top:8px}
+.idn{flex-wrap:wrap}
+@media(min-width:700px){#hfol{display:inline-block;margin:0 0 0 10px}}
+.rpl .fol{min-height:36px}
+
+.fcard>h2 span{font-size:12px;color:var(--mute);font-weight:500;margin-left:8px;margin-right:auto}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.fi{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:16px;padding:12px;font:inherit;cursor:pointer;min-width:0;transition:border-color .15s,transform .15s}
+.fi:hover{border-color:var(--yel);transform:translateY(-1px)}
+.fi .av{flex:none;width:46px;height:46px}
+.fin{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fin>b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fin small{color:var(--mute);font-size:12px}
+.fin .fis{color:var(--ink)}
+.fin .fil{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.fin .fil .sc{font-size:11px;padding:1px 6px}
+.fi.ft{flex-direction:column;align-items:stretch;cursor:default;gap:10px}
+.fi.ft:hover{transform:none}
+.fth{display:flex;align-items:center;gap:8px}
+.fth b{font-size:15px}
+.fth .lnk{margin-left:auto;font-size:12px}
+.ftr{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+.fl2{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);border-radius:12px;padding:8px 10px;font:inherit;cursor:pointer;min-width:0}
+.fl2:hover{border-color:var(--yel)}
+.fl2 small{font-size:11px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.fl2 b{font-size:13px}
+.fl2 span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fl2 .mini{width:18px;height:18px}
+.fpos{flex:none;width:52px;height:52px;border-radius:14px;background:var(--yel);color:#06103f;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.fpos b{font-size:22px;font-weight:900}
+.fpos small{font-size:10px;font-weight:700}
+.fempty p{display:flex;gap:12px;align-items:center;margin:0;color:var(--mute);font-size:14px;line-height:1.45}
+.fempty p b{color:var(--ink)}
+.fempty svg{flex:none;width:28px;height:28px;fill:var(--yel);stroke:none}
+#ftoast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:80;background:#FDB91E;color:#06103f;font:800 14px/1 Inter,sans-serif;padding:12px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .2s,transform .2s;white-space:nowrap}
+#ftoast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:560px){.ftr{grid-template-columns:1fr 1fr}}
