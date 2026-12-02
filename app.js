@@ -129,8 +129,8 @@ function tableHTML(c,snip){
 }
 function board(c,k,t,fmt,ok,cap,n,cp){
   const P=players(c,cp),L=P.filter(ok).sort((a,b)=>b[k]-a[k]||a.min-b.min),all=open[k+c];
-  const show=n||(all?L.length:5);
-  return`<section class="card lb"><h2>${t} ${n?`<button class="lnk" data-t="oyuncu">Tümü</button>`:`<span style="font-size:12px;color:var(--mute);font-weight:500">${cap||''}</span>`}</h2>${L.slice(0,show).map((p,i)=>`<button class="row" data-p="${esc(p.n)}"><span class="rk">${i+1}</span>${avi(p.n,p.no)}<span class="nm">${esc(p.n)}<small>${[...p.cats].sort().join(', ')}</small></span><span class="vv">${fmt(p)}</span></button>`).join('')||'<p class="note">Veri yok.</p>'}${!n&&L.length>5?`<button class="lnk" data-more="${k+c}">${all?'Daha az':'Tümünü gör ('+L.length+')'}</button>`:''}</section>`;
+  const MAXN=20,cap20=Math.min(L.length,MAXN),show=n||(all?cap20:5);
+  return`<section class="card lb"><h2>${t} ${n?`<button class="lnk" data-t="oyuncu">Tümü</button>`:`<span style="font-size:12px;color:var(--mute);font-weight:500">${cap||''}</span>`}</h2>${L.slice(0,show).map((p,i)=>`<button class="row" data-p="${esc(p.n)}"><span class="rk">${i+1}</span>${avi(p.n,p.no)}<span class="nm">${esc(p.n)}<small>${[...p.cats].sort().join(', ')}</small></span><span class="vv">${fmt(p)}</span></button>`).join('')||'<p class="note">Veri yok.</p>'}${!n&&L.length>5?`<button class="lnk" data-more="${k+c}">${all?'Daha az':(L.length>MAXN?'İlk 20\'yi gör':'Tümünü gör ('+L.length+')')}</button>`:''}</section>`;
 }
 const BOARDS=[['g','Gol',p=>p.g,p=>p.g>0],['g90','90 dakikada gol',p=>p.g90.toFixed(2),p=>p.min>=180&&p.g>0,'en az 180 dk'],['min','Dakika',p=>p.min,p=>p.min>0],['mp','Maç',p=>p.mp,p=>p.mp>0],['xi','İlk 11',p=>p.xi,p=>p.xi>0],['y','Sarı kart',p=>p.y,p=>p.y>0]];
 function summary(c){
@@ -154,7 +154,7 @@ function puan(){const cs=cat==='ALL'?CATS:[cat];return cs.map(c=>{const t=`<sect
 function mrow(m,up){
   const h=m.h?'Fenerbahçe':m.o,a=m.h?m.o:'Fenerbahçe';
   const mid=up?`<span class="tim">${esc(m.t)}</span>`:`<span class="sc ${res(m)}">${m.fb==null?'?':m.h?m.fb+' - '+m.op:m.op+' - '+m.fb}</span>`;
-  return`<button class="mrow" ${up?`data-up="${UPS.indexOf(m)}"`:`${m.uyl?'data-u':'data-m'}="${m.id}"`}><span class="dt" title="${day(m.d)} ${m.d}${m.w?' · '+m.w+'. hafta':''}">${CL(m)}<span class="dd"><b>${+m.d.slice(0,2)}</b><small>${day(m.d)}${cat==='ALL'?' · '+m.c:''}${up&&m.n?'<em>ertelendi</em>':''}</small></span></span><span class="h ${m.h?'me':''}"><span class="mn">${esc(h)}</span>${tb(h,'mlg')}</span><span class="mid">${mid}</span><span class="a ${m.h?'':'me'}">${tb(a,'mlg')}<span class="mn">${esc(a)}</span></span></button>`;
+  return`<button class="mrow" ${up?`data-up="${UPS.indexOf(m)}"`:`${m.uyl?'data-u':'data-m'}="${m.id}"`}><span class="dt" title="${day(m.d)} ${m.d}${m.w?' · '+m.w+'. hafta':''}">${CL(m)}<span class="dd"><b>${+m.d.slice(0,2)}</b><small>${day(m.d)}${cat==='ALL'?' · '+m.c:''}${up&&m.n?`<em title="${esc(m.n)}">erteleme maçı</em>`:''}</small></span></span><span class="h ${m.h?'me':''}"><span class="mn">${esc(h)}</span>${tb(h,'mlg')}</span><span class="mid">${mid}</span><span class="a ${m.h?'':'me'}">${tb(a,'mlg')}<span class="mn">${esc(a)}</span></span></button>`;
 }
 function maclar(){
   const f=x=>cat==='ALL'||x.c===cat;
