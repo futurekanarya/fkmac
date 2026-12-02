@@ -276,9 +276,9 @@ function fTeam(c){const u=UPS.find(x=>x.c===c),l=allM(c).filter(m=>m.fb!=null).p
 function fLeague(id){const R=id==='UYL'?UYL.ST:(ST[id]||{}).r||[];const i=R.findIndex(r=>r[0]==='Fenerbahçe');if(i<0)return'';const r=R[i];
   return`<button class="fi flg" data-fgo="${id==='UYL'?'U19':id}"><span class="fpos"><b>${i+1}</b><small>sıra</small></span><span class="fin"><b>${esc(LNAME(id))}</b><small>${r[1]} maç · <b>${r[7]}</b> puan · ${r[5]-r[6]>0?'+':''}${r[5]-r[6]} averaj</small><small class="fil">${R.length} takım içinde · tabloyu aç ›</small></span></button>`}
 function followCard(){const n=FOL.p.length+FOL.t.length+FOL.l.length;
-  if(!n)return`<section class="card fcard fempty"><p>${STAR}<span><b>Takip etmeye başla.</b> Oyuncu, takım ve lig sayfalarındaki <b>Takip et</b> düğmesine bas; takip ettiklerin burada, ana sayfanın en üstünde görünsün.</span></p></section>`;
+  if(!n)return'';
   const items=[...FOL.t.filter(c=>CATS.includes(c)).sort((a,b)=>CATS.indexOf(a)-CATS.indexOf(b)).map(fTeam),...FOL.p.map(fPlayer),...FOL.l.map(fLeague)].join('');
-  return`<section class="card fcard"><h2>Takip ettiklerin<span>${n} · bu cihazda</span></h2><div class="fgrid">${items}</div></section>`}
+  return`<section class="card fcard"><h2>Takip ettiklerin<span>${n} · ${TOK?'her cihazda':'bu cihazda'}</span></h2><div class="fgrid">${items}</div></section>`}
 
 /* ===== Hesap: sadece Google ile giriş. Google'dan e-posta/ad/fotoğraf saklanmaz; profil fotoğrafını kullanıcı kendisi yükler. ===== */
 const GCID='1097890867763-78n1u5369ebec9u1b543g4pq75jptet4.apps.googleusercontent.com';
