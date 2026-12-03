@@ -18,12 +18,16 @@ KONTROL = '--kontrol' in sys.argv
 
 # ---------------------------------------------------------------- yardımcılar
 LOW = {'İ': 'i', 'I': 'ı'}
+# TFF yabancı adları büyük harfle 'I' yazıyor; Türkçe küçültmede 'ı' oluyor. Bilinen düzeltmeler:
+YABANCI = {'Blendı': 'Blendi', 'Azız': 'Aziz', 'Danıel': 'Daniel', 'Edrıs': 'Edris', 'Sakhızada': 'Sakhizada',
+           'Ibrahıma': 'Ibrahima', 'Kıgbafory': 'Kigbafory', 'Serajı': 'Seraji', 'Alamgır': 'Alamgir', 'Adıat': 'Adiat'}
 def tc(s):
     out = []
     for w in s.split():
         if w in ('A.Ş.', 'FK', 'FC'): out.append(w); continue
         w2 = ''.join(LOW.get(ch, ch.lower()) for ch in w)
-        out.append(w[0] + w2[1:])
+        w3 = w[0] + w2[1:]
+        out.append(YABANCI.get(w3, w3))
     return ' '.join(out)
 
 TEAM = {'MISIRLICOMTR FATİH KARAGÜMRÜK A.Ş.': 'Fatih Karagümrük', 'ORFA YAPI PENDİKSPOR FUTBOL A.Ş.': 'Pendikspor',
@@ -286,6 +290,15 @@ def main():
                 elif late: u['n'] = f"{r['w']}. hafta maçı, ertelenmiş"
                 if mid in Mi: continue  # sonucu elle (Instagram'dan) girilmiş
                 if (TODAY - datetime.timedelta(days=4)).date() <= when.date() <= (TODAY + datetime.timedelta(days=35)).date():
+                    # saha: TFF maç sayfasından (önceki okumada varsa ve tarih değişmediyse yeniden okunmaz)
+                    if old.get('v') and old.get('d') == u['d']:
+                        u['v'] = old['v']
+                    elif mid and when.date() <= (TODAY + datetime.timedelta(days=21)).date():
+                        try:
+                            st_ = parse_match(fetch(f'https://www.tff.org/Default.aspx?pageId=29&macId={mid}'))['stad']
+                            if st_: u['v'] = tc(st_.split(' - ')[0])
+                        except Exception as e:
+                            rapor['uyari'].append(f'{cat} · {r["d"]}: saha okunamadı ({e})')
                     new_up.append(u)
                     if when < TODAY - datetime.timedelta(hours=2):
                         rapor['eksik'].append(f"{cat} · {r['d']} · {'Fenerbahçe – ' + opp if home else opp + ' – Fenerbahçe'}: oynandı ama TFF'de skor yok")
@@ -411,7 +424,7 @@ def main():
         rapor['hata'].append(f'UEFA verisi okunamadı ({e})')
     if changed:
         tarih = TODAY.strftime('%d.%m.%Y %H:%M')
-        out = '// Otomatik güncellendi: ' + tarih + ' (TFF)\nconst DATA=' + jd(DATA) + ';\nconst UP=[\n' + ',\n'.join(jd(u) for u in UP) + '];\nconst ST={\n' + ',\n'.join(f'{k}:{jd(v)}' for k, v in ST.items()) + '};\n'
+        out = '// Otomatik güncellendi: ' + tarih + ' (TFF)\nconst GUNCEL=' + jd(tarih) + ';\nconst DATA=' + jd(DATA) + ';\nconst UP=[\n' + ',\n'.join(jd(u) for u in UP) + '];\nconst ST={\n' + ',\n'.join(f'{k}:{jd(v)}' for k, v in ST.items()) + '};\n'
         open(os.path.join(ROOT, 'data.js'), 'w', encoding='utf-8').write(out)
         open(os.path.join(ROOT, 'form.js'), 'w', encoding='utf-8').write(
             '// Lig fikstürleri: rakip formu için. TFF haftalık fikstür sayfaları ve UEFA.com. Otomatik: ' + tarih + '\nconst FORM=' + jd(FORM) + ';\n')
