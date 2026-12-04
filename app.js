@@ -690,14 +690,17 @@ const pageURL=()=>ROUTED?location.origin+location.pathname:location.href;
 /* Bu sezon akademiye katılanlar (TFF lisans kayıtları) */
 const NEW=[['Efkan Burak Çetinbakış','Karamürsel İ.Y. Spor','05.11.2026'],['Kuzey Alp Gümüşalan','Karamürsel İ.Y. Spor','28.10.2026'],['Mehmet Yuşa Akyüz','Barışspor','22.10.2026'],['Aytüberk Dinçyürek','Adana Kanarya Spor','25.09.2026'],['Emir Destanoğlu','Beşiktaş','25.09.2026'],['Pamir Kayador','Beylerbeyi 1911','25.09.2026'],['Osman Uygun','Feriköy','25.09.2026'],['Ömer Akgün','Bakırköy 1903','25.09.2026'],['Serhathan Bilgili','Esenler Erokspor','25.09.2026'],['Eymen Çavdar','Derince Birlikspor','25.09.2026'],['Baran Uras Avcı','Selimiye','18.09.2026'],['Enver Ömer Ateş','Isparta 32 Spor','18.09.2026'],['Yiğit Gülen','Fatsa Anadoluspor','18.09.2026'],['Mustafa Çınar Ozan','Esenler Erokspor','18.09.2026'],['Bartu Gacemer','Tunç Spor','16.09.2026'],['Uras Gacemer','Tunç Spor','16.09.2026'],['Efe Akın','Beylikdüzüspor','21.08.2026'],['Efe Yılmaz','Silivrispor','13.08.2026'],['Yiğit Çolak','Galatasaray','17.07.2026']];
 /* TFF lisans kayıtlarından yolculuk (kariyer.js, otomasyon yazar) */
-const KULUP=c=>/^Fenerbahçe/i.test(c)?'Fenerbahçe':c;
-function tffItems(n){const T=typeof TFFG!=='undefined'&&TFFG[n];if(!T||!T.L||!T.L.length){const w=NEW.find(x=>x[0]===n);if(!w)return null;const[,m,y]=w[2].split('.');return{y:null,L:[['',w[1],'Önceki kulübü: '+w[1]],[AY[+m-1]+' '+y,'Fenerbahçe','Akademimize katıldı']]}}
-  const R=[...T.L].sort((a,b)=>dk(a[0]).localeCompare(dk(b[0]))),out=[],ay=d=>{const[,m,y]=d.split('.');return AY[+m-1]+' '+y};let prev=null,pro=false;
+// Beyoğlu Dereağzı SK: kayıtlarda akademimizle gidip gelen bir kulüp; yolculukta ayrı kulüp gibi gösterilmez
+const KULUP=c=>/^Fenerbahçe/i.test(c)||/^Beyoğlu Dereağzı/i.test(c)?'Fenerbahçe':c;
+function tffItems(n){const T=typeof TFFG!=='undefined'&&TFFG[n];
+  if(!T||!T.L||!T.L.length){const w=NEW.find(x=>x[0]===n);if(!w)return null;const[,m,y]=w[2].split('.');return{y:null,L:[['',w[1],'Önceki kulübü: '+w[1]],[AY[+m-1]+' '+y,'Fenerbahçe','Akademimize katıldı']]}}
+  const R=[...T.L].sort((a,b)=>dk(a[0]).localeCompare(dk(b[0]))),out=[],ay=d=>{const[,m,y]=d.split('.');return AY[+m-1]+' '+y};let prev=null,fbOnce=false;
   R.forEach(([d,c0,ty],i)=>{const c=KULUP(c0),fb=c==='Fenerbahçe';
-    if(i===0)out.push([ay(d),c,fb?'Futbola akademimizde başladı, ilk lisansı':'Futbola başladı, ilk lisansı']);
-    else if(c!==prev)out.push([ay(d),c,fb?'Akademimize katıldı':/kiral/i.test(ty)?'Kiralık olarak '+c+' takımına gitti':c+' altyapısına geçti']);
-    if(/profesyonel/i.test(ty)&&!pro){pro=true;out.push([ay(d),c,fb?'İlk profesyonel sözleşmesini imzaladı':'Profesyonel oldu'])}
-    prev=c});
+    if(i===0){const ilk=/filiz|ilk lisans/i.test(ty);
+      out.push([ay(d),c,fb?(ilk?'Futbola akademimizde başladı, ilk lisansı':/yurt ?dışı/i.test(ty)?'Yurt dışından akademimize katıldı':'Akademimize katıldı'):(ilk?'Futbola başladı, ilk lisansı':'Lisansı: '+c)])}
+    else if(c!==prev)out.push([ay(d),c,fb?(fbOnce?'Akademimize geri döndü':/yurt ?dışı/i.test(ty)?'Yurt dışından akademimize katıldı':'Akademimize katıldı'):/kiral/i.test(ty)?'Kiralık olarak '+c+' takımına gitti':(fbOnce?c+' takımına geçti':c+' altyapısına geçti')]);
+    if(/profesyonelliğe geçiş|ilk profesyonel/i.test(ty))out.push([ay(d),c,fb?'İlk profesyonel sözleşmesini imzaladı':'Profesyonel oldu']);
+    if(fb)fbOnce=true;prev=c});
   return{y:T.y,L:out}}
 /* 11: kariyer yolu + dakika grafiği */
 function careerHTML(n){
