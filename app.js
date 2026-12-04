@@ -268,7 +268,7 @@ function report(ctx){
     sb.disabled=true;sb.innerHTML='Gönderiliyor…';msg.textContent='';msg.className='rpst';
     try{
       if(!ROUTED){await new Promise(r=>setTimeout(r,600))}else{const r=await fetch('/api/bildir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw 0}
-      panel.querySelector('.pb').innerHTML=`<section class="card rp rpok"><span class="rpck" aria-hidden="true">✓</span><h2>Teşekkürler!</h2><p class="note" style="margin:0">${k==='kaldir'?'Talebin bize ulaştı. En kısa sürede, genelde 2 gün içinde kaldırıyoruz; iletişim bilgisi bıraktıysan sana haber veririz.':k==='soru'?'Sorun bize ulaştı. Instagram adını yazdıysan oradan cevap vereceğiz; çok sorulan sorular bu sayfaya da eklenir.':'Mesajın bize ulaştı. Kontrol edip siteyi güncelleyeceğiz.'}${ROUTED?'':' <b>(Test sürümü: gerçek gönderim yapılmadı.)</b>'}</p><button class="btn" id="rpBack">Siteye dön</button></section>`;
+      panel.querySelector('.pb').innerHTML=`<section class="card rp rpok"><span class="rpck" aria-hidden="true">✓</span><h2>Teşekkürler!</h2><p class="note" style="margin:0">${k==='kaldir'?'Talebin bize ulaştı. 1 gün içinde kaldırmak için elimizden geleni yapacağız; iletişim bilgisi bıraktıysan sana haber veririz.':k==='soru'?'Sorun bize ulaştı. Instagram adını yazdıysan oradan cevap vereceğiz; çok sorulan sorular bu sayfaya da eklenir.':'Mesajın bize ulaştı. Kontrol edip siteyi güncelleyeceğiz.'}${ROUTED?'':' <b>(Test sürümü: gerçek gönderim yapılmadı.)</b>'}</p><button class="btn" id="rpBack">Siteye dön</button></section>`;
       document.getElementById('rpBack').addEventListener('click',()=>shut());
     }catch(err){sb.disabled=false;sb.innerHTML='<span aria-hidden="true">↑</span> Tekrar dene';msg.className='rpst err';msg.innerHTML=`Gönderilemedi. <a class="lnk" href="mailto:${MAILTO}?subject=${encodeURIComponent('FK Maç Merkezi · '+data.tur)}&body=${encodeURIComponent(mesaj+'\n\nSayfa: '+location.href)}">E-posta ile gönder</a>`}
   }
@@ -325,7 +325,7 @@ const GIZ=`<p>FK Maç Merkezi'nde hesap açmak isteğe bağlıdır. Hesapsız da
 <p><b>Silme:</b> Profil fotoğrafını istediğin zaman kaldırabilirsin. "Hesabımı sil" düğmesi hesabını ve bütün verilerini kalıcı olarak hemen siler.</p>
 <h4>Oyuncu bilgileri ve fotoğraflar</h4>
 <p>Maç kadroları, goller, kartlar ve dakikalar TFF ve UEFA'nın herkese açık maç sayfalarından gelir; doğum yılı ve kariyer yolu TFF'nin oyuncu sayfasından alınır. 18 yaşından küçük oyuncular için yalnızca doğum yılını yazarız. Fotoğraflar kulübün resmî paylaşımlarından ya da oyuncuların ve ailelerinin bize gönderdiklerinden gelir.</p>
-<p><b>Kaldırma talebi:</b> Oyuncunun kendisi ya da velisiysen fotoğrafın, doğum yılının, kariyer yolunun ya da oyuncu sayfasının tamamının kaldırılmasını isteyebilirsin. Kimlik sormuyoruz; genelde 2 gün içinde kaldırırız. <button class="lnk" data-rep="kaldir|">Kaldırma talebi gönder ›</button></p>
+<p><b>Kaldırma talebi:</b> Oyuncunun kendisi ya da velisiysen fotoğrafın, doğum yılının, kariyer yolunun ya da oyuncu sayfasının tamamının kaldırılmasını isteyebilirsin. Kimlik sormuyoruz; 1 gün içinde kaldırmak için elimizden geleni yaparız. <button class="lnk" data-rep="kaldir|">Kaldırma talebi gönder ›</button></p>
 <h4>Ziyaret sayımı</h4>
 <p>Reklam ya da izleme çerezi kullanmıyoruz. Kaç kişinin hangi sayfaya girdiğini görmek için çerezsiz Cloudflare Web Analytics kullanıyoruz; seni tanıyacak bir bilgi saklamaz.</p>
 <p class="note">FK Maç Merkezi resmî bir Fenerbahçe sitesi değildir; FutureKanarya taraftar projesidir. Sorular için: futurekanarya@gmail.com</p>`;
@@ -848,7 +848,7 @@ const SSS=[
  ]],
  ['Gizlilik ve kaldırma',[
   ['Oyuncuların bilgileri nereden geliyor?',`Maç kadroları, goller, kartlar ve dakikalar TFF ve UEFA'nın herkese açık maç sayfalarından gelir. Doğum yılı ve kariyer yolu TFF'nin oyuncu sayfasından alınır. 18 yaşından küçük oyuncular için tam doğum tarihini göstermeyiz, yalnızca doğum yılını yazarız. Fotoğraflar kulübün resmî paylaşımlarından ya da oyuncuların ve ailelerinin bize gönderdiklerinden gelir.`],
-  ['Fotoğrafımın ya da çocuğumun bilgisinin kaldırılmasını istiyorum.',`Oyuncunun kendisi ya da velisiysen fotoğrafın, doğum yılının, kariyer yolunun ya da oyuncu sayfasının tamamının kaldırılmasını isteyebilirsin. Kimlik sormuyoruz; talebini en kısa sürede, genelde 2 gün içinde yerine getiririz. <button class="lnk" data-rep="kaldir|">Kaldırma talebi gönder ›</button> İstersen Instagram'dan da yazabilirsin.`,'kaldir'],
+  ['Fotoğrafımın ya da çocuğumun bilgisinin kaldırılmasını istiyorum.',`Oyuncunun kendisi ya da velisiysen fotoğrafın, doğum yılının, kariyer yolunun ya da oyuncu sayfasının tamamının kaldırılmasını isteyebilirsin. Kimlik sormuyoruz; talebini 1 gün içinde yerine getirmek için elimizden geleni yaparız. <button class="lnk" data-rep="kaldir|">Kaldırma talebi gönder ›</button> İstersen Instagram'dan da yazabilirsin.`,'kaldir'],
   ['Ziyaretçileri takip ediyor musunuz?',`Reklam ya da izleme çerezi kullanmıyoruz. Kaç kişinin hangi sayfaya girdiğini görmek için Cloudflare Web Analytics kullanıyoruz; çerez kullanmaz, seni tanıyacak bir bilgi saklamaz.`],
  ]],
 ];
