@@ -248,6 +248,13 @@ def main():
     FJ, _ = js_load(os.path.join(ROOT, 'form.js'), ['FORM'])
     UJ, uyl_src = js_load(os.path.join(ROOT, 'uyl.js'), ['UYL'])
     DATA, UP, ST, FORM, UYL = D['DATA'], D['UP'], D['ST'], FJ['FORM'], UJ['UYL']
+    # Eski kayıtlarda kalan yanlış yazımlar (YABANCI listesi): bir kez düzeltilir, sonra değişiklik yapmaz
+    adfix = lambda n: ' '.join(YABANCI.get(w, w) for w in n.split()) if n else n
+    for a in DATA['A']:
+        if adfix(a[1]) != a[1]: a[1] = adfix(a[1]); rapor['ad_duzeltme'] = True
+    for x in DATA['G'] + DATA['C']:
+        for k in ('p', 'pid'):
+            if x.get(k) and adfix(x[k]) != x[k]: x[k] = adfix(x[k]); rapor['ad_duzeltme'] = True
     known_players = {a[1] for a in DATA['A']}
     Mi = {m['id']: m for m in DATA['M']}
     up_old = {u['id']: u for u in UP if u.get('id')}
@@ -437,6 +444,7 @@ def main():
         kar_changed = kariyer_guncelle(DATA, rapor)
     except Exception as e:
         rapor['uyari'].append(f'Kariyer yolu güncellenemedi ({e})')
+    if rapor.get('ad_duzeltme'): changed = True
     if changed:
         tarih = TODAY.strftime('%d.%m.%Y %H:%M')
         out = '// Otomatik güncellendi: ' + tarih + ' (TFF)\nconst GUNCEL=' + jd(tarih) + ';\nconst KONTROL=' + jd(tarih) + ';\nconst DATA=' + jd(DATA) + ';\nconst UP=[\n' + ',\n'.join(jd(u) for u in UP) + '];\nconst ST={\n' + ',\n'.join(f'{k}:{jd(v)}' for k, v in ST.items()) + '};\n'

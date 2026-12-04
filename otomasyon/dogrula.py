@@ -9,6 +9,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IZINLI = {'data.js', 'form.js', 'uyl.js', 'kariyer.js', 'otomasyon/kisi.json', 'sitemap.xml', 'paylas.json', 'otomasyon/og.json'}
 OG = re.compile(r'img/og/[pm]/[a-z0-9-]{1,80}\.jpg')  # paylaşım önizleme görselleri (otomasyon/sayfalar.py)
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    from guncelle import YABANCI  # TFF yabancı ad düzeltmeleri: eski kayıtları da aynı yazımla karşılaştır
+except Exception:
+    YABANCI = {}
+adfix = lambda n: ' '.join(YABANCI.get(w, w) for w in n.split()) if n else n
+
 def yukle(src, ad):
     m = re.search(r'const ' + ad + r'=(.*?);\n(?:const |$)', src + '\nconst ', re.S)
     return json.loads(m.group(1)) if m else None
@@ -51,9 +58,11 @@ def main():
             n = Ym.get(m['id'])
             if not n: neden.append(f"maç silindi: {m['c']} {m['d']} {m['o']}"); continue
             if (m['fb'], m['op']) != (n['fb'], n['op']): neden.append(f"bitmiş maçın skoru değişti: {m['c']} {m['d']} {m['o']} {m['fb']}-{m['op']} → {n['fb']}-{n['op']}")
-            gE = sorted((g.get('pid') or g.get('p') or '', g.get('mi')) for g in E['G'] if g['m'] == m['id'] and g.get('fb'))
+            gE = sorted((adfix(g.get('pid') or g.get('p') or ''), g.get('mi')) for g in E['G'] if g['m'] == m['id'] and g.get('fb'))
             gY = sorted((g.get('pid') or g.get('p') or '', g.get('mi')) for g in Y['G'] if g['m'] == m['id'] and g.get('fb'))
-            if gE and gE != gY: neden.append(f"bitmiş maçın golleri değişti: {m['c']} {m['d']} {m['o']}")
+            # Instagram'dan dakikasız girilmiş gol TFF'den dakikasıyla gelirse sorun değil: golcüler aynı, eski dakikalar korunmuş olmalı
+            if gE and (sorted(x[0] for x in gE) != sorted(x[0] for x in gY) or any(mi and (p, mi) not in gY for p, mi in gE)):
+                neden.append(f"bitmiş maçın golleri değişti: {m['c']} {m['d']} {m['o']}")
         if len(Y['A']) < len(E['A']): neden.append(f"oyuncu kayıtları azaldı ({len(E['A'])} → {len(Y['A'])})")
         for m in Y['M']:
             if not (0 <= m['fb'] <= 30 and 0 <= m['op'] <= 30): neden.append(f"olağan dışı skor: {m['c']} {m['d']} {m['fb']}-{m['op']}")
