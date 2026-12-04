@@ -1,3 +1,7 @@
 /tumu / 301
 /tumu/ / 301
 /tumu/* / 301
+/oyuncu/:slug /oyuncu/ 200
+/oyuncu/:slug/ /oyuncu/ 200
+/mac/:id /mac/ 200
+/mac/:id/ /mac/ 200

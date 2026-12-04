@@ -447,7 +447,7 @@ def main():
     if rapor.get('ad_duzeltme'): changed = True
     if changed:
         tarih = TODAY.strftime('%d.%m.%Y %H:%M')
-        out = '// Otomatik güncellendi: ' + tarih + ' (TFF)\nconst GUNCEL=' + jd(tarih) + ';\nconst DATA=' + jd(DATA) + ';\nconst UP=[\n' + ',\n'.join(jd(u) for u in UP) + '];\nconst ST={\n' + ',\n'.join(f'{k}:{jd(v)}' for k, v in ST.items()) + '};\n'
+        out = '// Otomatik güncellendi: ' + tarih + ' (TFF)\nconst GUNCEL=' + jd(tarih) + ';\nconst KONTROL=' + jd(tarih) + ';\nconst DATA=' + jd(DATA) + ';\nconst UP=[\n' + ',\n'.join(jd(u) for u in UP) + '];\nconst ST={\n' + ',\n'.join(f'{k}:{jd(v)}' for k, v in ST.items()) + '};\n'
         open(os.path.join(ROOT, 'data.js'), 'w', encoding='utf-8').write(out)
         open(os.path.join(ROOT, 'form.js'), 'w', encoding='utf-8').write(
             '// Lig fikstürleri: rakip formu için. TFF haftalık fikstür sayfaları ve UEFA.com. Otomatik: ' + tarih + '\nconst FORM=' + jd(FORM) + ';\n')
@@ -456,7 +456,24 @@ def main():
         s = re.sub(r'UP:\[.*?\],\nST:', 'UP:' + jd(UYL['UP']) + ',\nST:', s, flags=re.S)
         s = re.sub(r'ST:\[\[.*\]\]\};', 'ST:' + jd(UYL['ST']) + '};', s, flags=re.S)
         open(os.path.join(ROOT, 'uyl.js'), 'w', encoding='utf-8').write(s)
-    return rapor, changed or uyl_changed or kar_changed
+    kon_changed = False
+    if not changed and not rapor['hata'] and TODAY.hour >= 21:
+        kon_changed = son_kontrol()
+        if kon_changed and not (uyl_changed or kar_changed): rapor['sadece_kontrol'] = True
+    return rapor, changed or uyl_changed or kar_changed or kon_changed
+
+def son_kontrol():
+    """Veri değişmese de günde bir kez (akşam) 'son kontrol' saatini data.js'e yazar; sitede 'Son kontrol' olarak görünür."""
+    p = os.path.join(ROOT, 'data.js')
+    s = open(p, encoding='utf-8').read()
+    m = re.search(r'^const KONTROL="([^"]*)";$', s, re.M)
+    bugun = TODAY.strftime('%d.%m.%Y')
+    if m and m.group(1).startswith(bugun): return False
+    yeni = 'const KONTROL=' + jd(TODAY.strftime('%d.%m.%Y %H:%M')) + ';'
+    if m: s = s[:m.start()] + yeni + s[m.end():]
+    else: s = re.sub(r'^(const GUNCEL="[^"]*";)$', lambda x: x.group(1) + '\n' + yeni, s, count=1, flags=re.M)
+    open(p, 'w', encoding='utf-8').write(s)
+    return True
 
 # ---------------------------------------------------------------- TFF oyuncu sayfaları (kariyer yolu)
 KID = {}  # bu çalışmada maç sayfalarından okunan oyuncu kimlikleri

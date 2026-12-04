@@ -1,0 +1,35 @@
+name: TFF sayfalarini oku (Claude icin)
+# otomasyon/tff-istek.txt dosyasindaki TFF adreslerini ham haliyle indirir ve "tff-ham" dalina yazar.
+# Claude bu sayfalari dogrudan okuyup kontrol eder (ozet degil, TFF'nin kendi HTML'i).
+on:
+  workflow_dispatch:
+  push:
+    branches: [tema-deneme]
+    paths: ['otomasyon/tff-istek.txt']
+permissions:
+  contents: write
+jobs:
+  oku:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sayfalari indir
+        run: |
+          mkdir -p ham
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+          i=0
+          grep -E '^https://www\.tff\.org/' otomasyon/tff-istek.txt | head -120 | while read -r u; do
+            i=$((i+1)); ad=$(echo "$u" | sed -E 's/.*[?&](macId|kisiId|pageID|pageId)=([0-9]+).*/\1_\2/I')
+            case "$u" in *kisiId*) ad="kisi_$(echo "$u" | sed -E 's/.*kisiId=([0-9]+).*/\1/I')";; *macId*) ad="mac_$(echo "$u" | sed -E 's/.*macId=([0-9]+).*/\1/I')";; esac
+            curl -sS -L -A "$UA" -H 'Accept-Language: tr-TR,tr;q=0.9' -o "ham/$ad.html" -w "$ad %{http_code} %{size_download}\n" "$u" || echo "$ad HATA"
+            sleep 1
+          done | tee ham/_liste.txt
+          date -u +%Y-%m-%dT%H:%M:%SZ > ham/_zaman.txt
+      - name: tff-ham dalina yaz
+        run: |
+          git config user.name "fkmac-bot"; git config user.email "bildirim@fkmac.com"
+          git checkout --orphan tff-ham
+          git rm -rq --cached . ; git add -f ham
+          git commit -qm "TFF ham sayfalar $(cat ham/_zaman.txt)"
+          git push -qf origin tff-ham
