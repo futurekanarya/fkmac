@@ -4,17 +4,17 @@
    o oyuncuda TFF kaydı varsa 4. alanı 1 olan satırlar gösterilmez, ikisi çakışmaz.
    18 yaş altı oyuncularda yalnızca sportif bilgi. Yeni bilgi eklerken kaynağı "k" alanına yaz. */
 const GEC={
-"Adnan Efe Fettahoğlu":{k:"TFF lisans geçmişi",L:[
+"Adnan Efe Fettahoğlu":{k:"TFF",L:[
  ["Aralık 2018","1905 Maltepe GSK","Futbola başladı, ilk lisansı",1],
  ["Ekim 2019","Galatasaray","Galatasaray altyapısına geçti",1],
  ["Eylül 2021","Fenerbahçe","Akademimize katıldı",1],
  ["Kasım 2025","Fenerbahçe","İlk profesyonel sözleşmesini imzaladı",1]]},
-"Toprak Kök":{k:"TFF lisans geçmişi, fenerbahce.org",L:[
+"Toprak Kök":{k:"fenerbahce.org, TFF TamSaha",L:[
  ["Ekim 2021","Bahçelievler Olimpik SK","Futbola başladı, ilk lisansı",1],
  ["Ekim 2024","Fenerbahçe","Akademimize katıldı",1],
  ["Haziran 2025","Fenerbahçe","U14 takımımızla Türkiye şampiyonu, turnuvanın gol kralı"],
  ["Eylül 2025","","U15 Milli Takımı'yla ilk golü (Belarus 3-2)"]]},
-"Sefa Çetinkaya":{k:"TFF lisans geçmişi",L:[
+"Sefa Çetinkaya":{k:"Altınordu",L:[
  ["Ekim 2021","Altınordu","Futbola Altınordu'da başladı, ilk lisansı",1],
  ["Şubat 2025","Fenerbahçe","Akademimize katıldı",1],
  ["Kasım 2026","","U16 Milli Takımı'nda ilk 11'de (Ukrayna)"]]},
