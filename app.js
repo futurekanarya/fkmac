@@ -602,10 +602,8 @@ const gmapURL=v=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURI
 const amapURL=v=>'https://maps.apple.com/?daddr='+encodeURIComponent(mapQ(v))+'&dirflg=d';
 function venueBox(u){const x=VEN(u),k=UPS.indexOf(u);
   const tl=TFFMAC(u);return`<div class="vbox">${PINI}<div>${x?`<b>${esc(x.v)}</b><small>${u.h?'İç saha':'Deplasman'} · TFF'ye göre${u.vt?', son kontrol '+esc(u.vt):''}</small>`:`<b>Saha bilgisi henüz sitede yok</b><small>${u.h?'İç saha':'Deplasman'}${tl?' · güncel bilgi TFF maç sayfasında':''}</small>`}${tl?`<a class="lnk vtff" href="${tl}" target="_blank" rel="noopener">TFF maç sayfasında kontrol et ›</a>`:''}</div></div><div class="vact">${x?`<button class="btn sm" data-yol="${esc(x.v)}" aria-haspopup="dialog">${NAVI}Yol tarifi</button>`:''}${k>=0?`<button class="btn sm pri" data-cal="${k}">${CALI}Takvime ekle</button>`:''}</div>`}
-function yolSheet(v){openSheet(`<div class="ph"><button class="back" id="bk">← Geri</button><h3 style="margin:12px 0 4px">Yol tarifi</h3><p>${PINI} ${esc(v)}</p></div><div class="pb">
-  <a class="copt mapo" href="${gmapURL(v)}" target="_blank" rel="noopener"><b>${NAVI}Google Haritalar</b><small>Google Haritalar uygulamasında ya da tarayıcıda açılır.</small></a>
-  <a class="copt mapo" href="${amapURL(v)}" target="_blank" rel="noopener"><b>${NAVI}Apple Haritalar</b><small>iPhone, iPad ve Mac'te Haritalar uygulamasında açılır.</small></a>
-  <p class="note">Saha bilgisi TFF'den alınır; saha son anda değişebileceği için maça gitmeden önce maç sayfasından kontrol etmeni öneririz.</p></div>`)}
+function yolSheet(v){openSheet(`<div class="yolp"><div class="yolh"><span>${PINI}${esc(v)}</span><button class="ix" data-kapat aria-label="Kapat">✕</button></div>
+  <a class="yolo" href="${gmapURL(v)}" target="_blank" rel="noopener">Google Haritalar<i>›</i></a><a class="yolo" href="${amapURL(v)}" target="_blank" rel="noopener">Apple Haritalar<i>›</i></a></div>`)}
 /* takvim (.ics) */
 const ist=(d,t)=>{const[a,b,c]=d.split('.');const[h,mi]=(t||'12:00').split(':');return new Date(Date.UTC(+c,+b-1,+a,+h-3,+mi))};
 const icsT=x=>x.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
@@ -832,6 +830,7 @@ function sssPage(){
 /* olaylar */
 document.addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-allp]'))return allPlayed();
+  if(t.closest('[data-kapat]'))return shut();
   const yb=t.closest('[data-yol]');if(yb)return yolSheet(yb.dataset.yol);
   if(t.closest('[data-sss]')){e.preventDefault();return goPage({k:'s'})}
   const rs_=t.closest('[data-rsel]');if(rs_)return raceSel(rs_.dataset.rsel);
