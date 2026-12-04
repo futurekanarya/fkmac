@@ -101,7 +101,7 @@ function home(noWeek){
   const days={};L.forEach(u=>(days[u.d]=days[u.d]||[]).push(u));
   const card=u=>{const h=u.h?'Fenerbahçe':u.o,a=u.h?u.o:'Fenerbahçe';
     if(u._p){const sc=u.fb==null?'–':(u.h?u.fb+' - '+u.op:u.op+' - '+u.fb);return`<button class="hm hmp" ${u.uyl?'data-u':'data-m'}="${u.id}" aria-label="${u.c} · ${esc(h)} ${sc} ${esc(a)}"><span class="hmt"><span class="hcat">${u.c}</span>${CL(u,'cl xs')}</span><span class="hmm"><span class="hmteam">${tb(h)}<b>${esc(h)}</b></span><span class="hmc"><span class="sc ${res(u)}">${sc}</span><small>Maç sonu</small></span><span class="hmteam">${tb(a)}<b>${esc(a)}</b></span></span></button>`}
-    return`<button class="hm" data-up="${UPS.indexOf(u)}" aria-label="${u.c} · ${esc(h)} – ${esc(a)} · ${esc(u.t)}"><span class="hmt"><span class="hcat">${u.c}</span>${CL(u,'cl xs')}${u.n?'<span class="hn">ertelenen maç</span>':''}</span><span class="hmm"><span class="hmteam">${tb(h)}<b>${esc(h)}</b></span><span class="hmc"><span class="tim">${esc(u.t)}</span><small>${u.h?'İç saha':'Deplasman'}</small></span><span class="hmteam">${tb(a)}<b>${esc(a)}</b></span></span></button>`};
+    return`<button class="hm" data-up="${UPS.indexOf(u)}" aria-label="${u.c} · ${esc(h)} – ${esc(a)} · ${esc(TT(u.d,u.t))}"><span class="hmt"><span class="hcat">${u.c}</span>${CL(u,'cl xs')}${u.n?'<span class="hn">ertelenen maç</span>':''}</span><span class="hmm"><span class="hmteam">${tb(h)}<b>${esc(h)}</b></span><span class="hmc"><span class="tim">${esc(TT(u.d,u.t))}</span><small>${u.h?'İç saha':'Deplasman'}</small></span><span class="hmteam">${tb(a)}<b>${esc(a)}</b></span></span></button>`};
   const nav=`<span class="wkn"><button class="wkb" data-wk="-1" ${canP?'':'disabled'} aria-label="Önceki hafta">‹</button>${wk!==0?'<button class="wkt" data-wk="0">Bu hafta</button>':''}<button class="wkb" data-wk="1" ${canN?'':'disabled'} aria-label="Sonraki hafta">›</button></span>`;
   const CATS=['U19','U17','U16','U15','U14'];
   const last=CATS.map(c=>allM(c).filter(m=>m.fb!=null).pop()).filter(Boolean).sort((a,b)=>dk(b.d).localeCompare(dk(a.d)));
@@ -121,7 +121,7 @@ function home(noWeek){
 function nextCard(c){
   const u=UPS.find(x=>c==='ALL'||x.c===c);if(!u)return`<section class="card"><h2>Sıradaki maç</h2><p class="note">TFF'de yeni maç yok.</p></section>`;
   const h=u.h?'Fenerbahçe':u.o,a=u.h?u.o:'Fenerbahçe';
-  return`<section class="card nxc"><h2>Sıradaki maç</h2><div class="nx"><div class="tm">${tb(h)}${esc(h)}</div><div class="nc">${CL(u,'cl lgc')}${u.n?'<span class="nn">'+esc(u.n)+'</span>':''}<div class="t">${esc(u.t)}</div><div class="d">${day(u.d)} ${u.d.slice(0,5)}</div></div><div class="tm">${tb(a)}${esc(a)}</div></div>${venueBox(u)}<div class="cf"><button class="lnk" data-t="maclar">Tüm maçlar</button></div></section>`;
+  return`<section class="card nxc"><h2>Sıradaki maç${saatChip()}</h2><div class="nx"><div class="tm">${tb(h)}${esc(h)}</div><div class="nc">${CL(u,'cl lgc')}${u.n?'<span class="nn">'+esc(u.n)+'</span>':''}<div class="t">${esc(TT(u.d,u.t))}</div><div class="d">${day(u.d)} ${u.d.slice(0,5)}</div></div><div class="tm">${tb(a)}${esc(a)}</div></div>${venueBox(u)}<div class="cf"><button class="lnk" data-t="maclar">Tüm maçlar</button></div></section>`;
 }
 function recent(c){
   const ms=allM(c).filter(m=>m.fb!=null).slice(-5);
@@ -166,7 +166,7 @@ function genel(){
 function puan(){const cs=cat==='ALL'?CATS:[cat];return cs.map(c=>{const t=`<section class="card"><h2>${LIG[c]}${fBtn('l',c)}</h2>${tableHTML(c,false)}</section>`;return c==='U19'?`<div class="ptwin">${t}<section class="card"><h2>UEFA Gençlik Ligi 2026/27 <span style="font-size:12px;color:var(--mute);font-weight:500">lig aşaması · 5. hafta sonu</span>${fBtn('l','UYL')}</h2>${uylTable(false,ST.U19.r.length)}</section></div>`:t}).join('')}
 function mrow(m,up){
   const h=m.h?'Fenerbahçe':m.o,a=m.h?m.o:'Fenerbahçe';
-  const mid=up?`<span class="tim">${esc(m.t)}</span>${m.n?`<em class="ert" title="${esc(m.n)}">erteleme</em>`:''}`:`<span class="sc ${res(m)}">${m.fb==null?'?':m.h?m.fb+' - '+m.op:m.op+' - '+m.fb}</span>`;
+  const mid=up?`<span class="tim">${esc(TT(m.d,m.t))}</span>${m.n?`<em class="ert" title="${esc(m.n)}">erteleme</em>`:''}`:`<span class="sc ${res(m)}">${m.fb==null?'?':m.h?m.fb+' - '+m.op:m.op+' - '+m.fb}</span>`;
   return`<button class="mrow" ${up?`data-up="${UPS.indexOf(m)}"`:`${m.uyl?'data-u':'data-m'}="${m.id}"`}><span class="dt" title="${day(m.d)} ${m.d}${m.w?' · '+m.w+'. hafta':''}">${CL(m)}<span class="dd"><b>${+m.d.slice(0,2)}</b><small>${day(m.d)}${cat==='ALL'?' · '+m.c:''}</small></span></span><span class="h ${m.h?'me':''}"><span class="mn">${TN(h)}</span>${tb(h,'mlg')}</span><span class="mid">${mid}</span><span class="a ${m.h?'':'me'}">${tb(a,'mlg')}<span class="mn">${TN(a)}</span></span></button>`;
 }
 function maclar(){
@@ -175,7 +175,7 @@ function maclar(){
   const fc=x=>mcomp==='all'||(mcomp==='uyl'?!!x.uyl:!x.uyl),hasU=cat==='U19'||cat==='ALL';
   const U=UPS.filter(f).filter(x=>!hasU||fc(x)),P=allM(cat).slice().reverse().filter(x=>!hasU||fc(x));
   const mchips=hasU?`<div class="ctab">${[['all','Tümü'],['lig',cat==='ALL'?'Ligler':'U19 PAF Ligi'],['uyl','UEFA Gençlik Ligi']].map(([k,l])=>`<button class="cat${mcomp===k?' on':''}" data-mcomp="${k}" aria-pressed="${mcomp===k}">${k==='uyl'?'<img class="cl xs" src="logos/c-uyl.webp" alt="" width="128" height="128">':k==='lig'?'<img class="cl xs" src="logos/c-tff.webp" alt="" width="128" height="128">':''}${l}</button>`).join('')}</div>`:'';
-  const gl=`<section class="card"><h2>Gelecek maçlar</h2>${U.length?byMon(U,true):'<p class="note">Planlanmış maç yok.</p>'}</section>`,op=`<section class="card"><h2>Oynanan maçlar</h2>${byMon(P,false)}</section>`;
+  const gl=`<section class="card"><h2>Gelecek maçlar${saatChip()}</h2>${U.length?byMon(U,true):'<p class="note">Planlanmış maç yok.</p>'}</section>`,op=`<section class="card"><h2>Oynanan maçlar</h2>${byMon(P,false)}</section>`;
   if(cat==='ALL'){PSHEET={L:()=>byMon(P,false),n:P.length,k:mcomp};const opA=`<section class="card opc"><h2>Oynanan maçlar<span>${P.length} maç</span></h2><div class="opl">${byMon(P.slice(0,30),false)}</div>${P.length>4?`<button class="btn wide opm" data-allp>Daha fazla göster · ${P.length} maç</button>`:''}</section>`;return`${mchips}<div class="hgrid2 mall"><div>${gl}</div><div class="opw">${opA}</div></div>`}
   return`${mchips}<div class="grid"><div>${gl}${op}</div><div>${cat==='ALL'?'':recent(cat)}${cat==='ALL'?'':`<section class="card"><h2>Puan durumu <button class="lnk" data-t="puan">Tam tablo</button></h2>${tableHTML(cat,true)}</section>`}</div></div>`;
 }
@@ -219,7 +219,7 @@ function uylScorers(){const k={};UYL.M.forEach(m=>m.g.forEach(g=>{if(g[2])k[g[1]
 function uyl(){
   const M=UYL.M,w=M.filter(m=>ures(m)=='W').length,d=M.filter(m=>ures(m)=='D').length,l=M.length-w-d,gf=M.reduce((s,m)=>s+m.fb,0),ga=M.reduce((s,m)=>s+m.op,0);
   const pos=UYL.ST.findIndex(r=>r[0]==='Fenerbahçe')+1,u=UYL.UP[0];
-  const nx=u?`<section class="card"><h2>Sıradaki maç <span style="font-size:12px;color:var(--mute);font-weight:500">${u.w}. hafta · son maç</span></h2><div class="lg">UEFA Gençlik Ligi · Deplasman</div><div class="nx"><div class="tm">${tb(u.h?'Fenerbahçe':u.o)}${esc(u.h?'Fenerbahçe':u.o)}</div><div><div class="t">${esc(u.t)}</div><div class="d">${day(u.d)} ${u.d.slice(0,5)} · TSİ</div></div><div class="tm">${tb(u.h?u.o:'Fenerbahçe')}${esc(u.h?u.o:'Fenerbahçe')}</div></div></section>`:'';
+  const nx=u?`<section class="card"><h2>Sıradaki maç <span style="font-size:12px;color:var(--mute);font-weight:500">${u.w}. hafta · son maç</span></h2><div class="lg">UEFA Gençlik Ligi · Deplasman</div><div class="nx"><div class="tm">${tb(u.h?'Fenerbahçe':u.o)}${esc(u.h?'Fenerbahçe':u.o)}</div><div><div class="t">${esc(TT(u.d,u.t))}</div><div class="d">${day(u.d)} ${u.d.slice(0,5)} · TSİ</div></div><div class="tm">${tb(u.h?u.o:'Fenerbahçe')}${esc(u.h?u.o:'Fenerbahçe')}</div></div></section>`:'';
   const sc=uylScorers();
   return`<section class="card"><h2>UEFA Gençlik Ligi 2026/27 <span style="font-size:12px;color:var(--mute);font-weight:500">lig aşaması</span></h2><div class="big"><div><b>${pos}.</b><span>36 takım içinde</span></div><div><b>${w}-${d}-${l}</b><span>G-B-M</span></div><div><b>${w*3+d}</b><span>Puan</span></div><div><b>${gf}</b><span>Attığımız gol</span></div><div><b>${ga}</b><span>Yediğimiz gol</span></div></div></section>
   <div class="grid"><div>${nx}<section class="card"><h2>Maçlar</h2>${M.slice().reverse().map(uylRow).join('')}</section><section class="card"><h2>Puan durumu</h2>${uylTable(false)}</section></div>
@@ -282,7 +282,7 @@ function fPlayer(n){const P=players('ALL').find(p=>p.n===n);if(!P)return'';
   const cats=[...P.cats].sort((a,b)=>CATS.indexOf(a)-CATS.indexOf(b));
   return`<button class="fi" data-p="${esc(n)}">${avi(n,P.no)}<span class="fin"><b>${esc(n)}</b><small>${cats.join(' · ')}${POS[n]&&PN[POS[n]]?' · '+PN[POS[n]]:''}</small><small class="fis"><b>${P.mp}</b> maç · <b>${P.min}</b> dk · <b>${P.g}</b> gol</small>${last}</span></button>`}
 function fTeam(c){const u=UPS.find(x=>x.c===c),l=allM(c).filter(m=>m.fb!=null).pop();
-  const nx=u?`<button class="fl2" data-up="${UPS.indexOf(u)}"><small>Sıradaki</small><b>${day(u.d)} ${u.d.slice(0,5)} · ${esc(u.t)}</b><span>${tb(u.o,'mini')}${HA(u.h)}${esc(u.o)}</span></button>`:'<p class="note" style="margin:0">Yeni maç yok.</p>';
+  const nx=u?`<button class="fl2" data-up="${UPS.indexOf(u)}"><small>Sıradaki</small><b>${day(u.d)} ${u.d.slice(0,5)} · ${esc(TT(u.d,u.t))}</b><span>${tb(u.o,'mini')}${HA(u.h)}${esc(u.o)}</span></button>`:'<p class="note" style="margin:0">Yeni maç yok.</p>';
   const ls=l?`<button class="fl2" ${l.uyl?'data-u':'data-m'}="${l.id}"><small>Son maç</small><b><span class="sc ${l.uyl?ures(l):res(l)}">${l.fb}-${l.op}</span></b><span>${tb(l.o,'mini')}${l.h?'':'@ '}${esc(l.o)}</span></button>`:'';
   return`<div class="fi ft"><span class="fth"><span class="hcat">${c}</span><b>Fenerbahçe ${c}</b><button class="lnk" data-go="${c}">Takım sayfası ›</button></span><span class="ftr">${nx}${ls}</span></div>`}
 function fLeague(id){const R=id==='UYL'?UYL.ST:(ST[id]||{}).r||[];const i=R.findIndex(r=>r[0]==='Fenerbahçe');if(i<0)return'';const r=R[i];
@@ -413,7 +413,7 @@ function upHTML(u){
   const vsHTML=vs.length?vs.map(m=>{const hm=m.h?'Fenerbahçe':m.o,aw=m.h?m.o:'Fenerbahçe';return`<button class="hr" ${m.uyl?'data-u':'data-m'}="${m.id}"><span class="hcat">${m.c}</span>${CL(m,'cl xs')}<span class="hrt">${tb(hm,'mini')}<span class="sc ${res(m)}">${m.h?m.fb+' - '+m.op:m.op+' - '+m.fb}</span>${tb(aw,'mini')}</span><span class="hro"></span><span class="hrd">${m.d.slice(0,5)}</span></button>`}).join(''):`<p class="note" style="margin:0">Bu sezon akademi takımlarımız ${esc(u.o)} ile henüz karşılaşmadı.</p>`;
   return(`<div class="ph"><button class="back" id="bk">← Geri</button>
    <div class="uph"><span class="upm"><span class="hcat">${u.c}</span>${CL(u,'cl sm')}<span>${esc(lig)}${u.w?' · '+u.w+'. hafta':''}</span></span>
-   <div class="upt"><div class="tm">${tb(h)}<b>${esc(h)}</b></div><div class="upc"><span class="upk">${esc(u.t)}</span><span>${GUNU[dt.getDay()]}, ${dt.getDate()} ${AYK[dt.getMonth()]}</span><small>${u.h?'İç saha':'Deplasman'}</small></div><div class="tm">${tb(a)}<b>${esc(a)}</b></div></div>
+   <div class="upt"><div class="tm">${tb(h)}<b>${esc(h)}</b></div><div class="upc"><span class="upk">${esc(TT(u.d,u.t))}</span><span>${GUNU[dt.getDay()]}, ${dt.getDate()} ${AYK[dt.getMonth()]}</span><small>${u.h?'İç saha':'Deplasman'}</small></div><div class="tm">${tb(a)}<b>${esc(a)}</b></div></div>
    ${u.n?`<p class="upn">${esc(u.n)}</p>`:''}</div></div>
    <div class="pb">
    ${venueBox(u)}
@@ -486,7 +486,7 @@ function playedHTML(kind,id){
   const vsHTML=vs.length?`<section class="card"><h2>Bu sezon ${esc(m.o)} maçları<span>tüm akademi</span><button class="lnk" data-opp="${esc(m.o)}">Tümü ›</button></h2><div class="hrs">${vs.map(x=>{const a1=x.h?'Fenerbahçe':x.o,a2=x.h?x.o:'Fenerbahçe';return`<button class="hr" ${x.uyl?'data-u':'data-m'}="${x.id}"><span class="hcat">${x.c}</span>${CL(x,'cl xs')}<span class="hrt">${tb(a1,'mini')}<span class="sc ${res(x)}">${x.h?x.fb+' - '+x.op:x.op+' - '+x.fb}</span>${tb(a2,'mini')}</span><span class="hro"></span><span class="hrd">${x.d.slice(0,5)}</span></button>`}).join('')}</div></section>`:'';
   return(`<div class="ph"><button class="back" id="bk">← Geri</button>
    <div class="uph"><span class="upm"><span class="hcat">${D.c}</span>${CL(m.uyl!=null?m:{uyl:D.uyl},'cl sm')}<span>${esc(D.lig)}${m.w?' · '+m.w+'. hafta':''}</span></span>
-   <div class="upt"><div class="tm">${tb(H)}<b>${esc(H)}</b></div><div class="upc"><span class="upk ups">${m.fb==null?'–':hs+' - '+as}</span><span class="rsb ${r}">${m.fb==null?'Sonuç yok':{W:'Galibiyet',D:'Beraberlik',L:'Mağlubiyet'}[r]}</span><span>${GUNU[dt.getDay()]}, ${dt.getDate()} ${AYK[dt.getMonth()]}</span>${m.t?`<span>${esc(m.t)}</span>`:''}</div><div class="tm">${tb(AW)}<b>${esc(AW)}</b></div></div>
+   <div class="upt"><div class="tm">${tb(H)}<b>${esc(H)}</b></div><div class="upc"><span class="upk ups">${m.fb==null?'–':hs+' - '+as}</span><span class="rsb ${r}">${m.fb==null?'Sonuç yok':{W:'Galibiyet',D:'Beraberlik',L:'Mağlubiyet'}[r]}</span><span>${GUNU[dt.getDay()]}, ${dt.getDate()} ${AYK[dt.getMonth()]}</span>${m.t?`<span>${esc(TT(m.d,m.t))}</span>`:''}</div><div class="tm">${tb(AW)}<b>${esc(AW)}</b></div></div>
    ${gL||gR?`<div class="upg"><ul>${gL}</ul><span class="upgi" aria-hidden="true"></span><ul>${gR}</ul></div>`:''}</div></div>
    <div class="pb">
    ${yayinCard(D.uyl?id:id,D.uyl,m.h,true)}
@@ -576,7 +576,7 @@ q.addEventListener('input',()=>{const v=norm(q.value.trim());if(v.length<2){rs.h
   const US=TM.length?UPS.filter(u=>TM.some(t=>norm(t)===norm(u.o))).slice(0,2):[];
   const sec=(t,h)=>h?`<h5>${t}</h5>${h}`:'';
   const ms=m=>{const hm=m.h?'Fenerbahçe':m.o,aw=m.h?m.o:'Fenerbahçe';return`<button ${m.uyl?'data-u':'data-m'}="${m.id}"><span><span class="hcat">${m.c}</span> ${esc(hm)} ${m.h?m.fb+'-'+m.op:m.op+'-'+m.fb} ${esc(aw)}</span><span class="rmu">${m.d.slice(0,5)}</span></button>`};
-  const us=u=>`<button data-up="${UPS.indexOf(u)}"><span><span class="hcat">${u.c}</span> ${esc(u.h?'Fenerbahçe':u.o)} – ${esc(u.h?u.o:'Fenerbahçe')}</span><span class="rmu">${u.d.slice(0,5)} ${esc(u.t)}</span></button>`;
+  const us=u=>`<button data-up="${UPS.indexOf(u)}"><span><span class="hcat">${u.c}</span> ${esc(u.h?'Fenerbahçe':u.o)} – ${esc(u.h?u.o:'Fenerbahçe')}</span><span class="rmu">${u.d.slice(0,5)} ${esc(TT(u.d,u.t))}</span></button>`;
   const html=sec('Takımlar',TM.map(t=>{const n=allM('ALL').filter(m=>m.fb!=null&&norm(m.o)===norm(t)).length;return`<button data-opp="${esc(t)}"><span class="rtm">${tb(t,'mini')}${esc(t)}</span><span class="rmu">${n?n+' maç':'henüz maç yok'}</span></button>`}).join(''))
    +sec('Oyuncular',L.map(p=>`<button data-p="${esc(p.n)}"><span class="rtm">${avi(p.n,p.no,'mini')}${esc(p.n)}</span><span class="rmu">${[...p.cats].sort().join(', ')} · ${p.g} gol</span></button>`).join(''))
    +sec('Maçlar',US.map(us).join('')+MS.map(ms).join(''));
@@ -594,6 +594,13 @@ const PINI=SVG('<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><ci
  SHRI=SVG('<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>'),
  IMGI=SVG('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'),
  CAMI=SVG('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>');
+/* saat dilimi: varsayılan Türkiye saati; isteyen kendi saatine çevirir (fk_saat) */
+const YTZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return''}})();
+const TZAD=(YTZ.split('/').pop()||'').replace(/_/g,' ');
+const TZFARK=(()=>{const n=new Date();return -n.getTimezoneOffset()!==180})();
+let TZM=TZFARK&&(()=>{try{return localStorage.getItem('fk_saat')}catch(e){return null}})()==='yerel'?'yerel':'tr';
+function TT(d,t){if(!t||TZM!=='yerel'||!d)return t||'';const x=ist(d,t);if(isNaN(x))return t;const p=n=>String(n).padStart(2,'0');const[D,M,Y]=d.split('.');const g=Math.round((new Date(x.getFullYear(),x.getMonth(),x.getDate())-new Date(+Y,+M-1,+D))/864e5);return p(x.getHours())+':'+p(x.getMinutes())+(g>0?' (+1)':g<0?' (−1)':'')}
+const saatChip=()=>TZFARK?`<button class="saatc" data-saat title="Saatleri değiştir">${TZM==='yerel'?esc(TZAD||'Yerel')+' saati':'Türkiye saati'} <span>⇄</span></button>`:'';
 const VEN=u=>u.v?{v:u.v,k:1}:null;
 const TFFMAC=u=>!u.uyl&&u.id&&/^\d+$/.test(u.id)?'https://www.tff.org/Default.aspx?pageId=29&macId='+u.id:'';
 const mapQ=v=>v+(/stad|saha|tesis|arena|park/i.test(v)?'':' Stadı')+', Türkiye';
@@ -618,7 +625,7 @@ function calSheet(k){const u=UPS[+k];if(!u)return;const h=u.h?'Fenerbahçe':u.o,
   const opt=(href,ttl,txt,attr='')=>href?`<a class="copt" href="${href}"${attr}><b>${CALI}${ttl}</b><small>${txt}</small></a>`:`<div class="copt off"><b>${CALI}${ttl}</b><small>${txt}<br><i>Test sürümünde çalışmaz; sitede çalışacak.</i></small></div>`;
   stack.push(['c',k]);
   openSheet(`<div class="ph"><button class="back" id="bk">← Geri</button><h3 style="margin:12px 0 4px">Takvime ekle</h3><p>Maç saati değişirse takvimin de kendiliğinden güncellenir. Maçtan 2 saat önce hatırlatır.</p></div><div class="pb">
-   <button class="copt on" data-ics="${k}"><b>${CALI}Sadece bu maç</b><small>${GUNU[dt.getDay()]} ${dt.getDate()} ${AYK[dt.getMonth()]} · ${esc(u.t)} · ${esc(h)} – ${esc(a)} (${u.c})${x&&x.k?'<br>'+esc(x.v):''}</small></button>
+   <button class="copt on" data-ics="${k}"><b>${CALI}Sadece bu maç</b><small>${GUNU[dt.getDay()]} ${dt.getDate()} ${AYK[dt.getMonth()]} · ${esc(TT(u.d,u.t))} · ${esc(h)} – ${esc(a)} (${u.c})${x&&x.k?'<br>'+esc(x.v):''}</small></button>
    <a class="copt" href="${gcalURL(u)}" target="_blank" rel="noopener"><b>${CALI}Google Takvim'de aç</b><small>Android ve bilgisayar için kolay yol.</small></a>
    ${u.uyl?'':opt(sub(u.c.toLowerCase()),u.c+"'"+({U19:'un',U17:'nin',U16:'nın',U15:'in',U14:'ün'}[u.c]||'')+' bütün maçları','Takvimine abone olursun; yeni maçlar ve saat değişiklikleri otomatik gelir.')}
    ${tk.length?opt(ROUTED?`webcal://${host}/takvim/takip.ics?t=${tk.join(',')}`:'','Takip ettiğim takımlar',tk.join(', ')+' maçları tek takvimde.'):''}
@@ -630,9 +637,9 @@ function todayCard(){const T=new Date(),f=n=>String(n).padStart(2,'0'),ds=`${f(T
   const nx=UPS.find(u=>ist(u.d,u.t).getTime()+150*60000>Date.now());if(!nx)return'';const D=nx.d,dt=pd(D);
   const ups=UPS.filter(u=>u.d===D),pl=D===ds?allM('ALL').filter(m=>m.d===ds&&m.fb!=null):[];
   const tom=new Date(T);tom.setDate(T.getDate()+1);const lab=D===ds?'BUGÜN':D===`${f(tom.getDate())}.${f(tom.getMonth()+1)}.${tom.getFullYear()}`?'YARIN':'SIRADAKİ MAÇ GÜNÜ';
-  const row=u=>{const h=u.h?'Fenerbahçe':u.o,a=u.h?u.o:'Fenerbahçe',du=(u.c==='U14'||u.c==='U15')&&!u.uyl?95:110;return`<button class="tdm" data-up="${UPS.indexOf(u)}"><span class="hcat">${u.c}</span>${tb(h,'mini')}<span class="tdc"><b>${esc(u.t)}</b><small data-cd="${ist(u.d,u.t).getTime()}" data-du="${du}">${cdText(ist(u.d,u.t).getTime(),du)}</small></span>${tb(a,'mini')}</button>`};
+  const row=u=>{const h=u.h?'Fenerbahçe':u.o,a=u.h?u.o:'Fenerbahçe',du=(u.c==='U14'||u.c==='U15')&&!u.uyl?95:110;return`<button class="tdm" data-up="${UPS.indexOf(u)}"><span class="hcat">${u.c}</span>${tb(h,'mini')}<span class="tdc"><b>${esc(TT(u.d,u.t))}</b><small data-cd="${ist(u.d,u.t).getTime()}" data-du="${du}">${cdText(ist(u.d,u.t).getTime(),du)}</small></span>${tb(a,'mini')}</button>`};
   const prow=m=>{const hm=m.h?'Fenerbahçe':m.o,aw=m.h?m.o:'Fenerbahçe';return`<button class="tdm" ${m.uyl?'data-u':'data-m'}="${m.id}"><span class="hcat">${m.c}</span>${tb(hm,'mini')}<span class="tdc"><span class="sc ${res(m)}">${m.h?m.fb+' - '+m.op:m.op+' - '+m.fb}</span><small>Maç sonu</small></span>${tb(aw,'mini')}</button>`};
-  return`<section class="card today" id="s-bugun"><h2><span class="live${lab==='BUGÜN'?' now':''}">${lab}</span>${GUNU[dt.getDay()]} ${dt.getDate()} ${AYK[dt.getMonth()]}</h2>${pl.map(prow).join('')}${ups.sort((p,q)=>p.t.localeCompare(q.t)).map(row).join('')}</section>`}
+  return`<section class="card today" id="s-bugun"><h2><span class="live${lab==='BUGÜN'?' now':''}">${lab}</span>${GUNU[dt.getDay()]} ${dt.getDate()} ${AYK[dt.getMonth()]}${saatChip()}</h2>${pl.map(prow).join('')}${ups.sort((p,q)=>p.t.localeCompare(q.t)).map(row).join('')}</section>`}
 setInterval(()=>document.querySelectorAll('[data-cd]').forEach(e=>e.innerHTML=cdText(+e.dataset.cd,+e.dataset.du)),30000);
 /* 13: tanıtım satırı, 15: bölüm menüsü */
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -657,7 +664,7 @@ function ustYas(cats,n){const T=typeof TFFG!=='undefined'&&n&&TFFG[n],by=T&&T.y?
 function showOpp(o){const ms=allM('ALL').filter(m=>norm(m.o)===norm(o)),pl=ms.filter(m=>m.fb!=null).reverse(),up=UPS.filter(u=>norm(u.o)===norm(o));
   const w=pl.filter(m=>res(m)==='W').length,d=pl.filter(m=>res(m)==='D').length,l=pl.filter(m=>res(m)==='L').length,gf=pl.reduce((s,m)=>s+m.fb,0),ga=pl.reduce((s,m)=>s+m.op,0);
   const row=m=>`<button class="orow" ${m.uyl?'data-u':'data-m'}="${m.id}"><span class="hcat">${m.c}</span><span class="odt">${m.d.slice(0,5)}</span>${HA(m.h)}<span class="ov">${esc(m.v||(m.h?'İç saha':'Deplasman'))}</span><span class="sc ${res(m)}">${m.fb}-${m.op}</span></button>`;
-  const urow=u=>`<button class="orow" data-up="${UPS.indexOf(u)}"><span class="hcat">${u.c}</span><span class="odt">${u.d.slice(0,5)}</span>${HA(u.h)}<span class="ov">${GUNU[pd(u.d).getDay()]}</span><span class="tim">${esc(u.t)}</span></button>`;
+  const urow=u=>`<button class="orow" data-up="${UPS.indexOf(u)}"><span class="hcat">${u.c}</span><span class="odt">${u.d.slice(0,5)}</span>${HA(u.h)}<span class="ov">${GUNU[pd(u.d).getDay()]}</span><span class="tim">${esc(TT(u.d,u.t))}</span></button>`;
   stack.push(['o',o]);
   openSheet(`<div class="ph"><button class="back" id="bk">← Geri</button><div class="oph">${tb(o,'tb')}<div><h3>${esc(o)} ile maçlarımız</h3><p>2026-27 · bütün kategoriler · skorda önce Fenerbahçe</p></div></div></div><div class="pb">
    ${pl.length?`<div class="orec"><div><b>${w}</b><span>Galibiyet</span></div><div><b>${d}</b><span>Beraberlik</span></div><div><b>${l}</b><span>Mağlubiyet</span></div><div><b>${gf}-${ga}</b><span>Gol</span></div></div><section class="card">${pl.map(row).join('')}</section>`:`<p class="note">Bu sezon ${esc(o)} ile henüz oynamadık.</p>`}
@@ -753,7 +760,7 @@ async function gorsel(kind){ftoast('Görsel hazırlanıyor…');try{await docume
     g.fillStyle='#c9d1ff';g.font='700 30px Inter';g.fillText('fkmac.com/oyuncu/'+slugOf(n)+' · 2026-27',540,1800)}
   else{const m=matchObj(pg);if(!m||m.fb==null)return;const H=m.h?'Fenerbahçe':m.o,AW=m.h?m.o:'Fenerbahçe',hs=m.h?m.fb:m.op,as=m.h?m.op:m.fb,dt=pd(m.d);name=m.c+'-'+m.o;
     g.fillStyle='#FDB91E';g.font='900 40px Inter';g.fillText((m.c+' · '+(m.uyl?'UEFA Gençlik Ligi':LIG[m.c])).toLocaleUpperCase('tr'),540,300);
-    g.fillStyle='#c9d1ff';g.font='700 34px Inter';g.fillText(`${GUNU[dt.getDay()]}, ${dt.getDate()} ${AYK[dt.getMonth()]}${m.t?' · '+m.t:''}`,540,356);
+    g.fillStyle='#c9d1ff';g.font='700 34px Inter';g.fillText(`${GUNU[dt.getDay()]}, ${dt.getDate()} ${AYK[dt.getMonth()]}${m.t?' · '+TT(m.d,m.t)+(TZM==='yerel'?' ('+TZAD+')':' (TR)'):''}`,540,356);
     const lg=n=>LOGO[n]?loadImg('logos/'+LOGO[n]+'.webp'):Promise.resolve(null);const[lh,la]=await Promise.all([lg(H),lg(AW)]);
     [[lh,H,290],[la,AW,790]].forEach(([im,nm,x])=>{if(im){const s=220/Math.max(im.width,im.height);g.drawImage(im,x-im.width*s/2,540-im.height*s/2,im.width*s,im.height*s)}else{g.beginPath();g.arc(x,540,105,0,7);g.fillStyle='rgba(255,255,255,.1)';g.fill()}g.fillStyle='#fff';fitT(g,nm,420,44,'800');g.fillText(nm,x,710)});
     g.fillStyle='#fff';g.font='900 230px Inter';g.fillText(`${hs} - ${as}`,540,900);
@@ -806,6 +813,7 @@ const SSS=[
  ['Maçlar',[
   ['U14, U17, U19 ne demek?',`Yaş grubu demek: U16, 16 yaş altı takımı. Her kategoride hangi doğum yılının oynadığını görmek için <button class="lnk" data-catinfo>buraya dokun ›</button>`],
   ['Maçlar nerede oynanıyor?',`Her maçın sahasını TFF'deki maç sayfasından alıp maç sayfasında <b>son kontrol saatiyle</b> yazıyoruz; <b>Yol tarifi</b> düğmesi haritada açar. Saha son anda değişebildiği için maça gitmeden önce maç sayfasındaki <b>TFF maç sayfasında kontrol et</b> bağlantısından bakmanı öneririz.`],
+  ['Maç saatleri hangi saate göre?',`Varsayılan olarak <b>Türkiye saati</b>. Başka bir ülkedeysen maç kartlarının başlığındaki saat düğmesiyle (⇄) kendi saatine çevirebilirsin; seçimin bu cihazda hatırlanır. Takvime eklediğin maçlar zaten kendi saatine göre görünür.`],
   ['Maçları takvimime ekleyebilir miyim?',`Evet. Sıradaki maçta <b>Takvime ekle</b>'ye dokun: tek maçı ekleyebilir ya da takımın bütün maçlarına abone olabilirsin. Abone olursan yeni maçlar ve saat değişiklikleri takvimine kendiliğinden gelir.`],
   ['Maçları nereden izleyebilirim?',`Akademi maçlarının yayın bilgisi genelde maç gününe yakın açıklanır. Biliniyorsa maç sayfasında yazar.`],
   ['Bazı maçlarda oyuncu dakikaları neden yok?',`TFF o maçın kadrosunu yayımlamadıysa dakikaları istatistiklere ekleyemiyoruz. Böyle maçlarda maç sayfasında bir uyarı görürsün; bildiğin bir şey varsa bize yazabilirsin.`],
@@ -829,6 +837,7 @@ function sssPage(){
    <p class="note">Instagram'da <b>@futurekanarya</b> hesabına mesaj atabilirsin. Buradan sorarsan Instagram adını yaz, oradan cevap verelim.</p></section>`}
 /* olaylar */
 document.addEventListener('click',e=>{const t=e.target;
+  if(t.closest('[data-saat]')){TZM=TZM==='yerel'?'tr':'yerel';lsS('fk_saat',TZM);const y=scrollY;render();setTimeout(()=>scrollTo(0,y),60);ftoast(TZM==='yerel'?'Saatler '+(TZAD||'yerel')+' saatine göre':'Saatler Türkiye saatine göre');return}
   if(t.closest('[data-allp]'))return allPlayed();
   if(t.closest('[data-kapat]'))return shut();
   const yb=t.closest('[data-yol]');if(yb)return yolSheet(yb.dataset.yol);
