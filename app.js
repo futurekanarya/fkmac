@@ -643,7 +643,7 @@ function todayCard(){const T=new Date(),f=n=>String(n).padStart(2,'0'),ds=`${f(T
 setInterval(()=>document.querySelectorAll('[data-cd]').forEach(e=>e.innerHTML=cdText(+e.dataset.cd,+e.dataset.du)),30000);
 /* 13: tanıtım satırı, 15: bölüm menüsü */
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-function introCard(){if(lsG('fk_intro')==='0')return'';return`<div class="intro" id="intro"><p><b>👋 Fenerbahçe altyapısı tek yerde.</b> U14'ten U19'a bütün maçlar, skorlar ve oyuncu istatistikleri. <button class="lnk" data-a2hs>Ana ekrana ekle ›</button> <a class="lnk" href="/sss/" data-sss>Sık sorulan sorular ›</a></p><button class="ix" data-introx aria-label="Kapat">✕</button></div>`}
+function introCard(){return'';if(lsG('fk_intro')==='0')return'';return`<div class="intro" id="intro"><p><b>👋 Fenerbahçe altyapısı tek yerde.</b> U14'ten U19'a bütün maçlar, skorlar ve oyuncu istatistikleri. <button class="lnk" data-a2hs>Ana ekrana ekle ›</button> <a class="lnk" href="/sss/" data-sss>Sık sorulan sorular ›</a></p><button class="ix" data-introx aria-label="Kapat">✕</button></div>`}
 function jumpNav(t){const L=[[t?'s-bugun':'','Maç günü'],[t?'':'s-hafta','Bu hafta'],['s-sonuc','Sonuçlar'],['s-gol','Golcüler'],['s-yaris','Gol yarışı'],['s-yeni','Yeni gelenler'],['s-rekor','Rekorlar']].filter(x=>x[0]);
   return`<nav class="jump" aria-label="Bölümler">${L.map(([id,l])=>`<button data-jump="${id}">${l}</button>`).join('')}</nav>`}
 let BIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e});
@@ -808,6 +808,7 @@ const SSS=[
   ['FK Maç Merkezi nedir?',`Fenerbahçe altyapısının U14'ten U19'a bütün maçlarını, skorlarını, puan durumlarını ve oyuncu istatistiklerini tek yerde topluyoruz. <b>Resmî bir Fenerbahçe sitesi değildir</b>; FutureKanarya'nın taraftar projesidir.`],
   ['Bilgiler nereden geliyor?',`Maçlar, kadrolar ve goller TFF'nin maç sayfalarından, UEFA Gençlik Ligi maçları UEFA'dan alınır. TFF'de eksik ya da hatalı bir bilgi olduğunda kulübün resmî paylaşımlarını esas alırız.`],
   ['Ne sıklıkla güncelleniyor?',`Her gün iki kez, sabah ve akşam otomatik güncellenir. En son ne zaman güncellendiği sayfanın en altında yazar${typeof GUNCEL!=='undefined'?` (şu an: <b>${esc(GUNCEL)}</b>)`:''}.`],
+  ['Sitede nerede ne var?',`Kısa bir site turu hazırladık: <button class="lnk" data-turac>Site turunu başlat ›</button>`],
   ['Uygulaması var mı?',`Ayrı bir uygulama yok ama siteyi telefonunun ana ekranına ekleyebilirsin; uygulama gibi açılır. <button class="lnk" data-a2hs>Nasıl eklenir? ›</button>`],
  ]],
  ['Maçlar',[
@@ -835,7 +836,43 @@ function sssPage(){
   <section class="card sssa" id="s-sor"><h2>Cevabını bulamadın mı?</h2><p>Bize iki yoldan ulaşabilirsin.</p>
    <div class="sssb"><a class="btn pri" href="${IGDM}" target="_blank" rel="noopener">${SVG('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/>')}Instagram'dan yaz</a><button class="btn" data-rep="soru|">${SVG('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>')}Buradan sor</button></div>
    <p class="note">Instagram'da <b>@futurekanarya</b> hesabına mesaj atabilirsin. Buradan sorarsan Instagram adını yaz, oradan cevap verelim.</p></section>
-  <p class="upd"><button class="lnk" data-introreset>Siteyi ilk kez açıyormuş gibi göster ›</button></p>`}
+  <p class="upd"><button class="lnk" data-turac>Site turunu başlat ›</button></p>`}
+/* Site turu: ilk açılışta adım adım tanıtım (fk_tur). İsteyen geçer, SSS sayfasından ve alt bilgiden tekrar açılır. */
+const TUR=[
+ {sel:null,t:"FK Maç Merkezi'ne hoş geldin",x:"Fenerbahçe altyapısının U14'ten U19'a bütün maçları, skorları ve oyuncuları burada. Seni 1 dakikada siteyi gezdirelim mi?",ilk:1},
+ {sel:'#cats',t:'Takımlar',x:"Ana sayfada bütün takımlar bir arada. U19, U17, U16, U15 ya da U14'e dokunup sadece o takımı gör."},
+ {sel:'#tabs',t:'Sekmeler',x:'Genel bakış, puan durumu, maçlar ve oyuncu istatistikleri arasında buradan geç.'},
+ {sel:'#s-bugun',t:'Sıradaki maç günü',x:'Maç saatleri ve geri sayım. Bir maça dokununca saha, yol tarifi ve takvime ekle çıkar.'},
+ {sel:'.jump',t:'Bölümler',x:'Sonuçlar, golcüler, gol krallığı yarışı ve yeni gelenler: ana sayfadaki bölümlere tek dokunuşla git.'},
+ {sel:'.search',t:'Arama',x:'Oyuncu, takım ya da maç ara. Bir rakibe dokunursan o takımla bütün maçlarımızı görürsün.'},
+ {sel:'#hbtn',t:'Takip et',x:'Oyuncu ve takım sayfalarındaki ☆ ile takip et; ana sayfanın üstünde onların maçlarını görürsün. Giriş yaparsan listen her cihazında aynı olur.'},
+ {sel:null,t:'Hazırsın!',x:"Siteyi telefonunun ana ekranına ekleyip uygulama gibi kullanabilirsin. Bu turu istediğin zaman sayfanın altındaki <b>Site turu</b> düğmesinden yeniden açabilirsin.",son:1}
+];
+let TI=-1,TL=[];
+function turAc(zorla){if(document.getElementById('tur'))return;if(pg||cat!=='ALL'){PGH=[];pg=null;goHome();render()}
+  TL=TUR.filter(s=>!s.sel||document.querySelector(s.sel));TI=0;
+  document.body.insertAdjacentHTML('beforeend','<div id="tur" role="dialog" aria-modal="true" aria-labelledby="turT"><div class="tsp"></div><div class="tbx"></div></div>');
+  turGoster()}
+function turKapat(){const e=document.getElementById('tur');if(e)e.remove();TI=-1;lsS('fk_tur','1');removeEventListener('resize',turYer);removeEventListener('scroll',turYer)}
+function turGoster(){const s=TL[TI];if(!s)return turKapat();const box=document.querySelector('#tur .tbx'),n=TL.length;
+  box.innerHTML=`<button class="tx" data-tur="gec" aria-label="Turu kapat">✕</button>${s.ilk?'':`<small class="tnum">${TI} / ${n-1}</small>`}<h3 id="turT">${s.t}</h3><p>${s.x}</p>
+   <div class="tbt">${s.ilk?`<button class="btn" data-tur="gec">Geç</button><button class="btn pri" data-tur="ileri">Turu başlat</button>`:s.son?`${BIP||/iphone|ipad|android/i.test(navigator.userAgent)?'<button class="btn" data-tur="a2hs">Ana ekrana ekle</button>':''}<button class="btn pri" data-tur="bitir">Bitir</button>`:`<button class="btn" data-tur="geri">Geri</button><button class="btn pri" data-tur="ileri">İleri</button>`}</div>
+   ${!s.ilk&&!s.son?'<button class="lnk tgec" data-tur="gec">Turu geç</button>':''}`;
+  const el=s.sel&&document.querySelector(s.sel);
+  if(el){const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-220)scrollTo({top:scrollY+r.top-Math.max(80,innerHeight*.22),behavior:'instant'})}
+  turYer();addEventListener('resize',turYer);addEventListener('scroll',turYer,{passive:true});
+  box.querySelector('[data-tur="ileri"],[data-tur="bitir"]')?.focus({preventScroll:true})}
+function turYer(){const s=TL[TI];if(!s)return;const sp=document.querySelector('#tur .tsp'),box=document.querySelector('#tur .tbx');if(!sp||!box)return;
+  const el=s.sel&&document.querySelector(s.sel);
+  if(!el){sp.style.cssText='left:50%;top:50%;width:0;height:0';box.style.cssText='left:50%;top:50%;transform:translate(-50%,-50%)';box.classList.add('mid');return}
+  box.classList.remove('mid');const r=el.getBoundingClientRect(),p=6;sp.style.cssText=`left:${r.left-p}px;top:${r.top-p}px;width:${r.width+2*p}px;height:${r.height+2*p}px`;
+  const bw=Math.min(340,innerWidth-24),bh=box.offsetHeight,lx=Math.min(Math.max(12,r.left+r.width/2-bw/2),innerWidth-bw-12);
+  let ty=r.bottom+p+12;if(ty+bh>innerHeight-12)ty=Math.max(12,r.top-p-12-bh);
+  box.style.cssText=`left:${lx}px;top:${ty}px;width:${bw}px`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tur]');if(!b){if(e.target.closest('[data-turac]')){e.preventDefault();lsS('fk_tur','');return turAc(1)}if(e.target.id==='tur'||e.target.classList?.contains('tsp'))return;return}
+  const a=b.dataset.tur;if(a==='ileri'){TI++;turGoster()}else if(a==='geri'){TI=Math.max(0,TI-1);turGoster()}else if(a==='a2hs'){turKapat();a2hsSheet()}else turKapat()},true);
+document.addEventListener('keydown',e=>{if(TI<0)return;if(e.key==='Escape'){e.preventDefault();turKapat()}else if(e.key==='ArrowRight'){TI++;turGoster()}else if(e.key==='ArrowLeft'&&TI>0){TI--;turGoster()}});
+function turIlk(){let seen=null;try{seen=localStorage.getItem('fk_tur')}catch(e){}if(seen==='1'||pg||cat!=='ALL')return;setTimeout(()=>{if(!pg&&cat==='ALL'&&!document.querySelector('dialog[open]'))turAc()},700)}
 /* olaylar */
 document.addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-saat]')){TZM=TZM==='yerel'?'tr':'yerel';lsS('fk_saat',TZM);const y=scrollY;render();setTimeout(()=>scrollTo(0,y),60);ftoast(TZM==='yerel'?'Saatler '+(TZAD||'yerel')+' saatine göre':'Saatler Türkiye saatine göre');return}
@@ -862,6 +899,6 @@ document.addEventListener('click',e=>{const t=e.target;
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.fdi[data-opp]')){e.preventDefault();showOpp(e.target.dataset.opp)}});
 {const ft=document.querySelector('.foot .fw');if(ft&&typeof GUNCEL!=='undefined')ft.insertAdjacentHTML('beforeend',`<p class="upd">Veriler son güncelleme: ${esc(GUNCEL)} · Kaynak: TFF ve UEFA</p>`)}
 
-try{if(/[?&]ilkkez\b/.test(location.search))localStorage.removeItem('fk_intro')}catch(e){}
-fromPath();render();hesapBasla();
+try{if(/[?&]ilkkez\b/.test(location.search)){localStorage.removeItem('fk_intro');localStorage.removeItem('fk_tur')}}catch(e){}
+fromPath();render();hesapBasla();turIlk();
 }
