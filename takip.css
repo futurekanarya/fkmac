@@ -280,4 +280,4 @@ body.kb #ftoast{bottom:96px}
 .yolh .ix{position:static;flex:none;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:var(--mute);cursor:pointer}
 .yolo{display:flex;justify-content:space-between;align-items:center;padding:14px 4px;border-top:1px solid var(--line);color:#fff;text-decoration:none;font-weight:700;font-size:15px}
 .yolo i{font-style:normal;color:var(--yel);font-size:20px;line-height:1}
-dialog.sheet:has(.yolp){width:min(300px,calc(100% - 2*var(--gut)))!important}.yolp{padding:12px 14px 4px}.yolo{padding:13px 2px}
+dialog.sheet:has(.yolp){width:fit-content!important;min-width:min(280px,calc(100% - 2*var(--gut)));max-width:calc(100% - 2*var(--gut))!important}.yolp{padding:12px 14px 4px}.yolo{padding:13px 2px}
