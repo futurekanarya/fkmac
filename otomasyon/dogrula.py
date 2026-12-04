@@ -6,7 +6,8 @@ golleri değişirse, maç silinirse, oyuncu kayıtları azalırsa ya da veri dos
 import json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-IZINLI = {'data.js', 'form.js', 'uyl.js', 'kariyer.js', 'otomasyon/kisi.json'}
+IZINLI = {'data.js', 'form.js', 'uyl.js', 'kariyer.js', 'otomasyon/kisi.json', 'sitemap.xml', 'paylas.json', 'otomasyon/og.json'}
+OG = re.compile(r'img/og/[pm]/[a-z0-9-]{1,80}\.jpg')  # paylaşım önizleme görselleri (otomasyon/sayfalar.py)
 
 def yukle(src, ad):
     m = re.search(r'const ' + ad + r'=(.*?);\n(?:const |$)', src + '\nconst ', re.S)
@@ -18,11 +19,21 @@ def eski(path):
 
 def main():
     neden = []
-    deg = subprocess.run(['git', 'status', '--porcelain'], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
+    deg = subprocess.run(['git', 'status', '--porcelain', '--untracked-files=all'], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
     for ln in deg:
         f = ln[3:].strip().strip('"')
         if f.startswith('otomasyon/rapor') or f.startswith('otomasyon/__pycache__'): continue
-        if f not in IZINLI: neden.append(f'izin verilmeyen dosya değişti: {f}')
+        if f in IZINLI: continue
+        if OG.fullmatch(f):
+            yol = os.path.join(ROOT, f)
+            if os.path.exists(yol) and (os.path.getsize(yol) > 400_000 or open(yol, 'rb').read(3) != b'\xff\xd8\xff'): neden.append(f'önizleme görseli olağan dışı: {f}')
+            continue
+        neden.append(f'izin verilmeyen dosya değişti: {f}')
+    if os.path.exists(os.path.join(ROOT, 'paylas.json')):
+        try:
+            pj = json.load(open(os.path.join(ROOT, 'paylas.json'), encoding='utf-8'))
+            if len(pj.get('p', {})) < 50 or len(pj.get('m', {})) < 20: neden.append('paylas.json eksik görünüyor')
+        except Exception: neden.append('paylas.json okunamadı')
     # dosyalar tarayıcıda çalışır mı
     for f in ['data.js', 'form.js', 'uyl.js', 'kariyer.js']:
         if os.path.exists(os.path.join(ROOT, f)):

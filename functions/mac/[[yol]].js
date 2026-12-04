@@ -1,0 +1,39 @@
+// FK Maç Merkezi · /mac/<…>/ paylaşım önizlemesi
+// Sayfanın kendisi aynı (/mac/index.html, uygulama tarayıcıda çizer). Bu fonksiyon yalnızca başlığı, açıklamayı ve
+// önizleme görselini (og:*) o maça göre değiştirir: WhatsApp, Instagram, X ve Google doğru kartı görür.
+// Veri: otomasyon/sayfalar.py'nin ürettiği /paylas.json. Bilinmeyen adres 404 döner (sayfa yine "bulunamadı" der).
+const SITE = "https://fkmac.com";
+export async function onRequest({ request, env, params }) {
+  if (request.method !== "GET" && request.method !== "HEAD") return env.ASSETS.fetch(request);
+  const seg = [].concat(params.yol || []).filter(Boolean);
+  const url = new URL(request.url);
+  if (!seg.length) return env.ASSETS.fetch(request);
+  if (seg.length > 1) return Response.redirect(url.origin + "/mac/" + seg[0] + "/", 301);
+  const key = seg[0].toLowerCase();
+  const page = await env.ASSETS.fetch(new URL("/mac/", url));
+  if (!page.ok) return page;
+  const gecerli = /^[a-z0-9-]{1,80}$/.test(key) && /^[0-9a-z]+$/.test(key);
+  let meta = null;
+  if (gecerli) try {
+    const r = await env.ASSETS.fetch(new URL("/paylas.json", url));
+    if (r.ok) meta = ((await r.json()).m || {})[key] || null;
+  } catch (e) { meta = null; }
+  const canon = SITE + "/mac/" + key + "/";
+  const set = (v) => ({ element(e) { e.setAttribute("content", v); } });
+  const res = new HTMLRewriter()
+    .on("link[rel=canonical]", { element(e) { e.setAttribute("href", canon); } })
+    .on('meta[property="og:url"]', set(canon));
+  if (meta) {
+    res.on("title", { element(e) { e.setInnerContent(meta.t); } })
+      .on('meta[name="description"]', set(meta.d))
+      .on('meta[property="og:title"]', set(meta.t.replace(/ \| FK Maç Merkezi$/, "")))
+      .on('meta[property="og:description"]', set(meta.d))
+      .on('meta[property="og:image"]', set(SITE + meta.i));
+  }
+  const out = res.transform(page);
+  const h = new Headers(out.headers);
+  h.set("cache-control", "public, max-age=0, must-revalidate");
+  h.delete("etag");
+  if (!meta) h.set("x-robots-tag", "noindex");
+  return new Response(out.body, { status: meta ? 200 : 404, headers: h });
+}

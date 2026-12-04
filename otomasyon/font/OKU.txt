@@ -1,0 +1,2 @@
+Inter yazı tipi (alt küme), SIL Open Font License 1.1: https://github.com/rsms/inter
+Paylaşım önizleme görsellerini çizmek için otomasyon/sayfalar.py kullanır.

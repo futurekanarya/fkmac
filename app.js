@@ -9,6 +9,8 @@ const GUN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 const day=d=>{const[a,b,c]=d.split('.');return GUN[new Date(+c,+b-1,+a).getDay()]};
 const M=DATA.M.slice().sort((a,b)=>dk(a.d).localeCompare(dk(b.d)));
 const MID={};M.forEach(m=>MID[m.id]=m);
+/* son kontrol: veri değişmese de akşam kontrolü KONTROL'u yazar */
+const _tk=x=>x?x.replace(/^(\d\d)\.(\d\d)\.(\d{4})/,'$3$2$1'):'';const SONK=typeof KONTROL!=='undefined'&&_tk(KONTROL)>_tk(GUNCEL)?KONTROL:GUNCEL;
 const UPS=[...UP,...UYL.UP.map(u=>({c:'U19',d:u.d,t:u.t,h:u.h,o:u.o,uyl:1}))].sort((a,b)=>dk(a.d).localeCompare(dk(b.d))||a.t.localeCompare(b.t));
 const UM=UYL.M.map(m=>({id:m.id,c:'U19',w:m.w,d:m.d,t:m.t,h:m.h,o:m.o,fb:m.fb,op:m.op,uyl:1}));
 const allM=c=>[...M.filter(m=>c==='ALL'||m.c===c),...((c==='ALL'||c==='U19')?UM:[])].sort((a,b)=>dk(a.d).localeCompare(dk(b.d)));
@@ -236,30 +238,40 @@ function report(ctx){
   else if(k==='player'){title='Oyuncu bilgisini düzelt';subj=`${a}`}
   else if(k==='match'){const m=MID[a];title='Maçta hata bildir';subj=`${m.c} · ${m.d} · ${m.h?'Fenerbahçe - '+m.o:m.o+' - Fenerbahçe'} (${m.fb==null?'?':m.h?m.fb+'-'+m.op:m.op+'-'+m.fb})`}
   else if(k==='uyl'){const m=UYL.M.find(x=>x.id===a);title='Maçta hata bildir';subj=`UEFA Gençlik Ligi · ${m.d} · ${m.h?'Fenerbahçe - '+m.o:m.o+' - Fenerbahçe'}`}
-  else if(k==='soru'){title='Bize soru sor';subj=''}else{title='Bize yaz';subj=a&&a!=='Site geneli'?a:''}
-  openSheet(`<div class="ph"><button class="back" id="bk">← Geri</button><h3 class="rph">${esc(title)}</h3><p class="rps">${subj?esc(subj):k==='soru'?'Site, maçlar ya da oyuncular hakkında merak ettiğini yaz; en kısa sürede cevaplayalım.':'Bir hata mı gördün, bir önerin mi var? Yaz, hemen bize ulaşsın.'}</p></div>
+  else if(k==='soru'){title='Bize soru sor';subj=''}
+  else if(k==='kaldir'){title='Kaldırma talebi';subj=a?a:'';
+    extra=`${a?'':`<label class="fl">Oyuncunun adı<input id="rpOy" maxlength="80" autocomplete="off" placeholder="Ad soyad"></label>`}<fieldset class="fl kalf"><legend>Neyin kaldırılmasını istiyorsun?</legend>${['Fotoğraf','Doğum yılı','Kariyer yolu','Oyuncu sayfasının tamamı'].map((x,i)=>`<label class="kalc"><input type="checkbox" name="kal" value="${x}"${i?'':' checked'}><span>${x}</span></label>`).join('')}</fieldset><label class="fl">Oyuncuyla bağın<select id="rpRel"><option>Oyuncunun kendisiyim</option><option>Velisiyim</option><option>Diğer</option></select></label>`}
+  else{title='Bize yaz';subj=a&&a!=='Site geneli'?a:''}
+  openSheet(`<div class="ph"><button class="back" id="bk">← Geri</button><h3 class="rph">${esc(title)}</h3><p class="rps">${k==='kaldir'?(subj?esc(subj)+'<br>':'')+'Oyuncunun kendisi ya da velisiysen bilgi ya da fotoğraf kaldırmamızı isteyebilirsin. Kimlik sormuyoruz.':subj?esc(subj):k==='soru'?'Site, maçlar ya da oyuncular hakkında merak ettiğini yaz; en kısa sürede cevaplayalım.':'Bir hata mı gördün, bir önerin mi var? Yaz, hemen bize ulaşsın.'}</p></div>
   <div class="pb"><form class="rp rpg" id="rpForm" novalidate><span class="rpl"><i></i>Yeni mesaj</span>${extra}
   ${k==='gen'?`<label class="fl">Konu<select id="rpType"><option>Hatalı bilgi</option><option>Eksik maç / gol</option><option>Öneri</option><option>Diğer</option></select></label>`:''}
-  ${k==='soru'?`<label class="fl">Instagram adın <em>cevap verebilmemiz için</em><input id="rpName" maxlength="80" autocomplete="off" autocapitalize="off" placeholder="@kullaniciadin"></label>`:`<label class="fl">Adın <em>isteğe bağlı</em><input id="rpName" maxlength="80" autocomplete="name" placeholder="Adın ya da Instagram adın"></label>`}
-  <label class="fl">Mesaj<textarea id="rpNote" rows="5" maxlength="1500" placeholder="${k==='match'||k==='uyl'?'Örn. 2. golü X değil Y attı':k==='pos'?'Örn. sol bek oynuyor':k==='soru'?'Sorun…':'Mesajın…'}"></textarea></label>
+  ${k==='kaldir'?`<label class="fl">Sana nasıl ulaşalım? <em>isteğe bağlı</em><input id="rpName" maxlength="120" autocomplete="off" autocapitalize="off" placeholder="Instagram adın ya da e-postan"></label>`:k==='soru'?`<label class="fl">Instagram adın <em>cevap verebilmemiz için</em><input id="rpName" maxlength="80" autocomplete="off" autocapitalize="off" placeholder="@kullaniciadin"></label>`:`<label class="fl">Adın <em>isteğe bağlı</em><input id="rpName" maxlength="80" autocomplete="name" placeholder="Adın ya da Instagram adın"></label>`}
+  <label class="fl">Mesaj${k==='kaldir'?' <em>isteğe bağlı</em>':''}<textarea id="rpNote" rows="5" maxlength="1500" placeholder="${k==='match'||k==='uyl'?'Örn. 2. golü X değil Y attı':k==='pos'?'Örn. sol bek oynuyor':k==='soru'?'Sorun…':k==='kaldir'?'Eklemek istediğin bir şey varsa yaz':'Mesajın…'}"></textarea></label>
   <label class="hpot" aria-hidden="true">Web sitesi<input id="rpWeb" tabindex="-1" autocomplete="off"></label>
   </form>
   <div class="rpb"><button class="btn pri rpsend" id="rpSend" type="submit" form="rpForm"><span aria-hidden="true">↑</span> Gönder</button><span class="rpst" id="rpMsg" role="status"></span></div>
-  <p class="note rpn">Mesajın doğrudan FutureKanarya ekibine e-posta olarak gider; senden e-posta adresi istemiyoruz. ${k==='soru'?'Instagram adını yalnızca sana cevap vermek için kullanırız.':'Adını yazarsan yalnızca sana teşekkür etmek için kullanırız.'}<br>Ya da doğrudan e-posta gönder: <a class="lnk" href="mailto:${MAILTO}">${MAILTO}</a></p></div>`);
+  <p class="note rpn">Mesajın doğrudan FutureKanarya ekibine e-posta olarak gider; senden e-posta adresi istemiyoruz. ${k==='kaldir'?'İletişim bilgini yalnızca talebinle ilgili sana dönmek için kullanırız.':k==='soru'?'Instagram adını yalnızca sana cevap vermek için kullanırız.':'Adını yazarsan yalnızca sana teşekkür etmek için kullanırız.'}<br>Ya da doğrudan e-posta gönder: <a class="lnk" href="mailto:${MAILTO}">${MAILTO}</a></p></div>`);
   const f=document.getElementById('rpForm'),sb=document.getElementById('rpSend'),msg=document.getElementById('rpMsg');
   f.addEventListener('submit',async e=>{e.preventDefault();
     const note=document.getElementById('rpNote').value.trim(),pos=document.getElementById('rpPos'),ty=document.getElementById('rpType');
     const posCh=pos&&pos.value!==(POS[a]||'OS');
+    if(k==='kaldir'){const kl=[...document.querySelectorAll('[name=kal]:checked')].map(x=>x.value),oy=document.getElementById('rpOy'),ov=a||(oy&&oy.value.trim());
+      if(!ov){msg.textContent='Lütfen oyuncunun adını yaz.';msg.className='rpst err';oy.focus();return}
+      if(!kl.length){msg.textContent='Lütfen neyin kaldırılmasını istediğini seç.';msg.className='rpst err';return}
+      const data={tur:'Kaldırma talebi',konu:ov,mesaj:`Oyuncu: ${ov}\nKaldırılacak: ${kl.join(', ')}\nBağı: ${document.getElementById('rpRel').value}${note?'\n'+note:''}`,iletisim:document.getElementById('rpName').value.trim(),sayfa:location.href,website:document.getElementById('rpWeb').value};
+      return gonder(data,data.mesaj)}
     if(!note&&!posCh){msg.textContent='Lütfen kısaca ne yazmak istediğini yaz.';msg.className='rpst err';document.getElementById('rpNote').focus();return}
     const mesaj=`${subj?subj+'\n':''}${posCh?'Önerilen mevki: '+PN[pos.value]+'\n':''}${note}`;
     const data={tur:title+(ty?' · '+ty.value:''),konu:subj,mesaj,ad:document.getElementById('rpName').value.trim(),sayfa:location.href,website:document.getElementById('rpWeb').value};
+    gonder(data,mesaj)});
+  async function gonder(data,mesaj){
     sb.disabled=true;sb.innerHTML='Gönderiliyor…';msg.textContent='';msg.className='rpst';
     try{
       if(!ROUTED){await new Promise(r=>setTimeout(r,600))}else{const r=await fetch('/api/bildir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw 0}
-      panel.querySelector('.pb').innerHTML=`<section class="card rp rpok"><span class="rpck" aria-hidden="true">✓</span><h2>Teşekkürler!</h2><p class="note" style="margin:0">${k==='soru'?'Sorun bize ulaştı. Instagram adını yazdıysan oradan cevap vereceğiz; çok sorulan sorular bu sayfaya da eklenir.':'Mesajın bize ulaştı. Kontrol edip siteyi güncelleyeceğiz.'}${ROUTED?'':' <b>(Test sürümü: gerçek gönderim yapılmadı.)</b>'}</p><button class="btn" id="rpBack">Siteye dön</button></section>`;
+      panel.querySelector('.pb').innerHTML=`<section class="card rp rpok"><span class="rpck" aria-hidden="true">✓</span><h2>Teşekkürler!</h2><p class="note" style="margin:0">${k==='kaldir'?'Talebin bize ulaştı. En kısa sürede, genelde 2 gün içinde kaldırıyoruz; iletişim bilgisi bıraktıysan sana haber veririz.':k==='soru'?'Sorun bize ulaştı. Instagram adını yazdıysan oradan cevap vereceğiz; çok sorulan sorular bu sayfaya da eklenir.':'Mesajın bize ulaştı. Kontrol edip siteyi güncelleyeceğiz.'}${ROUTED?'':' <b>(Test sürümü: gerçek gönderim yapılmadı.)</b>'}</p><button class="btn" id="rpBack">Siteye dön</button></section>`;
       document.getElementById('rpBack').addEventListener('click',()=>shut());
     }catch(err){sb.disabled=false;sb.innerHTML='<span aria-hidden="true">↑</span> Tekrar dene';msg.className='rpst err';msg.innerHTML=`Gönderilemedi. <a class="lnk" href="mailto:${MAILTO}?subject=${encodeURIComponent('FK Maç Merkezi · '+data.tur)}&body=${encodeURIComponent(mesaj+'\n\nSayfa: '+location.href)}">E-posta ile gönder</a>`}
-  });
+  }
 }
 function render(){if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&render.ready){const vt=document.startViewTransition(()=>_render());vt.ready.catch(()=>{});vt.finished.catch(()=>{});vt.updateCallbackDone.catch(()=>{});return vt}_render()}
 
@@ -311,6 +323,11 @@ const GIZ=`<p>FK Maç Merkezi'nde hesap açmak isteğe bağlıdır. Hesapsız da
 <p><b>Ne saklamıyoruz?</b> E-posta adresin, adın, Google profil fotoğrafın ve şifren. Şifreni zaten hiçbir zaman görmeyiz; giriş Google'ın kendi sayfasında olur.</p>
 <p><b>Kim görebilir?</b> Takip listeni, kullanıcı adını ve profil fotoğrafını sadece sen görürsün; başkalarına gösterilmez. Veriler Cloudflare'in sunucularında tutulur.</p>
 <p><b>Silme:</b> Profil fotoğrafını istediğin zaman kaldırabilirsin. "Hesabımı sil" düğmesi hesabını ve bütün verilerini kalıcı olarak hemen siler.</p>
+<h4>Oyuncu bilgileri ve fotoğraflar</h4>
+<p>Maç kadroları, goller, kartlar ve dakikalar TFF ve UEFA'nın herkese açık maç sayfalarından gelir; doğum yılı ve kariyer yolu TFF'nin oyuncu sayfasından alınır. 18 yaşından küçük oyuncular için yalnızca doğum yılını yazarız. Fotoğraflar kulübün resmî paylaşımlarından ya da oyuncuların ve ailelerinin bize gönderdiklerinden gelir.</p>
+<p><b>Kaldırma talebi:</b> Oyuncunun kendisi ya da velisiysen fotoğrafın, doğum yılının, kariyer yolunun ya da oyuncu sayfasının tamamının kaldırılmasını isteyebilirsin. Kimlik sormuyoruz; genelde 2 gün içinde kaldırırız. <button class="lnk" data-rep="kaldir|">Kaldırma talebi gönder ›</button></p>
+<h4>Ziyaret sayımı</h4>
+<p>Reklam ya da izleme çerezi kullanmıyoruz. Kaç kişinin hangi sayfaya girdiğini görmek için çerezsiz Cloudflare Web Analytics kullanıyoruz; seni tanıyacak bir bilgi saklamaz.</p>
 <p class="note">FK Maç Merkezi resmî bir Fenerbahçe sitesi değildir; FutureKanarya taraftar projesidir. Sorular için: futurekanarya@gmail.com</p>`;
 let gsiP=null;function gsiYukle(){if(window.google&&google.accounts&&google.accounts.id)return Promise.resolve();if(gsiP)return gsiP;gsiP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=1;s.onload=ok;s.onerror=()=>{gsiP=null;no()};document.head.appendChild(s)});return gsiP}
 const jwtYuk=t=>{try{return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){return{}}};
@@ -514,7 +531,7 @@ function playerPage(n){
   <div class="rpl">${fBtn('p',n)}<button class="btn sm kbtn${inK?' on':''}" data-kar="${esc(n)}" aria-pressed="${inK}">${inK?'✓ Karşılaştırmada':'⇄ Karşılaştır'}</button><button class="btn sm" data-pshare>${SHRI}Paylaş</button><button class="btn sm" data-gorsel="p">${IMGI}Görsel olarak paylaş</button>${PH[n]?'':`<button class="btn sm" data-fgon="${esc(n)}">${CAMI}Fotoğraf gönder</button>`}<button class="btn sm" data-rep="pos|${esc(n)}|${cats.join(', ')}">✎ Mevki öner</button><button class="btn sm" data-rep="player|${esc(n)}">⚑ Hata bildir</button></div></section>
   <section class="card"><h2>Lig · 2026-27</h2><div class="big"><div><b>${P.mp}</b><span>Maç</span></div><div><b>${P.xi}</b><span>İlk 11</span></div><div><b>${P.min}</b><span>Dakika</span></div><div><b>${P.g}</b><span>Gol</span></div><div><b>${P.min?P.g90.toFixed(2):'–'}</b><span>90 dk'da gol</span></div><div><b>${P.y}/${P.r}</b><span>Sarı/kırmızı</span></div></div>${q&&(q.mp||q.g)?`<h2 style="margin:16px 0 8px;font-size:15px">UEFA Gençlik Ligi</h2><div class="big"><div><b>${q.mp}</b><span>Maç</span></div><div><b>${q.xi}</b><span>İlk 11</span></div><div><b>${q.min}</b><span>Dakika</span></div><div><b>${q.g}</b><span>Gol</span></div><div><b>${q.y}/${q.r}</b><span>Sarı/kırmızı</span></div></div><p class="note">Üstteki rakamlar lig maçları; Avrupa ayrı sayılıyor.</p>`:''}
   ${cats.length>1?`<div class="scroll" style="margin-top:12px"><table><thead><tr><th>#</th><th>Kategori</th><th>Maç</th><th>Dk</th><th>Gol</th></tr></thead><tbody>${cats.map((c,i)=>{const r=players(c).find(p=>p.n===n);return`<tr><td>${i+1}</td><td><b>${c}</b></td><td>${r.mp}</td><td>${r.min}</td><td><b>${r.g}</b></td></tr>`}).join('')}</tbody></table></div>`:''}</section>
-  ${careerHTML(n)}${pMatches(n)}<p class="upd">Son güncelleme: ${esc(GUNCEL)} · Kaynak: TFF ve UEFA</p>`}
+  ${careerHTML(n)}${pMatches(n)}<p class="note kalp">Oyuncunun kendisi ya da velisi misin? Fotoğrafın ya da bir bilginin kaldırılmasını isteyebilirsin. <button class="lnk" data-rep="kaldir|${esc(n)}">Kaldırma talebi ›</button></p><p class="upd">Son kontrol: ${esc(SONK)} · Kaynak: TFF ve UEFA</p>`}
 /* Karşılaştırma */
 const KKEY='fk_kars_v1';let KAR=(()=>{try{const v=JSON.parse(localStorage.getItem(KKEY));return Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,4):[]}catch(e){return[]}})();
 function ksave(){try{localStorage.setItem(KKEY,JSON.stringify(KAR))}catch(e){}if(pg&&pg.k==='k'&&ROUTED)history.replaceState(history.state,'','/karsilastir/'+(KAR.length?'?o='+KAR.map(slugOf).join(','):''))}
@@ -696,7 +713,7 @@ function matchPage(x){const m=matchObj(x);let h=m?(x.kind==='x'?upHTML(m):played
   h=h.replace('<button class="back" id="bk">← Geri</button>','<button class="back" data-pback>← Geri</button>');
   const ms=MST(m.st);const top=`<div class="mshare"><button class="btn sm" data-mlink>${SHRI}Linki paylaş</button>${x.kind!=='x'?`<button class="btn sm pri" data-gorsel="m">${IMGI}Görsel olarak paylaş</button>`:''}</div>${ms?`<div class="miss">⚠ ${esc(ms)} <button class="lnk" data-rep="${x.kind==='u'?'uyl':'match'}|${x.id}">Biliyor musun? Bize yaz</button></div>`:''}`;
   h=h.replace('<div class="pb">','<div class="pb">'+top);
-  return`<div class="mpage">${h}<p class="upd">Son güncelleme: ${esc(GUNCEL)} · Kaynak: TFF ve UEFA</p></div>`}
+  return`<div class="mpage">${h}<p class="upd">Son kontrol: ${esc(SONK)} · Kaynak: TFF ve UEFA</p></div>`}
 async function shareURL(url,title){try{if(navigator.share){await navigator.share({title,url});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);ftoast('Link kopyalandı')}catch(e){ftoast(url)}}
 const pageURL=()=>ROUTED?location.origin+location.pathname:location.href;
 /* Bu sezon akademiye katılanlar (TFF lisans kayıtları) */
@@ -807,12 +824,13 @@ const SSS=[
  ['Site hakkında',[
   ['FK Maç Merkezi nedir?',`Fenerbahçe altyapısının U14'ten U19'a bütün maçlarını, skorlarını, puan durumlarını ve oyuncu istatistiklerini tek yerde topluyoruz. <b>Resmî bir Fenerbahçe sitesi değildir</b>; FutureKanarya'nın taraftar projesidir.`],
   ['Bilgiler nereden geliyor?',`Maçlar, kadrolar ve goller TFF'nin maç sayfalarından, UEFA Gençlik Ligi maçları UEFA'dan alınır. TFF'de eksik ya da hatalı bir bilgi olduğunda kulübün resmî paylaşımlarını esas alırız.`],
-  ['Ne sıklıkla güncelleniyor?',`Her gün iki kez, sabah ve akşam otomatik güncellenir. En son ne zaman güncellendiği sayfanın en altında yazar${typeof GUNCEL!=='undefined'?` (şu an: <b>${esc(GUNCEL)}</b>)`:''}.`],
+  ['Ne sıklıkla güncelleniyor?',`Kendiliğinden güncellenir: maçımız bittikten sonra TFF sonucu yayımlayınca sonuç siteye gelir, bunun dışında her sabah ve akşam bütün maçlar kontrol edilir. Son kontrolün saati sayfanın en altında yazar${typeof GUNCEL!=='undefined'?` (şu an: <b>${esc(SONK)}</b>)`:''}.`],
   ['Sitede nerede ne var?',`Kısa bir site turu hazırladık: <button class="lnk" data-turac>Site turunu başlat ›</button>`],
   ['Uygulaması var mı?',`Ayrı bir uygulama yok ama siteyi telefonunun ana ekranına ekleyebilirsin; uygulama gibi açılır. <button class="lnk" data-a2hs>Nasıl eklenir? ›</button>`],
  ]],
  ['Maçlar',[
   ['U14, U17, U19 ne demek?',`Yaş grubu demek: U16, 16 yaş altı takımı. Her kategoride hangi doğum yılının oynadığını görmek için <button class="lnk" data-catinfo>buraya dokun ›</button>`],
+  ['Skor ne zaman gelir? Canlı skor var mı?',`Canlı skor yok. Maç bittikten sonra TFF sonucu ve kadroyu yayımlayınca siteye kendiliğinden gelir; bu genelde 1–2 saat sürer. O arada maç kartında “Maç bitti · skor yakında” yazar.`],
   ['Maçlar nerede oynanıyor?',`Her maçın sahasını TFF'deki maç sayfasından alıp maç sayfasında <b>son kontrol saatiyle</b> yazıyoruz; <b>Yol tarifi</b> düğmesi haritada açar. Saha son anda değişebildiği için maça gitmeden önce maç sayfasındaki <b>TFF maç sayfasında kontrol et</b> bağlantısından bakmanı öneririz.`],
   ['Maç saatleri hangi saate göre?',`Varsayılan olarak <b>Türkiye saati</b>. Başka bir ülkedeysen maç kartlarının başlığındaki saat düğmesiyle (⇄) kendi saatine çevirebilirsin; seçimin bu cihazda hatırlanır. Takvime eklediğin maçlar zaten kendi saatine göre görünür.`],
   ['Maçları takvimime ekleyebilir miyim?',`Evet. Sıradaki maçta <b>Takvime ekle</b>'ye dokun: tek maçı ekleyebilir ya da takımın bütün maçlarına abone olabilirsin. Abone olursan yeni maçlar ve saat değişiklikleri takvimine kendiliğinden gelir.`],
@@ -828,11 +846,17 @@ const SSS=[
   ['Takip etmek ne işe yarıyor?',`Bir takımı ya da oyuncuyu takip edersen ana sayfanın üstünde “Takip ettiklerin” kartında onların maçlarını ve son durumlarını görürsün.`],
   ['Hesap açmam gerekiyor mu?',`Hayır, her şey hesapsız görülebilir. Google ile giriş yaparsan takip listen her cihazında aynı olur. E-posta adresini, adını ya da Google fotoğrafını saklamıyoruz. <a class="lnk" href="/gizlilik/">Gizlilik ›</a>`],
  ]],
+ ['Gizlilik ve kaldırma',[
+  ['Oyuncuların bilgileri nereden geliyor?',`Maç kadroları, goller, kartlar ve dakikalar TFF ve UEFA'nın herkese açık maç sayfalarından gelir. Doğum yılı ve kariyer yolu TFF'nin oyuncu sayfasından alınır. 18 yaşından küçük oyuncular için tam doğum tarihini göstermeyiz, yalnızca doğum yılını yazarız. Fotoğraflar kulübün resmî paylaşımlarından ya da oyuncuların ve ailelerinin bize gönderdiklerinden gelir.`],
+  ['Fotoğrafımın ya da çocuğumun bilgisinin kaldırılmasını istiyorum.',`Oyuncunun kendisi ya da velisiysen fotoğrafın, doğum yılının, kariyer yolunun ya da oyuncu sayfasının tamamının kaldırılmasını isteyebilirsin. Kimlik sormuyoruz; talebini en kısa sürede, genelde 2 gün içinde yerine getiririz. <button class="lnk" data-rep="kaldir|">Kaldırma talebi gönder ›</button> İstersen Instagram'dan da yazabilirsin.`,'kaldir'],
+  ['Ziyaretçileri takip ediyor musunuz?',`Reklam ya da izleme çerezi kullanmıyoruz. Kaç kişinin hangi sayfaya girdiğini görmek için Cloudflare Web Analytics kullanıyoruz; çerez kullanmaz, seni tanıyacak bir bilgi saklamaz.`],
+ ]],
 ];
+let SSSAC='';
 function sssPage(){
   return`<div class="pgnav"><button class="back" data-pback>← Geri</button></div>
   <section class="card sssh"><h1>Sık sorulan sorular</h1><p>Sitede merak edilenler. Cevabını bulamazsan aşağıdan bize sorabilirsin.</p></section>
-  ${SSS.map(([g,L])=>`<section class="card sssg"><h2>${g}</h2>${L.map(([q,a])=>`<details class="faq"><summary>${q}</summary><div class="fa">${a}</div></details>`).join('')}</section>`).join('')}
+  ${SSS.map(([g,L])=>`<section class="card sssg"><h2>${g}</h2>${L.map(([q,a,id])=>`<details class="faq"${id?` id="s-${id}"`:''}${id&&SSSAC===id?' open':''}><summary>${q}</summary><div class="fa">${a}</div></details>`).join('')}</section>`).join('')}
   <section class="card sssa" id="s-sor"><h2>Cevabını bulamadın mı?</h2><p>Bize iki yoldan ulaşabilirsin.</p>
    <div class="sssb"><a class="btn pri" href="${IGDM}" target="_blank" rel="noopener">${SVG('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/>')}Instagram'dan yaz</a><button class="btn" data-rep="soru|">${SVG('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>')}Buradan sor</button></div>
    <p class="note">Instagram'da <b>@futurekanarya</b> hesabına mesaj atabilirsin. Buradan sorarsan Instagram adını yaz, oradan cevap verelim.</p></section>
@@ -897,8 +921,9 @@ document.addEventListener('click',e=>{const t=e.target;
   const fs=t.closest('[data-fgsend]');if(fs)return fotoYolla(fs.dataset.fgsend,fs);
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.fdi[data-opp]')){e.preventDefault();showOpp(e.target.dataset.opp)}});
-{const ft=document.querySelector('.foot .fw');if(ft&&typeof GUNCEL!=='undefined')ft.insertAdjacentHTML('beforeend',`<p class="upd">Veriler son güncelleme: ${esc(GUNCEL)} · Kaynak: TFF ve UEFA</p>`)}
+{const ft=document.querySelector('.foot .fw');if(ft&&typeof GUNCEL!=='undefined')ft.insertAdjacentHTML('beforeend',`<p class="upd">Veriler son kontrol: ${esc(SONK)} · Kaynak: TFF ve UEFA</p>`)}
 
 try{if(/[?&]ilkkez\b/.test(location.search)){localStorage.removeItem('fk_intro');localStorage.removeItem('fk_tur')}}catch(e){}
-fromPath();render();hesapBasla();turIlk();
+const KALQ=/[?&]kaldir\b/.test(location.search);if(KALQ){SSSAC='kaldir';try{localStorage.setItem('fk_tur','1')}catch(e){}}
+fromPath();render();hesapBasla();turIlk();if(KALQ)setTimeout(()=>report('kaldir|'),350);
 }

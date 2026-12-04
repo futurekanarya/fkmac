@@ -39,6 +39,11 @@ jobs:
         if: ${{ steps.k.outputs.gerek == '1' }}
         run: |
           if [ "${{ inputs.kontrol }}" = "true" ]; then python3 otomasyon/guncelle.py --kontrol; else python3 otomasyon/guncelle.py; fi
+      - name: Paylaşım önizlemeleri ve site haritası
+        if: ${{ !inputs.kontrol && steps.g.outputs.degisti == '1' && hashFiles('otomasyon/sayfalar.py') != '' }}
+        run: |
+          python3 -c "import PIL" 2>/dev/null || python3 -m pip install -q --break-system-packages pillow || python3 -m pip install -q pillow
+          python3 otomasyon/sayfalar.py
       - name: Kontrol sonucunu kaydet
         if: ${{ inputs.kontrol }}
         run: |
@@ -54,18 +59,21 @@ jobs:
         if: ${{ !inputs.kontrol && steps.g.outputs.degisti == '1' && steps.d.outputs.guvenli == '1' }}
         run: |
           git config user.name "fkmac-bot"; git config user.email "bildirim@fkmac.com"
-          OZET=$(python3 -c "import json;r=json.load(open('otomasyon/rapor.json',encoding='utf-8'));L=r.get('yeni',[])+r.get('tamamlanan',[]);print('; '.join(L)[:300] or 'veri güncellendi')")
+          OZET=$(python3 -c "import json;r=json.load(open('otomasyon/rapor.json',encoding='utf-8'));L=r.get('yeni',[])+r.get('tamamlanan',[]);print('; '.join(L)[:300] or ('günlük kontrol' if r.get('sadece_kontrol') else 'veri güncellendi'))")
           git add data.js form.js uyl.js kariyer.js
-          git add otomasyon/kisi.json 2>/dev/null || true
+          git add otomasyon/kisi.json sitemap.xml paylas.json otomasyon/og.json 2>/dev/null || true
+          git add -A img/og 2>/dev/null || true
           git commit -q -m "Otomatik: $OZET ($(TZ=Europe/Istanbul date '+%d.%m %H:%M'))"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 10; done
           # açık onay isteği varsa artık gereksiz: kapat
           PR=$(gh pr list --head "$DAL" --state open --json number -q '.[0].number'); [ -n "$PR" ] && gh pr close "$PR" -c "Yeni veri denetimden geçti ve doğrudan yayına alındı." || true
           # test sürümü de güncel veriyle çalışsın
           cp data.js form.js uyl.js kariyer.js /tmp/ 2>/dev/null; cp otomasyon/kisi.json /tmp/kisi.json 2>/dev/null || true
+          mkdir -p /tmp/pay; cp sitemap.xml paylas.json /tmp/pay/ 2>/dev/null; cp otomasyon/og.json /tmp/pay/ 2>/dev/null; [ -d img/og ] && cp -r img/og /tmp/pay/og || true
           if git fetch -q origin tema-deneme; then
             git checkout -q -B tema-deneme FETCH_HEAD
             cp /tmp/data.js /tmp/form.js /tmp/uyl.js /tmp/kariyer.js . ; cp /tmp/kisi.json otomasyon/kisi.json 2>/dev/null || true
+            if [ -f /tmp/pay/paylas.json ] && [ -f otomasyon/sayfalar.py ]; then cp /tmp/pay/sitemap.xml /tmp/pay/paylas.json . ; cp /tmp/pay/og.json otomasyon/og.json; rm -rf img/og; cp -r /tmp/pay/og img/og; git add -A img/og sitemap.xml paylas.json otomasyon/og.json; fi
             git add data.js form.js uyl.js kariyer.js otomasyon/kisi.json 2>/dev/null
             git commit -q -m "Otomatik veri (yayınla aynı)" && git push -q origin tema-deneme || true
           fi
@@ -79,7 +87,8 @@ jobs:
           fi
           git checkout -B "$DAL"
           git add data.js form.js uyl.js kariyer.js
-          git add otomasyon/kisi.json 2>/dev/null || true
+          git add otomasyon/kisi.json sitemap.xml paylas.json otomasyon/og.json 2>/dev/null || true
+          git add -A img/og 2>/dev/null || true
           git commit -q -m "Otomatik veri güncellemesi $(TZ=Europe/Istanbul date '+%d.%m.%Y %H:%M')"
           git push -q -f origin "$DAL"
           PR=$(gh pr list --head "$DAL" --state open --json url -q '.[0].url')

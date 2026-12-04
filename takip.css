@@ -298,3 +298,14 @@ h2:has(.saatc){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #tur .tbt{display:flex;gap:8px;justify-content:flex-end}
 #tur .tbt .btn{min-width:84px;justify-content:center}
 #tur .tgec{display:block;margin:10px auto 0;font-size:12.5px;color:var(--mute)}
+
+/* Okunabilirlik (yayın öncesi inceleme): yazılar en az 12px. Saha dizilimindeki oyuncu etiketleri ve küçük rozetler hariç. */
+.hrd,.hs small,.tfc small,.hcat,.res .hcat,.mrow .mid .ert,.tg,.rcx,.lvl,.fdm .ha,.mb small,.mb b,.pleg>span,.txm,.txs span,.txb small,.txsub small,.ksep,.saatc,.saatc span,.dd small,.tfr small,.srt span,.fl2 small,.orec span,.res h5,.live,#tur .tnum{font-size:12px!important}
+/* kaldırma talebi formu */
+.kalf{border:0;margin:0;padding:0;display:grid;gap:8px}
+.kalf legend{padding:0;margin-bottom:6px}
+.kalf .kalc{display:flex;align-items:center;gap:12px;font-weight:600;color:var(--ink)!important;cursor:pointer;text-transform:none!important;letter-spacing:normal!important;font-size:15px!important;padding:7px 0;margin:0}
+.kalf .kalc span{text-transform:none}
+.kalc input{width:20px;height:20px;accent-color:var(--yel);margin:0;flex:none}
+.kalp{text-align:center;margin:18px auto 4px;max-width:560px}
+.gz h4{margin:16px 0 4px;font-size:15px}

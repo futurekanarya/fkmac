@@ -19,6 +19,10 @@ jobs:
       - name: Güncelle
         id: g
         run: python3 otomasyon/guncelle.py
+      - name: Paylaşım önizlemeleri ve site haritası
+        run: |
+          python3 -c "import PIL" 2>/dev/null || python3 -m pip install -q --break-system-packages pillow || python3 -m pip install -q pillow
+          python3 otomasyon/sayfalar.py
       - name: Denetle
         run: python3 otomasyon/dogrula.py || true
       - name: Sonucu deneme-sonuc dalına yaz
@@ -27,6 +31,7 @@ jobs:
           git config user.name "fkmac-bot"; git config user.email "bildirim@fkmac.com"
           git diff --stat > otomasyon/deneme-fark.txt || true
           git checkout -q -B deneme-sonuc
+          git add -f -A img/og sitemap.xml paylas.json otomasyon/og.json 2>/dev/null || true
           git add -f data.js form.js uyl.js kariyer.js otomasyon/kisi.json otomasyon/rapor.md otomasyon/rapor.json otomasyon/dogrulama.txt otomasyon/deneme-fark.txt 2>/dev/null || true
           git commit -q -m "Deneme sonucu $(date -u +%H:%M)" || true
           git push -q -f origin deneme-sonuc
