@@ -18,12 +18,16 @@ KONTROL = '--kontrol' in sys.argv
 
 # ---------------------------------------------------------------- yardımcılar
 LOW = {'İ': 'i', 'I': 'ı'}
+# TFF yabancı adları büyük harfle 'I' yazıyor; Türkçe küçültmede 'ı' oluyor. Bilinen düzeltmeler:
+YABANCI = {'Blendı': 'Blendi', 'Azız': 'Aziz', 'Danıel': 'Daniel', 'Edrıs': 'Edris', 'Sakhızada': 'Sakhizada',
+           'Ibrahıma': 'Ibrahima', 'Kıgbafory': 'Kigbafory', 'Serajı': 'Seraji', 'Alamgır': 'Alamgir', 'Adıat': 'Adiat'}
 def tc(s):
     out = []
     for w in s.split():
         if w in ('A.Ş.', 'FK', 'FC'): out.append(w); continue
         w2 = ''.join(LOW.get(ch, ch.lower()) for ch in w)
-        out.append(w[0] + w2[1:])
+        w3 = w[0] + w2[1:]
+        out.append(YABANCI.get(w3, w3))
     return ' '.join(out)
 
 TEAM = {'MISIRLICOMTR FATİH KARAGÜMRÜK A.Ş.': 'Fatih Karagümrük', 'ORFA YAPI PENDİKSPOR FUTBOL A.Ş.': 'Pendikspor',
@@ -135,7 +139,8 @@ def parse_match(t):
             cards.append((txt(name), re.sub(r'\.?\s*dk', '', txt(dk)), col))
         outs = [(txt(a), txt(b)) for a, b in re.findall(q + r'rptCikanlar_ctl\d+_lblCikan"[^>]*>([^<]*)</a>.*?_oc"[^>]*>([^<]*)<', t, re.S)]
         ins = [(txt(a), txt(b)) for a, b in re.findall(q + r'rptGirenler_ctl\d+_lblGiren"[^>]*>([^<]*)</a>.*?_og"[^>]*>([^<]*)<', t, re.S)]
-        r[k] = dict(xi=xi, bench=bench, td=td[0] if td else '', goals=goals, cards=cards, outs=outs, ins=ins)
+        kid = {pname(txt(nm)): ki for ki, nm in re.findall(q + r'(?:rptKadrolar|rptYedekler)_ctl\d+_lnkOyuncu"\s+href="[^"]*kisiId=(\d+)"[^>]*>([^<]*)<', t, re.I)}
+        r[k] = dict(xi=xi, bench=bench, td=td[0] if td else '', goals=goals, cards=cards, outs=outs, ins=ins, kid=kid)
     return r
 
 def build_records(mid, cat, w, pm, prev=None):
@@ -286,6 +291,24 @@ def main():
                 elif late: u['n'] = f"{r['w']}. hafta maçı, ertelenmiş"
                 if mid in Mi: continue  # sonucu elle (Instagram'dan) girilmiş
                 if (TODAY - datetime.timedelta(days=4)).date() <= when.date() <= (TODAY + datetime.timedelta(days=35)).date():
+                    # saha: TFF maç sayfasından (önceki okumada varsa ve tarih değişmediyse yeniden okunmaz)
+                    # saha: her çalışmada TFF maç sayfasından yeniden okunur (saha tarih değişmeden de değişebiliyor).
+                    # Okunamazsa eski bilgi, eski kontrol zamanıyla korunur; tahmin yazılmaz.
+                    # 7 gün içindeki maçlar her çalışmada, diğerleri günde bir kez yeniden kontrol edilir
+                    yakin = when <= TODAY + datetime.timedelta(days=7)
+                    taze = old.get('v') and old.get('d') == u['d'] and old.get('vt', '')[:5] == TODAY.strftime('%d.%m')
+                    if mid and not yakin and taze:
+                        u['v'] = old['v']; u['vt'] = old['vt']
+                    elif mid:
+                        try:
+                            st_ = parse_match(fetch(f'https://www.tff.org/Default.aspx?pageId=29&macId={mid}'))['stad']
+                            if st_:
+                                u['v'] = saha(st_); u['vt'] = TODAY.strftime('%d.%m %H:%M')
+                                if old.get('v') and old['v'] != u['v']:
+                                    rapor['uyari'].append(f"{cat} · {r['d']}: saha değişti: {old['v']} → {u['v']}")
+                        except Exception as e:
+                            rapor['uyari'].append(f'{cat} · {r["d"]}: saha okunamadı ({e})')
+                            if old.get('v') and old.get('d') == u['d']: u['v'] = old['v']; u['vt'] = old.get('vt', '')
                     new_up.append(u)
                     if when < TODAY - datetime.timedelta(hours=2):
                         rapor['eksik'].append(f"{cat} · {r['d']} · {'Fenerbahçe – ' + opp if home else opp + ' – Fenerbahçe'}: oynandı ama TFF'de skor yok")
@@ -299,7 +322,7 @@ def main():
             for deneme in range(2):
                 try:
                     pm = parse_match(fetch(f'https://www.tff.org/Default.aspx?pageId=29&macId={mid}'))
-                    M, G, C, A = build_records(mid, cat, r['w'], pm); break
+                    M, G, C, A = build_records(mid, cat, r['w'], pm); KID.update(pm[1 if home else 2].get('kid', {})); break
                 except Exception as e:
                     err = e; time.sleep(5)
             if M is None:
@@ -409,9 +432,14 @@ def main():
                     rapor['uyari'].append(f"UEFA: {u['o']} maçı {u['d']} {u['t']} → {nd} {nt} olarak güncellendi"); u['d'], u['t'] = nd, nt; uyl_changed = True
     except Exception as e:
         rapor['hata'].append(f'UEFA verisi okunamadı ({e})')
+    kar_changed = False
+    try:
+        kar_changed = kariyer_guncelle(DATA, rapor)
+    except Exception as e:
+        rapor['uyari'].append(f'Kariyer yolu güncellenemedi ({e})')
     if changed:
         tarih = TODAY.strftime('%d.%m.%Y %H:%M')
-        out = '// Otomatik güncellendi: ' + tarih + ' (TFF)\nconst DATA=' + jd(DATA) + ';\nconst UP=[\n' + ',\n'.join(jd(u) for u in UP) + '];\nconst ST={\n' + ',\n'.join(f'{k}:{jd(v)}' for k, v in ST.items()) + '};\n'
+        out = '// Otomatik güncellendi: ' + tarih + ' (TFF)\nconst GUNCEL=' + jd(tarih) + ';\nconst DATA=' + jd(DATA) + ';\nconst UP=[\n' + ',\n'.join(jd(u) for u in UP) + '];\nconst ST={\n' + ',\n'.join(f'{k}:{jd(v)}' for k, v in ST.items()) + '};\n'
         open(os.path.join(ROOT, 'data.js'), 'w', encoding='utf-8').write(out)
         open(os.path.join(ROOT, 'form.js'), 'w', encoding='utf-8').write(
             '// Lig fikstürleri: rakip formu için. TFF haftalık fikstür sayfaları ve UEFA.com. Otomatik: ' + tarih + '\nconst FORM=' + jd(FORM) + ';\n')
@@ -420,7 +448,99 @@ def main():
         s = re.sub(r'UP:\[.*?\],\nST:', 'UP:' + jd(UYL['UP']) + ',\nST:', s, flags=re.S)
         s = re.sub(r'ST:\[\[.*\]\]\};', 'ST:' + jd(UYL['ST']) + '};', s, flags=re.S)
         open(os.path.join(ROOT, 'uyl.js'), 'w', encoding='utf-8').write(s)
-    return rapor, changed or uyl_changed
+    return rapor, changed or uyl_changed or kar_changed
+
+# ---------------------------------------------------------------- TFF oyuncu sayfaları (kariyer yolu)
+KID = {}  # bu çalışmada maç sayfalarından okunan oyuncu kimlikleri
+KISI_PATH = os.path.join(ROOT, 'otomasyon', 'kisi.json')
+KAR_PATH = os.path.join(ROOT, 'kariyer.js')
+AYLAR = ['ocak', 'şubat', 'mart', 'nisan', 'mayıs', 'haziran', 'temmuz', 'ağustos', 'eylül', 'ekim', 'kasım', 'aralık']
+
+def kulup(s):
+    s = txt(s)
+    if s.upper().startswith('FENERBAHÇE'): return 'Fenerbahçe'
+    t = team(s)
+    t = re.sub(r'\s+A\.?\s*Ş\.?$', '', t, flags=re.I).strip()
+    return re.sub(r'\b(Ve|Ile|İle)\b', lambda m: m.group(1).lower(), t)
+
+def saha(st):
+    """TFF saha adı → okunur ad: 'İBB ŞENLİKKÖY STADI - İSTANBUL - BAKIRKÖY' → 'İBB Şenlikköy Stadı'"""
+    n = tc(st.split(' - ')[0].strip())
+    n = re.sub(r'\b[İI]bb\b', 'İBB', n)
+    n = re.sub(r'\.(\w)', lambda m: '.' + ('İ' if m.group(1) == 'i' else m.group(1).upper()), n)
+    return n
+
+def parse_kisi(t):
+    """TFF oyuncu sayfası → (doğum yılı, [[lisans tarihi, kulüp, lisans türü], ...])"""
+    rows = []
+    for tr in re.findall(r'<tr[^>]*>(.*?)</tr>', t, re.S | re.I):
+        tds = [txt(x) for x in re.findall(r'<td[^>]*>(.*?)</td>', tr, re.S | re.I)]
+        if len(tds) < 4: continue
+        ti = next((i for i, x in enumerate(tds) if i > 0 and re.search(r'lisans|transfer|vize|profesyonel|kiral', x, re.I) and len(x) < 40), None)
+        if ti is None: continue
+        dt = next((x for x in tds[ti + 1:] if re.fullmatch(r'\d{2}\.\d{2}\.\d{4}', x)), None)
+        if not dt or not tds[0] or len(tds[0]) > 80: continue
+        rows.append([dt, kulup(tds[0]), tds[ti]])
+    y = None
+    m = re.search(r'Doğum\s*Tarihi\s*:?\s*(\d{1,2})\s+(\S+)\s+(\d{4})', txt(t)) or re.search(r'Doğum\s*Tarihi\s*:?\s*\d{2}\.\d{2}\.(\d{4})', txt(t))
+    if m: y = int(m.groups()[-1])
+    seen = set(); out = []
+    for r in rows:
+        k = tuple(r)
+        if k not in seen: seen.add(k); out.append(r)
+    return y, out
+
+def kariyer_guncelle(DATA, rapor, max_mac=40, max_kisi=60):
+    """Oyuncuların TFF kimliğini maç sayfalarından bulur, TFF oyuncu sayfasından lisans geçmişini ve doğum yılını okur.
+    Her çalışmada sınırlı sayıda sayfa okur; eksikler sonraki çalışmalarda tamamlanır. Değişiklik varsa kariyer.js yazılır."""
+    try: K = json.load(open(KISI_PATH, encoding='utf-8'))
+    except Exception: K = {}
+    try:
+        src = open(KAR_PATH, encoding='utf-8').read()
+        old = json.loads(re.search(r'const TFFG=(\{.*\});', src, re.S).group(1))
+    except Exception: old = {}
+    oyn = {a[1] for a in DATA['A'] if a[7]}
+    for n, ki in KID.items():
+        if n in oyn and K.get(n, {}).get('id') != ki: K[n] = dict(id=ki)
+    eksik = [n for n in oyn if not K.get(n, {}).get('id')]
+    if eksik:
+        mlist = sorted([m for m in DATA['M'] if str(m['id']).isdigit()], key=lambda m: dkey(m['d']), reverse=True)
+        bak = 0
+        for m in mlist:
+            if not eksik or bak >= max_mac: break
+            if not any(a[0] == m['id'] and a[1] in eksik for a in DATA['A']): continue
+            bak += 1
+            try:
+                pm = parse_match(fetch(f'https://www.tff.org/Default.aspx?pageId=29&macId={m["id"]}'))
+            except Exception as e:
+                rapor['uyari'].append(f'Kariyer: maç sayfası okunamadı ({m["id"]})'); continue
+            for n, ki in pm[1 if m['h'] else 2].get('kid', {}).items():
+                if n in oyn and not K.get(n, {}).get('id'): K[n] = dict(id=ki)
+            eksik = [n for n in oyn if not K.get(n, {}).get('id')]
+    bugun = TODAY.strftime('%Y-%m-%d'); sinir = (TODAY - datetime.timedelta(days=14)).strftime('%Y-%m-%d')
+    sira = sorted((n for n in oyn if K.get(n, {}).get('id')), key=lambda n: K[n].get('t', ''))
+    new = dict(old); okundu = 0
+    for n in sira:
+        if okundu >= max_kisi: break
+        if K[n].get('t', '') > sinir and n in old: continue
+        okundu += 1
+        try:
+            y, L = parse_kisi(fetch(f'https://www.tff.org/Default.aspx?pageId=30&kisiId={K[n]["id"]}'))
+        except Exception as e:
+            rapor['uyari'].append(f'Kariyer: {n} oyuncu sayfası okunamadı'); continue
+        K[n]['t'] = bugun
+        if L: new[n] = dict(y=y, L=L)
+    for n in list(new):
+        if n not in oyn: del new[n]
+    json.dump(K, open(KISI_PATH, 'w', encoding='utf-8'), ensure_ascii=False, indent=0, sort_keys=True)
+    if jd(new) == jd(old): return False
+    yeni = [n for n in new if n not in old]
+    if yeni: rapor['tablo'].append(f'Kariyer yolu: {len(yeni)} oyuncunun TFF lisans geçmişi eklendi')
+    out = ('// TFF lisans kayıtları (oyuncu sayfası > Kariyer yolu). Otomasyon (otomasyon/guncelle.py) yazar; elle değiştirme.\n'
+           '// Ad: {y: doğum yılı, L: [[lisans tarihi, kulüp, lisans türü], ...]}\nconst TFFG={\n' +
+           ',\n'.join(f'{jd(n)}:{jd(new[n])}' for n in sorted(new)) + '\n};\n')
+    open(KAR_PATH, 'w', encoding='utf-8').write(out)
+    return True
 
 def compare(cur, M, G, C, A, DATA):
     mid = cur['id']; out = []

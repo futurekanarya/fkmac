@@ -1,11 +1,13 @@
 name: Otomatik veri güncelleme
-# TFF ve UEFA'dan maç verisini çeker. Değişiklik varsa "otomatik-guncelleme" dalına yazar,
-# yayına alma isteği (pull request) açar ve futurekanarya@gmail.com'a özet maili gönderir.
-# Siteye ancak istek onaylanınca (Merge) çıkar.
+# TFF ve UEFA'dan maç verisini çeker (kullanıcı kararı, 4 Aralık 2026: sonuçlar onaysız yayına çıksın).
+# Değişiklik otomasyon/dogrula.py denetiminden geçerse DOĞRUDAN yayına (main) alınır ve test dalına da kopyalanır.
+# Denetimden geçmezse (bitmiş maçın skoru/golleri değişti, maç silindi, veri dışı dosya değişti…) yayına almaz:
+# "otomatik-guncelleme" dalına yazar, onay isteği (pull request) açar ve mail atar.
 on:
   schedule:
-    - cron: '30 18 * * *'   # her gün 21:30 (Türkiye)
-    - cron: '30 6 * * *'    # her gün 09:30 (Türkiye)
+    - cron: '30 18 * * *'      # her gün 21:30 (Türkiye) · tam kontrol
+    - cron: '30 6 * * *'       # her gün 09:30 (Türkiye) · tam kontrol
+    - cron: '15,45 8-19 * * *' # 11:15–22:45 (Türkiye) her 30 dk · yalnızca maçımız yeni bittiyse çalışır
   workflow_dispatch:
     inputs:
       kontrol:
@@ -21,14 +23,20 @@ concurrency:
 jobs:
   guncelle:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     env:
       DAL: otomatik-guncelleme
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+      - name: Çalışmak gerekli mi?
+        id: k
+        env:
+          SABIT: ${{ (github.event_name != 'schedule' || github.event.schedule == '30 18 * * *' || github.event.schedule == '30 6 * * *') && '1' || '0' }}
+        run: python3 otomasyon/gerekli_mi.py
       - name: Veriyi çek ve işle
         id: g
+        if: ${{ steps.k.outputs.gerek == '1' }}
         run: |
           if [ "${{ inputs.kontrol }}" = "true" ]; then python3 otomasyon/guncelle.py --kontrol; else python3 otomasyon/guncelle.py; fi
       - name: Kontrol sonucunu kaydet
@@ -38,16 +46,40 @@ jobs:
           git checkout -b kontrol-sonucu
           git add -f otomasyon/rapor.md otomasyon/rapor.json
           git commit -m "Kontrol sonucu" && git push -f origin kontrol-sonucu
-      - name: Değişiklikleri dala yaz ve istek aç
+      - name: Denetle
+        id: d
         if: ${{ !inputs.kontrol && steps.g.outputs.degisti == '1' }}
+        run: python3 otomasyon/dogrula.py
+      - name: Doğrudan yayına al
+        if: ${{ !inputs.kontrol && steps.g.outputs.degisti == '1' && steps.d.outputs.guvenli == '1' }}
+        run: |
+          git config user.name "fkmac-bot"; git config user.email "bildirim@fkmac.com"
+          OZET=$(python3 -c "import json;r=json.load(open('otomasyon/rapor.json',encoding='utf-8'));L=r.get('yeni',[])+r.get('tamamlanan',[]);print('; '.join(L)[:300] or 'veri güncellendi')")
+          git add data.js form.js uyl.js kariyer.js
+          git add otomasyon/kisi.json 2>/dev/null || true
+          git commit -q -m "Otomatik: $OZET ($(TZ=Europe/Istanbul date '+%d.%m %H:%M'))"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 10; done
+          # açık onay isteği varsa artık gereksiz: kapat
+          PR=$(gh pr list --head "$DAL" --state open --json number -q '.[0].number'); [ -n "$PR" ] && gh pr close "$PR" -c "Yeni veri denetimden geçti ve doğrudan yayına alındı." || true
+          # test sürümü de güncel veriyle çalışsın
+          cp data.js form.js uyl.js kariyer.js /tmp/ 2>/dev/null; cp otomasyon/kisi.json /tmp/kisi.json 2>/dev/null || true
+          if git fetch -q origin tema-deneme; then
+            git checkout -q -B tema-deneme FETCH_HEAD
+            cp /tmp/data.js /tmp/form.js /tmp/uyl.js /tmp/kariyer.js . ; cp /tmp/kisi.json otomasyon/kisi.json 2>/dev/null || true
+            git add data.js form.js uyl.js kariyer.js otomasyon/kisi.json 2>/dev/null
+            git commit -q -m "Otomatik veri (yayınla aynı)" && git push -q origin tema-deneme || true
+          fi
+      - name: Değişiklikleri dala yaz ve istek aç
+        if: ${{ !inputs.kontrol && steps.g.outputs.degisti == '1' && steps.d.outputs.guvenli != '1' }}
         run: |
           git config user.name "fkmac-bot"; git config user.email "bildirim@fkmac.com"
           # Aynı değişiklik zaten bekleyen istekte varsa tekrar mail atma
-          if git fetch -q origin "$DAL" 2>/dev/null && git diff --quiet FETCH_HEAD -- data.js form.js uyl.js; then
+          if git fetch -q origin "$DAL" 2>/dev/null && git diff --quiet FETCH_HEAD -- data.js form.js uyl.js kariyer.js; then
             echo "Bekleyen istekte aynı veri var, atlanıyor."; exit 0
           fi
           git checkout -B "$DAL"
-          git add data.js form.js uyl.js
+          git add data.js form.js uyl.js kariyer.js
+          git add otomasyon/kisi.json 2>/dev/null || true
           git commit -q -m "Otomatik veri güncellemesi $(TZ=Europe/Istanbul date '+%d.%m.%Y %H:%M')"
           git push -q -f origin "$DAL"
           PR=$(gh pr list --head "$DAL" --state open --json url -q '.[0].url')
@@ -67,8 +99,9 @@ jobs:
           pr = os.environ.get('PR', '')
           on = 'https://otomatik-guncelleme.fkmac.pages.dev/'
           if pr:
-              mesaj = r[:1150] + ('\n…' if len(r) > 1150 else '') + f"\n\nÖnizleme: {on}\nOnay (Merge): {pr}\nYayınlamak için GitHub'da isteği onayla ya da Claude'a 'yayınla' de."
-              konu = 'Yeni maç verisi onay bekliyor'
+              neden = open('otomasyon/dogrulama.txt', encoding='utf-8').read() if os.path.exists('otomasyon/dogrulama.txt') else ''
+              mesaj = neden[:500] + '\n' + r[:900] + ('\n…' if len(r) > 900 else '') + f"\n\nÖnizleme: {on}\nOnay (Merge): {pr}\nBu değişiklik otomatik denetimden geçmediği için yayına alınmadı. GitHub'da isteği onayla ya da Claude'a 'yayınla' de."
+              konu = 'Maç verisinde şüpheli değişiklik: onay bekliyor'
           else:
               mesaj = r[:1300] + "\n\nOtomatik güncelleme veri okurken hata aldı. Claude'a bildir."
               konu = 'Hata'

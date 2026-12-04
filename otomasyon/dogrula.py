@@ -1,0 +1,70 @@
+"""Otomatik güncellemenin yayına doğrudan çıkıp çıkamayacağını denetler.
+Önceki sürüm (git HEAD) ile yeni dosyaları karşılaştırır. Her şey yolundaysa 'guvenli=1' yazar;
+şüpheli bir değişiklik varsa 'guvenli=0' ve nedenini yazar: o zaman iş akışı yayına almaz, onay isteği açar.
+Kural: yeni maç, yeni gol, yeni sonuç, gelecek maç/saha değişikliği serbest. Bitmiş bir maçın skoru ya da
+golleri değişirse, maç silinirse, oyuncu kayıtları azalırsa ya da veri dosyaları dışında bir şey değişirse durur."""
+import json, os, re, subprocess, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+IZINLI = {'data.js', 'form.js', 'uyl.js', 'kariyer.js', 'otomasyon/kisi.json'}
+
+def yukle(src, ad):
+    m = re.search(r'const ' + ad + r'=(.*?);\n(?:const |$)', src + '\nconst ', re.S)
+    return json.loads(m.group(1)) if m else None
+
+def eski(path):
+    r = subprocess.run(['git', 'show', 'HEAD:' + path], cwd=ROOT, capture_output=True)
+    return r.stdout.decode('utf-8') if r.returncode == 0 else ''
+
+def main():
+    neden = []
+    deg = subprocess.run(['git', 'status', '--porcelain'], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
+    for ln in deg:
+        f = ln[3:].strip().strip('"')
+        if f.startswith('otomasyon/rapor') or f.startswith('otomasyon/__pycache__'): continue
+        if f not in IZINLI: neden.append(f'izin verilmeyen dosya değişti: {f}')
+    # dosyalar tarayıcıda çalışır mı
+    for f in ['data.js', 'form.js', 'uyl.js', 'kariyer.js']:
+        if os.path.exists(os.path.join(ROOT, f)):
+            r = subprocess.run(['node', '--check', os.path.join(ROOT, f)], capture_output=True, text=True)
+            if r.returncode: neden.append(f'{f} sözdizimi hatalı')
+    yeni_src = open(os.path.join(ROOT, 'data.js'), encoding='utf-8').read(); eski_src = eski('data.js')
+    try:
+        Y, E = yukle(yeni_src, 'DATA'), yukle(eski_src, 'DATA')
+        YU = yukle(yeni_src, 'UP')
+    except Exception as e:
+        Y = E = None; neden.append(f'data.js okunamadı ({e})')
+    if Y and E:
+        Ym = {m['id']: m for m in Y['M']}
+        for m in E['M']:
+            n = Ym.get(m['id'])
+            if not n: neden.append(f"maç silindi: {m['c']} {m['d']} {m['o']}"); continue
+            if (m['fb'], m['op']) != (n['fb'], n['op']): neden.append(f"bitmiş maçın skoru değişti: {m['c']} {m['d']} {m['o']} {m['fb']}-{m['op']} → {n['fb']}-{n['op']}")
+            gE = sorted((g.get('pid') or g.get('p') or '', g.get('mi')) for g in E['G'] if g['m'] == m['id'] and g.get('fb'))
+            gY = sorted((g.get('pid') or g.get('p') or '', g.get('mi')) for g in Y['G'] if g['m'] == m['id'] and g.get('fb'))
+            if gE and gE != gY: neden.append(f"bitmiş maçın golleri değişti: {m['c']} {m['d']} {m['o']}")
+        if len(Y['A']) < len(E['A']): neden.append(f"oyuncu kayıtları azaldı ({len(E['A'])} → {len(Y['A'])})")
+        for m in Y['M']:
+            if not (0 <= m['fb'] <= 30 and 0 <= m['op'] <= 30): neden.append(f"olağan dışı skor: {m['c']} {m['d']} {m['fb']}-{m['op']}")
+        if YU is not None and len(YU) == 0 and len(yukle(eski_src, 'UP') or []) > 3: neden.append('gelecek maç listesi birden boşaldı')
+    # UEFA: bitmiş maç skoru değişmesin
+    try:
+        uy, ue = yukle(open(os.path.join(ROOT, 'uyl.js'), encoding='utf-8').read(), 'UYL'), yukle(eski('uyl.js'), 'UYL')
+        if uy and ue:
+            Ui = {m['id']: m for m in uy['M']}
+            for m in ue['M']:
+                n = Ui.get(m['id'])
+                if not n: neden.append(f"UEFA maçı silindi: {m['d']} {m['o']}")
+                elif (m.get('fb'), m.get('op')) != (n.get('fb'), n.get('op')): neden.append(f"UEFA bitmiş maç skoru değişti: {m['d']} {m['o']}")
+    except Exception as e:
+        neden.append(f'uyl.js denetlenemedi ({e})')
+    guvenli = not neden
+    print('GÜVENLİ' if guvenli else 'ONAY GEREKİYOR:\n- ' + '\n- '.join(neden))
+    gh = os.environ.get('GITHUB_OUTPUT')
+    if gh:
+        with open(gh, 'a') as f: f.write(f"guvenli={'1' if guvenli else '0'}\n")
+    with open(os.path.join(ROOT, 'otomasyon', 'dogrulama.txt'), 'w', encoding='utf-8') as f:
+        f.write('Güvenli: yayına doğrudan alındı.\n' if guvenli else 'Onay gerekiyor:\n- ' + '\n- '.join(neden) + '\n')
+
+if __name__ == '__main__':
+    main()
