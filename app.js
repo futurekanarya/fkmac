@@ -108,7 +108,7 @@ function home(noWeek){
   const lastHTML=last.map(m=>{const hm=m.h?'Fenerbahçe':m.o,aw=m.h?m.o:'Fenerbahçe';return`<button class="hr" ${m.uyl?'data-u':'data-m'}="${m.id}" aria-label="${m.c} · ${esc(hm)} ${m.h?m.fb:m.op} - ${m.h?m.op:m.fb} ${esc(aw)}"><span class="hrl"><span class="hrm"><span class="hcat">${m.c}</span>${CL(m,'cl xs')}</span><span class="hrn hrnh">${esc(hm)}</span>${tb(hm,'mini')}</span><span class="sc ${res(m)}">${m.h?m.fb+' - '+m.op:m.op+' - '+m.fb}</span><span class="hrr">${tb(aw,'mini')}<span class="hrn">${esc(aw)}</span><span class="hrd">${m.d.slice(0,5)}</span></span></button>`}).join('');
   const sc=players('ALL','all').filter(p=>p.g>0).sort((a,b)=>b.g-a.g||a.min-b.min).slice(0,5);
   const scHTML=sc.map((p,i)=>`<button class="hs" data-p="${esc(p.n)}"><span class="hsr">${i+1}</span>${avi(p.n,p.no)}<span class="hsn"><b>${esc(p.n)}</b><small>${[...p.cats].sort().join(' · ')}</small></span><span class="hsg">${p.g}</span></button>`).join('');
-  const NEW=[['Efkan Burak Çetinbakış','Karamürsel İ.Y. Spor','05.11.2026'],['Kuzey Alp Gümüşalan','Karamürsel İ.Y. Spor','28.10.2026'],['Mehmet Yuşa Akyüz','Barışspor','22.10.2026'],['Aytüberk Dinçyürek','Adana Kanarya Spor','25.09.2026'],['Emir Destanoğlu','Beşiktaş','25.09.2026'],['Pamir Kayador','Beylerbeyi 1911','25.09.2026'],['Osman Uygun','Feriköy','25.09.2026'],['Ömer Akgün','Bakırköy 1903','25.09.2026'],['Serhathan Bilgili','Esenler Erokspor','25.09.2026'],['Eymen Çavdar','Derince Birlikspor','25.09.2026'],['Baran Uras Avcı','Selimiye','18.09.2026'],['Enver Ömer Ateş','Isparta 32 Spor','18.09.2026'],['Yiğit Gülen','Fatsa Anadoluspor','18.09.2026'],['Mustafa Çınar Ozan','Esenler Erokspor','18.09.2026'],['Bartu Gacemer','Tunç Spor','16.09.2026'],['Uras Gacemer','Tunç Spor','16.09.2026'],['Efe Akın','Beylikdüzüspor','21.08.2026'],['Efe Yılmaz','Silivrispor','13.08.2026'],['Yiğit Çolak','Galatasaray','17.07.2026']];
+
   const catOf=n=>{const c=new Set();A.forEach(a=>{if(a.p===n)c.add(MID[a.m].c)});if(UA.some(a=>a.p===n))c.add('U19');return[...c].sort((x,y)=>+y.slice(1)-+x.slice(1))};
   const NL=NEW.filter(([n])=>catOf(n).length&&POS[n]!=='AY');
   const newHTML=NL.map(([n,f,d],i)=>{const ps=POS[n]?PN[POS[n]]:'',dt=pd(d),cs=catOf(n);return`<button class="hs tf${i>=6?' more':''}" data-p="${esc(n)}">${avi(n,'')}<span class="hsn"><b>${esc(n)}</b><span class="tfr">${tb(f,'mini')}<i aria-hidden="true">›</i>${tb('Fenerbahçe','mini')}<small>${esc(f)}${ps?' · '+esc(ps):''}</small></span></span><span class="tfc"><span class="hcat">${cs[cs.length-1]}</span><small>${dt.getDate()} ${AYK[dt.getMonth()].slice(0,3)}</small></span></button>`}).join('')+(NL.length>6?`<button class="lnk tfm" data-tfm aria-expanded="false">Tümünü gör (${NL.length}) ▾</button>`:'');
@@ -176,7 +176,7 @@ function maclar(){
   const U=UPS.filter(f).filter(x=>!hasU||fc(x)),P=allM(cat).slice().reverse().filter(x=>!hasU||fc(x));
   const mchips=hasU?`<div class="ctab">${[['all','Tümü'],['lig',cat==='ALL'?'Ligler':'U19 PAF Ligi'],['uyl','UEFA Gençlik Ligi']].map(([k,l])=>`<button class="cat${mcomp===k?' on':''}" data-mcomp="${k}" aria-pressed="${mcomp===k}">${k==='uyl'?'<img class="cl xs" src="logos/c-uyl.webp" alt="" width="128" height="128">':k==='lig'?'<img class="cl xs" src="logos/c-tff.webp" alt="" width="128" height="128">':''}${l}</button>`).join('')}</div>`:'';
   const gl=`<section class="card"><h2>Gelecek maçlar</h2>${U.length?byMon(U,true):'<p class="note">Planlanmış maç yok.</p>'}</section>`,op=`<section class="card"><h2>Oynanan maçlar</h2>${byMon(P,false)}</section>`;
-  if(cat==='ALL')return`${mchips}<div class="hgrid2 mall"><div>${gl}</div><div>${op}</div></div>`;
+  if(cat==='ALL'){PSHEET={L:()=>byMon(P,false),n:P.length,k:mcomp};const opA=`<section class="card opc"><h2>Oynanan maçlar<span>${P.length} maç</span></h2><div class="opl">${byMon(P.slice(0,30),false)}</div>${P.length>4?`<button class="btn wide opm" data-allp>Daha fazla göster · ${P.length} maç</button>`:''}</section>`;return`${mchips}<div class="hgrid2 mall"><div>${gl}</div><div class="opw">${opA}</div></div>`}
   return`${mchips}<div class="grid"><div>${gl}${op}</div><div>${cat==='ALL'?'':recent(cat)}${cat==='ALL'?'':`<section class="card"><h2>Puan durumu <button class="lnk" data-t="puan">Tam tablo</button></h2>${tableHTML(cat,true)}</section>`}</div></div>`;
 }
 let sk='no',sd=1;
@@ -384,7 +384,7 @@ function _render(){render.ready=1;const hc=document.querySelector('.card.head'),
 const sheet=document.getElementById('sheet'),panel=document.getElementById('panel'),stack=[];
 function openSheet(h){panel.innerHTML=h;if(!sheet.open)sheet.showModal();sheet.scrollTop=0;panel.querySelector('.back')?.focus()}
 function shut(){stack.length=0;if(sheet.open)sheet.close()}
-function back(){stack.pop();if(stack.length){const[t,x]=stack.pop();t==='m'?showMatch(x):t==='u'?showUyl(x):t==='t'?showUylTable():t==='x'?showUp(x):t==='r'?report(x):t==='o'?showOpp(x):t==='c'?(x==='a2hs'?a2hsSheet():x==='info'?catInfo():/^\d+$/.test(x)?calSheet(x):shut()):showPlayer(x)}else shut()}
+function back(){stack.pop();if(stack.length){const[t,x]=stack.pop();t==='m'?showMatch(x):t==='u'?showUyl(x):t==='t'?showUylTable():t==='x'?showUp(x):t==='r'?report(x):t==='o'?showOpp(x):t==='c'?(x==='a2hs'?a2hsSheet():x==='info'?catInfo():x==='allp'?allPlayed():/^\d+$/.test(x)?calSheet(x):shut()):showPlayer(x)}else shut()}
 
 function snipRows(T,a,b,o){const keep=new Set();[a,b].forEach(i=>{for(let k=i-1;k<=i+1;k++)if(k>=0&&k<T.length)keep.add(k)});const ix=[...keep].sort((x,y)=>x-y);let prev=-1,h='';ix.forEach(i=>{if(prev>=0&&i>prev+1)h+=`<tr class="gap"><td colspan="5">⋯</td></tr>`;prev=i;const rr=T[i],me=norm(rr[0])===norm('Fenerbahçe'),ot=norm(rr[0])===norm(o);h+=`<tr class="${me?'me':''}${ot?' ot':''}"><td>${i+1}</td><td><span class="tn">${tb(rr[0],'mini')}${esc(rr[0])}</span></td><td>${rr[1]}</td><td>${rr[5]-rr[6]>0?'+':''}${rr[5]-rr[6]}</td><td><b>${rr[7]}</b></td></tr>`});return h}
 function stRow(u){const T=u.uyl?UYL.ST:(ST[u.c]||{}).r||[];const f=n=>{const i=T.findIndex(r=>norm(r[0])===norm(n));return i<0?null:{i,r:T[i]}};return{T,fb:f('Fenerbahçe'),op:f(u.o)}}
@@ -510,7 +510,7 @@ function playerPage(n){
   const cats=[...P.cats].sort((a,b)=>CATS.indexOf(a)-CATS.indexOf(b)),inK=KAR.includes(n);
   const q=players('U19','uyl').find(p=>p.n===n);
   return`<div class="pgnav"><button class="back" data-pback>← Geri</button></div>
-  <section class="card phd"><div class="phi">${avi(n,P.no,'av','width:84px;height:84px;font-size:28px')}<div><h1>${esc(n)}</h1><p>Fenerbahçe ${cats.join(' · ')}${POS[n]?' · '+PN[POS[n]]:''}${P.no?' · #'+P.no:''}</p>${ustYas(cats)}</div></div>
+  <section class="card phd"><div class="phi">${avi(n,P.no,'av','width:84px;height:84px;font-size:28px')}<div><h1>${esc(n)}</h1><p>Fenerbahçe ${cats.join(' · ')}${POS[n]?' · '+PN[POS[n]]:''}${P.no?' · #'+P.no:''}</p>${ustYas(cats,n)}</div></div>
   <div class="rpl">${fBtn('p',n)}<button class="btn sm kbtn${inK?' on':''}" data-kar="${esc(n)}" aria-pressed="${inK}">${inK?'✓ Karşılaştırmada':'⇄ Karşılaştır'}</button><button class="btn sm" data-pshare>${SHRI}Paylaş</button><button class="btn sm" data-gorsel="p">${IMGI}Görsel olarak paylaş</button>${PH[n]?'':`<button class="btn sm" data-fgon="${esc(n)}">${CAMI}Fotoğraf gönder</button>`}<button class="btn sm" data-rep="pos|${esc(n)}|${cats.join(', ')}">✎ Mevki öner</button><button class="btn sm" data-rep="player|${esc(n)}">⚑ Hata bildir</button></div></section>
   <section class="card"><h2>Lig · 2026-27</h2><div class="big"><div><b>${P.mp}</b><span>Maç</span></div><div><b>${P.xi}</b><span>İlk 11</span></div><div><b>${P.min}</b><span>Dakika</span></div><div><b>${P.g}</b><span>Gol</span></div><div><b>${P.min?P.g90.toFixed(2):'–'}</b><span>90 dk'da gol</span></div><div><b>${P.y}/${P.r}</b><span>Sarı/kırmızı</span></div></div>${q&&(q.mp||q.g)?`<h2 style="margin:16px 0 8px;font-size:15px">UEFA Gençlik Ligi</h2><div class="big"><div><b>${q.mp}</b><span>Maç</span></div><div><b>${q.xi}</b><span>İlk 11</span></div><div><b>${q.min}</b><span>Dakika</span></div><div><b>${q.g}</b><span>Gol</span></div><div><b>${q.y}/${q.r}</b><span>Sarı/kırmızı</span></div></div><p class="note">Üstteki rakamlar lig maçları; Avrupa ayrı sayılıyor.</p>`:''}
   ${cats.length>1?`<div class="scroll" style="margin-top:12px"><table><thead><tr><th>#</th><th>Kategori</th><th>Maç</th><th>Dk</th><th>Gol</th></tr></thead><tbody>${cats.map((c,i)=>{const r=players(c).find(p=>p.n===n);return`<tr><td>${i+1}</td><td><b>${c}</b></td><td>${r.mp}</td><td>${r.min}</td><td><b>${r.g}</b></td></tr>`}).join('')}</tbody></table></div>`:''}</section>
@@ -594,11 +594,11 @@ const PINI=SVG('<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><ci
  SHRI=SVG('<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>'),
  IMGI=SVG('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'),
  CAMI=SVG('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>');
-const EV_SAHA='Dereağzı Lefter Küçükandonyadis Tesisleri';
-const VEN=u=>{if(u.v)return{v:u.v,k:1};if(u.h&&!u.uyl)return{v:EV_SAHA,k:1};if(u.uyl)return null;const p=[...M].reverse().find(m=>!m.h&&m.v&&norm(m.o)===norm(u.o));return p?{v:p.v,k:0}:null};
-const mapURL=v=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v+', Türkiye');
+const VEN=u=>u.v?{v:u.v,k:1}:null;
+const TFFMAC=u=>!u.uyl&&u.id&&/^\d+$/.test(u.id)?'https://www.tff.org/Default.aspx?pageId=29&macId='+u.id:'';
+const mapURL=v=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v+(/stad|saha|tesis|arena|park/i.test(v)?'':' Stadı')+', Türkiye');
 function venueBox(u){const x=VEN(u),k=UPS.indexOf(u);
-  return`<div class="vbox">${PINI}<div>${x?`<b>${esc(x.v)}</b><small>${u.h?'İç saha':'Deplasman'}${x.k?'':' · saha henüz açıklanmadı; geçen deplasmanımız burada oynandı'}</small>`:`<b>Saha henüz açıklanmadı</b><small>${u.h?'İç saha':'Deplasman'}</small>`}</div></div><div class="vact">${x?`<a class="btn sm" href="${mapURL(x.v)}" target="_blank" rel="noopener">${NAVI}Yol tarifi</a>`:''}${k>=0?`<button class="btn sm pri" data-cal="${k}">${CALI}Takvime ekle</button>`:''}</div>`}
+  const tl=TFFMAC(u);return`<div class="vbox">${PINI}<div>${x?`<b>${esc(x.v)}</b><small>${u.h?'İç saha':'Deplasman'} · TFF'ye göre${u.vt?', son kontrol '+esc(u.vt):''}</small>`:`<b>Saha bilgisi henüz sitede yok</b><small>${u.h?'İç saha':'Deplasman'}${tl?' · güncel bilgi TFF maç sayfasında':''}</small>`}${tl?`<a class="lnk vtff" href="${tl}" target="_blank" rel="noopener">TFF maç sayfasında kontrol et ›</a>`:''}</div></div><div class="vact">${x?`<a class="btn sm" href="${mapURL(x.v)}" target="_blank" rel="noopener">${NAVI}Yol tarifi</a>`:''}${k>=0?`<button class="btn sm pri" data-cal="${k}">${CALI}Takvime ekle</button>`:''}</div>`}
 /* takvim (.ics) */
 const ist=(d,t)=>{const[a,b,c]=d.split('.');const[h,mi]=(t||'12:00').split(':');return new Date(Date.UTC(+c,+b-1,+a,+h-3,+mi))};
 const icsT=x=>x.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
@@ -647,7 +647,7 @@ function catInfo(){stack.push(['c','info']);const L=cat==='ALL'?CATS:[cat];
   <p class="note">Bir alt yaştan oyuncular üst kategoride de forma giyebilir. Sitede bunlar oyuncu sayfasında “Üst yaş” etiketiyle görünür.</p></section>
   <section class="card"><h2>Ligler</h2>${cat==='ALL'||cat==='U19'?`<div class="kv"><span>U19 PAF Ligi</span><b>Profesyonel kulüplerin U19 takımlarının ligi</b></div><div class="kv"><span>UEFA Gençlik Ligi</span><b>Avrupa'nın U19 kulüp turnuvası</b></div>`:''}${cat!=='U19'?`<div class="kv"><span>Gelişim Ligi</span><b>TFF'nin U14–U17 altyapı ligi; takımlar bölgesel gruplarda oynar</b></div>`:''}</section></div>`)}
 /* 3: üst yaş etiketi */
-function ustYas(cats){if(cats.length<2)return'';const s=[...cats].sort((a,b)=>+a.slice(1)-+b.slice(1));const up=s.slice(1);return`<div class="tags"><span class="tg up">▲ Üst yaş: ${up.join(' ve ')}${EK_[up[up.length-1]]} ${/e/.test(EK_[up[up.length-1]])?'de':'da'} oynuyor</span></div>`}
+function ustYas(cats,n){const T=typeof TFFG!=='undefined'&&n&&TFFG[n],by=T&&T.y?`<span class="tg">${T.y} doğumlu</span>`:'';if(cats.length<2)return by?`<div class="tags">${by}</div>`:'';const s=[...cats].sort((a,b)=>+a.slice(1)-+b.slice(1));const up=s.slice(1);return`<div class="tags">${by}<span class="tg up">▲ Üst yaş: ${up.join(' ve ')}${EK_[up[up.length-1]]} ${/e/.test(EK_[up[up.length-1]])?'de':'da'} oynuyor</span></div>`}
 /* 7: rakiple maçlarımız */
 function showOpp(o){const ms=allM('ALL').filter(m=>norm(m.o)===norm(o)),pl=ms.filter(m=>m.fb!=null).reverse(),up=UPS.filter(u=>norm(u.o)===norm(o));
   const w=pl.filter(m=>res(m)==='W').length,d=pl.filter(m=>res(m)==='D').length,l=pl.filter(m=>res(m)==='L').length,gf=pl.reduce((s,m)=>s+m.fb,0),ga=pl.reduce((s,m)=>s+m.op,0);
@@ -687,11 +687,26 @@ function matchPage(x){const m=matchObj(x);let h=m?(x.kind==='x'?upHTML(m):played
   return`<div class="mpage">${h}<p class="upd">Son güncelleme: ${esc(GUNCEL)} · Kaynak: TFF ve UEFA</p></div>`}
 async function shareURL(url,title){try{if(navigator.share){await navigator.share({title,url});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);ftoast('Link kopyalandı')}catch(e){ftoast(url)}}
 const pageURL=()=>ROUTED?location.origin+location.pathname:location.href;
+/* Bu sezon akademiye katılanlar (TFF lisans kayıtları) */
+const NEW=[['Efkan Burak Çetinbakış','Karamürsel İ.Y. Spor','05.11.2026'],['Kuzey Alp Gümüşalan','Karamürsel İ.Y. Spor','28.10.2026'],['Mehmet Yuşa Akyüz','Barışspor','22.10.2026'],['Aytüberk Dinçyürek','Adana Kanarya Spor','25.09.2026'],['Emir Destanoğlu','Beşiktaş','25.09.2026'],['Pamir Kayador','Beylerbeyi 1911','25.09.2026'],['Osman Uygun','Feriköy','25.09.2026'],['Ömer Akgün','Bakırköy 1903','25.09.2026'],['Serhathan Bilgili','Esenler Erokspor','25.09.2026'],['Eymen Çavdar','Derince Birlikspor','25.09.2026'],['Baran Uras Avcı','Selimiye','18.09.2026'],['Enver Ömer Ateş','Isparta 32 Spor','18.09.2026'],['Yiğit Gülen','Fatsa Anadoluspor','18.09.2026'],['Mustafa Çınar Ozan','Esenler Erokspor','18.09.2026'],['Bartu Gacemer','Tunç Spor','16.09.2026'],['Uras Gacemer','Tunç Spor','16.09.2026'],['Efe Akın','Beylikdüzüspor','21.08.2026'],['Efe Yılmaz','Silivrispor','13.08.2026'],['Yiğit Çolak','Galatasaray','17.07.2026']];
+/* TFF lisans kayıtlarından yolculuk (kariyer.js, otomasyon yazar) */
+const KULUP=c=>/^Fenerbahçe/i.test(c)?'Fenerbahçe':c;
+function tffItems(n){const T=typeof TFFG!=='undefined'&&TFFG[n];if(!T||!T.L||!T.L.length){const w=NEW.find(x=>x[0]===n);if(!w)return null;const[,m,y]=w[2].split('.');return{y:null,L:[['',w[1],'Önceki kulübü: '+w[1]],[AY[+m-1]+' '+y,'Fenerbahçe','Akademimize katıldı']]}}
+  const R=[...T.L].sort((a,b)=>dk(a[0]).localeCompare(dk(b[0]))),out=[],ay=d=>{const[,m,y]=d.split('.');return AY[+m-1]+' '+y};let prev=null,pro=false;
+  R.forEach(([d,c0,ty],i)=>{const c=KULUP(c0),fb=c==='Fenerbahçe';
+    if(i===0)out.push([ay(d),c,fb?'Futbola akademimizde başladı, ilk lisansı':'Futbola başladı, ilk lisansı']);
+    else if(c!==prev)out.push([ay(d),c,fb?'Akademimize katıldı':/kiral/i.test(ty)?'Kiralık olarak '+c+' takımına gitti':c+' altyapısına geçti']);
+    if(/profesyonel/i.test(ty)&&!pro){pro=true;out.push([ay(d),c,fb?'İlk profesyonel sözleşmesini imzaladı':'Profesyonel oldu'])}
+    prev=c});
+  return{y:T.y,L:out}}
 /* 11: kariyer yolu + dakika grafiği */
 function careerHTML(n){
   const L=[...A.filter(a=>a.p===n).map(a=>({m:MID[a.m],a,u:0})),...UA.filter(a=>a.p===n).map(a=>({m:UM.find(x=>x.id===a.m),a,u:1}))].filter(x=>x.m).sort((x,y)=>dk(x.m.d).localeCompare(dk(y.m.d)));
-  const G0=typeof GEC!=='undefined'&&GEC[n],gtl=G0?G0.L.map(([z,c,t])=>`<div class="kti pre"><span class="dot${c&&LOGO[c]?' lg':''}">${c&&LOGO[c]?`<img src="logos/${LOGO[c]}.webp" alt="" loading="lazy">`:''}</span><div><b>${z?esc(z)+' · ':''}${esc(t)}</b>${c&&c!=='Fenerbahçe'&&!t.includes(c)?`<small>${esc(c)}</small>`:''}</div></div>`).join(''):'';
-  const gnote=G0?`<p class="note ksrc">Kaynak: ${esc(G0.k)}. Eksik ya da yanlış bir bilgi varsa <button class="lnk" data-rep="player|${esc(n)}">bize yaz</button>.</p>`:`<p class="note ksrc">Futbola hangi kulüpte başladığını biliyor musun? <button class="lnk" data-rep="player|${esc(n)}">Bize yaz ›</button></p>`;
+  const G0=typeof GEC!=='undefined'&&GEC[n],TF=tffItems(n),mk=z=>{if(!z)return'0';const m=z.match(/(\S+)\s+(\d{4})/);return m?m[2]+String(AY.indexOf(m[1])+1).padStart(2,'0'):'0'};
+  const GI=[...(TF?TF.L:[]),...(G0?G0.L.filter(x=>!(TF&&x[3])):[])].sort((a,b)=>mk(a[0]).localeCompare(mk(b[0])));
+  const gtl=GI.map(([z,c,t])=>`<div class="kti pre"><span class="dot${c&&LOGO[c]?' lg':''}">${c&&LOGO[c]?`<img src="logos/${LOGO[c]}.webp" alt="" loading="lazy">`:''}</span><div><b>${z?esc(z)+' · ':''}${esc(t)}</b>${c&&c!=='Fenerbahçe'&&!t.includes(c)?`<small>${esc(c)}</small>`:''}</div></div>`).join('');
+  const ksrc=[TF?'TFF lisans kayıtları':'',G0&&G0.L.some(x=>!(TF&&x[3]))?G0.k:''].filter(Boolean).join(', ');
+  const gnote=GI.length?`<p class="note ksrc">Kaynak: ${esc(ksrc)}. Eksik ya da yanlış bir bilgi varsa <button class="lnk" data-rep="player|${esc(n)}">bize yaz</button>.</p>`:`<p class="note ksrc">Futbola hangi kulüpte başladığını biliyor musun? <button class="lnk" data-rep="player|${esc(n)}">Bize yaz ›</button></p>`;
   if(!L.length)return gtl?`<section class="card"><h2>Kariyer yolu</h2><div class="ktl">${gtl}</div>${gnote}</section>`:'';
   const gOf=x=>x.u?((UYL.M.find(m=>m.id===x.m.id)||{g:[]}).g.filter(g=>g[1]===n&&g[2]).length):DATA.G.filter(g=>g.m===x.m.id&&g.pid===n).length;
   const K=x=>x.u?'UEFA':x.m.c,items=[],seen={},gseen={},sum={};
@@ -767,6 +782,10 @@ function scrollHints(){['cats','tabs'].forEach(id=>{const el=document.getElement
   const on=el.querySelector('.on'),key=on?(on.dataset.t||on.dataset.c||on.textContent):'';if(on&&el.scrollWidth>el.clientWidth&&el.dataset.sc!==key){el.dataset.sc=key;const L=on.offsetLeft-el.offsetLeft,want=L-el.clientWidth/2+on.offsetWidth/2;if(L<el.scrollLeft+30||L+on.offsetWidth>el.scrollLeft+el.clientWidth-40)el.scrollLeft=Math.max(0,want)}
   upd(el,w)});function upd(el,w){w.classList.toggle('sw-r',el.scrollLeft+el.clientWidth<el.scrollWidth-4);w.classList.toggle('sw-l',el.scrollLeft>4)}}
 addEventListener('resize',()=>scrollHints());
+/* oynanan maçların tamamı (ana sayfa > Maçlar) */
+let PSHEET=null;
+function allPlayed(){if(!PSHEET)return;stack.push(['c','allp']);const kl={all:'Bütün maçlar',lig:'Lig maçları',uyl:'UEFA Gençlik Ligi'}[PSHEET.k]||'';
+  openSheet(`<div class="ph"><button class="back" id="bk">← Geri</button><h3 style="margin:12px 0 4px">Oynanan maçlar</h3><p>2026-27 · ${kl} · ${PSHEET.n} maç · en yeni üstte</p></div><div class="pb"><section class="card opall">${PSHEET.L()}</section></div>`)}
 /* SSS: sık sorulan sorular */
 const IGDM='https://ig.me/m/futurekanarya';
 const SSS=[
@@ -778,7 +797,7 @@ const SSS=[
  ]],
  ['Maçlar',[
   ['U14, U17, U19 ne demek?',`Yaş grubu demek: U16, 16 yaş altı takımı. Her kategoride hangi doğum yılının oynadığını görmek için <button class="lnk" data-catinfo>buraya dokun ›</button>`],
-  ['Maçlar nerede oynanıyor?',`İç saha maçlarımız genelde Dereağzı Lefter Küçükandonyadis Tesisleri'nde oynanır. Her maçın sahası maç sayfasında yazar; <b>Yol tarifi</b> düğmesi haritada açar. Deplasman sahası henüz açıklanmadıysa bunu da belirtiriz.`],
+  ['Maçlar nerede oynanıyor?',`Her maçın sahasını TFF'deki maç sayfasından alıp maç sayfasında <b>son kontrol saatiyle</b> yazıyoruz; <b>Yol tarifi</b> düğmesi haritada açar. Saha son anda değişebildiği için maça gitmeden önce maç sayfasındaki <b>TFF maç sayfasında kontrol et</b> bağlantısından bakmanı öneririz.`],
   ['Maçları takvimime ekleyebilir miyim?',`Evet. Sıradaki maçta <b>Takvime ekle</b>'ye dokun: tek maçı ekleyebilir ya da takımın bütün maçlarına abone olabilirsin. Abone olursan yeni maçlar ve saat değişiklikleri takvimine kendiliğinden gelir.`],
   ['Maçları nereden izleyebilirim?',`Akademi maçlarının yayın bilgisi genelde maç gününe yakın açıklanır. Biliniyorsa maç sayfasında yazar.`],
   ['Bazı maçlarda oyuncu dakikaları neden yok?',`TFF o maçın kadrosunu yayımlamadıysa dakikaları istatistiklere ekleyemiyoruz. Böyle maçlarda maç sayfasında bir uyarı görürsün; bildiğin bir şey varsa bize yazabilirsin.`],
@@ -802,6 +821,7 @@ function sssPage(){
    <p class="note">Instagram'da <b>@futurekanarya</b> hesabına mesaj atabilirsin. Buradan sorarsan Instagram adını yaz, oradan cevap verelim.</p></section>`}
 /* olaylar */
 document.addEventListener('click',e=>{const t=e.target;
+  if(t.closest('[data-allp]'))return allPlayed();
   if(t.closest('[data-sss]')){e.preventDefault();return goPage({k:'s'})}
   const rs_=t.closest('[data-rsel]');if(rs_)return raceSel(rs_.dataset.rsel);
   const o=t.closest('[data-opp]');if(o){e.preventDefault();e.stopPropagation();rs.hidden=true;return showOpp(o.dataset.opp)}

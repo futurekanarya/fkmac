@@ -21,7 +21,7 @@ concurrency:
 jobs:
   guncelle:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     env:
       DAL: otomatik-guncelleme
       GH_TOKEN: ${{ github.token }}
@@ -43,11 +43,12 @@ jobs:
         run: |
           git config user.name "fkmac-bot"; git config user.email "bildirim@fkmac.com"
           # Aynı değişiklik zaten bekleyen istekte varsa tekrar mail atma
-          if git fetch -q origin "$DAL" 2>/dev/null && git diff --quiet FETCH_HEAD -- data.js form.js uyl.js; then
+          if git fetch -q origin "$DAL" 2>/dev/null && git diff --quiet FETCH_HEAD -- data.js form.js uyl.js kariyer.js; then
             echo "Bekleyen istekte aynı veri var, atlanıyor."; exit 0
           fi
           git checkout -B "$DAL"
-          git add data.js form.js uyl.js
+          git add data.js form.js uyl.js kariyer.js
+          git add otomasyon/kisi.json 2>/dev/null || true
           git commit -q -m "Otomatik veri güncellemesi $(TZ=Europe/Istanbul date '+%d.%m.%Y %H:%M')"
           git push -q -f origin "$DAL"
           PR=$(gh pr list --head "$DAL" --state open --json url -q '.[0].url')

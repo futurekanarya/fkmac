@@ -3,7 +3,6 @@
 // Veri: aynı sitedeki data.js (UP: gelecek maçlar, DATA.M: oynananlar) ve uyl.js (UEFA gelecek maçları).
 const CATS = ["U19", "U17", "U16", "U15", "U14"];
 const LIG = { U19: "U19 PAF Ligi", U17: "U17 Gelişim Ligi", U16: "U16 Gelişim Ligi", U15: "U15 Gelişim Ligi", U14: "U14 Gelişim Ligi" };
-const EV = "Dereağzı Lefter Küçükandonyadis Tesisleri";
 
 const pick = (src, name) => {
   const m = src.match(new RegExp("const " + name + "=([\\s\\S]*?);\\nconst ")) || src.match(new RegExp("const " + name + "=([\\s\\S]*?);\\s*$"));
@@ -16,7 +15,7 @@ const E = (s) => String(s).replace(/([,;\\])/g, "\\$1");
 function ev(u, now) {
   const s = ist(u.d, u.t), e = new Date(s.getTime() + ((u.c === "U14" || u.c === "U15") && !u.uyl ? 100 : 110) * 60000);
   const h = u.h ? "Fenerbahçe" : u.o, a = u.h ? u.o : "Fenerbahçe";
-  const v = u.v || (u.h && !u.uyl ? EV : "");
+  const v = u.v || ""; // yalnızca TFF'den okunan saha; tahmin yok
   const sc = u.fb != null ? ` (${u.h ? u.fb + "-" + u.op : u.op + "-" + u.fb})` : "";
   return [
     "BEGIN:VEVENT",
