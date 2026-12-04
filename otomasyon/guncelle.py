@@ -294,7 +294,12 @@ def main():
                     # saha: TFF maç sayfasından (önceki okumada varsa ve tarih değişmediyse yeniden okunmaz)
                     # saha: her çalışmada TFF maç sayfasından yeniden okunur (saha tarih değişmeden de değişebiliyor).
                     # Okunamazsa eski bilgi, eski kontrol zamanıyla korunur; tahmin yazılmaz.
-                    if mid:
+                    # 7 gün içindeki maçlar her çalışmada, diğerleri günde bir kez yeniden kontrol edilir
+                    yakin = when <= TODAY + datetime.timedelta(days=7)
+                    taze = old.get('v') and old.get('d') == u['d'] and old.get('vt', '')[:5] == TODAY.strftime('%d.%m')
+                    if mid and not yakin and taze:
+                        u['v'] = old['v']; u['vt'] = old['vt']
+                    elif mid:
                         try:
                             st_ = parse_match(fetch(f'https://www.tff.org/Default.aspx?pageId=29&macId={mid}'))['stad']
                             if st_:

@@ -1,0 +1,32 @@
+name: Otomatik güncelleme DENEME (yayına dokunmaz)
+# tema-deneme'de otomasyon/deneme-tetik.txt değişince otomatik güncellemenin tamamını gerçek TFF verisiyle çalıştırır,
+# sonucu yalnızca "deneme-sonuc" dalına yazar. main'e ve tema-deneme'ye hiçbir şey yazmaz.
+on:
+  push:
+    branches: [tema-deneme]
+    paths: ['otomasyon/deneme-tetik.txt']
+permissions:
+  contents: write
+jobs:
+  deneme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gerekli mi (sabit saat gibi)
+        env: { SABIT: '1' }
+        run: python3 otomasyon/gerekli_mi.py
+      - name: Güncelle
+        id: g
+        run: python3 otomasyon/guncelle.py
+      - name: Denetle
+        run: python3 otomasyon/dogrula.py || true
+      - name: Sonucu deneme-sonuc dalına yaz
+        if: always()
+        run: |
+          git config user.name "fkmac-bot"; git config user.email "bildirim@fkmac.com"
+          git diff --stat > otomasyon/deneme-fark.txt || true
+          git checkout -q -B deneme-sonuc
+          git add -f data.js form.js uyl.js kariyer.js otomasyon/kisi.json otomasyon/rapor.md otomasyon/rapor.json otomasyon/dogrulama.txt otomasyon/deneme-fark.txt 2>/dev/null || true
+          git commit -q -m "Deneme sonucu $(date -u +%H:%M)" || true
+          git push -q -f origin deneme-sonuc
