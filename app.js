@@ -834,10 +834,12 @@ function sssPage(){
   ${SSS.map(([g,L])=>`<section class="card sssg"><h2>${g}</h2>${L.map(([q,a])=>`<details class="faq"><summary>${q}</summary><div class="fa">${a}</div></details>`).join('')}</section>`).join('')}
   <section class="card sssa" id="s-sor"><h2>Cevabını bulamadın mı?</h2><p>Bize iki yoldan ulaşabilirsin.</p>
    <div class="sssb"><a class="btn pri" href="${IGDM}" target="_blank" rel="noopener">${SVG('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/>')}Instagram'dan yaz</a><button class="btn" data-rep="soru|">${SVG('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>')}Buradan sor</button></div>
-   <p class="note">Instagram'da <b>@futurekanarya</b> hesabına mesaj atabilirsin. Buradan sorarsan Instagram adını yaz, oradan cevap verelim.</p></section>`}
+   <p class="note">Instagram'da <b>@futurekanarya</b> hesabına mesaj atabilirsin. Buradan sorarsan Instagram adını yaz, oradan cevap verelim.</p></section>
+  <p class="upd"><button class="lnk" data-introreset>Siteyi ilk kez açıyormuş gibi göster ›</button></p>`}
 /* olaylar */
 document.addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-saat]')){TZM=TZM==='yerel'?'tr':'yerel';lsS('fk_saat',TZM);const y=scrollY;render();setTimeout(()=>scrollTo(0,y),60);ftoast(TZM==='yerel'?'Saatler '+(TZAD||'yerel')+' saatine göre':'Saatler Türkiye saatine göre');return}
+  if(t.closest('[data-introreset]')){try{localStorage.removeItem('fk_intro')}catch(e){}PGH=[];pg=null;goHome();render();scrollTo(0,0);return}
   if(t.closest('[data-allp]'))return allPlayed();
   if(t.closest('[data-kapat]'))return shut();
   const yb=t.closest('[data-yol]');if(yb)return yolSheet(yb.dataset.yol);
@@ -860,5 +862,6 @@ document.addEventListener('click',e=>{const t=e.target;
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.fdi[data-opp]')){e.preventDefault();showOpp(e.target.dataset.opp)}});
 {const ft=document.querySelector('.foot .fw');if(ft&&typeof GUNCEL!=='undefined')ft.insertAdjacentHTML('beforeend',`<p class="upd">Veriler son güncelleme: ${esc(GUNCEL)} · Kaynak: TFF ve UEFA</p>`)}
 
+try{if(/[?&]ilkkez\b/.test(location.search))localStorage.removeItem('fk_intro')}catch(e){}
 fromPath();render();hesapBasla();
 }
