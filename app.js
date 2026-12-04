@@ -596,9 +596,12 @@ const PINI=SVG('<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><ci
  CAMI=SVG('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>');
 const VEN=u=>u.v?{v:u.v,k:1}:null;
 const TFFMAC=u=>!u.uyl&&u.id&&/^\d+$/.test(u.id)?'https://www.tff.org/Default.aspx?pageId=29&macId='+u.id:'';
-const mapURL=v=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v+(/stad|saha|tesis|arena|park/i.test(v)?'':' Stadı')+', Türkiye');
+const mapQ=v=>v+(/stad|saha|tesis|arena|park/i.test(v)?'':' Stadı')+', Türkiye';
+const mapURL=v=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapQ(v));
+const gmapURL=v=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(mapQ(v));
+const amapURL=v=>'https://maps.apple.com/?daddr='+encodeURIComponent(mapQ(v))+'&dirflg=d';
 function venueBox(u){const x=VEN(u),k=UPS.indexOf(u);
-  const tl=TFFMAC(u);return`<div class="vbox">${PINI}<div>${x?`<b>${esc(x.v)}</b><small>${u.h?'İç saha':'Deplasman'} · TFF'ye göre${u.vt?', son kontrol '+esc(u.vt):''}</small>`:`<b>Saha bilgisi henüz sitede yok</b><small>${u.h?'İç saha':'Deplasman'}${tl?' · güncel bilgi TFF maç sayfasında':''}</small>`}${tl?`<a class="lnk vtff" href="${tl}" target="_blank" rel="noopener">TFF maç sayfasında kontrol et ›</a>`:''}</div></div><div class="vact">${x?`<a class="btn sm" href="${mapURL(x.v)}" target="_blank" rel="noopener">${NAVI}Yol tarifi</a>`:''}${k>=0?`<button class="btn sm pri" data-cal="${k}">${CALI}Takvime ekle</button>`:''}</div>`}
+  const tl=TFFMAC(u);return`<div class="vbox">${PINI}<div>${x?`<b>${esc(x.v)}</b><small>${u.h?'İç saha':'Deplasman'} · TFF'ye göre${u.vt?', son kontrol '+esc(u.vt):''}</small>`:`<b>Saha bilgisi henüz sitede yok</b><small>${u.h?'İç saha':'Deplasman'}${tl?' · güncel bilgi TFF maç sayfasında':''}</small>`}${tl?`<a class="lnk vtff" href="${tl}" target="_blank" rel="noopener">TFF maç sayfasında kontrol et ›</a>`:''}</div></div><div class="vact">${x?`<button class="btn sm" data-yol aria-expanded="false">${NAVI}Yol tarifi</button>`:''}${k>=0?`<button class="btn sm pri" data-cal="${k}">${CALI}Takvime ekle</button>`:''}</div>${x?`<div class="yolsec" hidden><a class="btn sm" href="${gmapURL(x.v)}" target="_blank" rel="noopener">Google Haritalar</a><a class="btn sm" href="${amapURL(x.v)}" target="_blank" rel="noopener">Apple Haritalar</a></div>`:''}`}
 /* takvim (.ics) */
 const ist=(d,t)=>{const[a,b,c]=d.split('.');const[h,mi]=(t||'12:00').split(':');return new Date(Date.UTC(+c,+b-1,+a,+h-3,+mi))};
 const icsT=x=>x.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
@@ -825,6 +828,7 @@ function sssPage(){
 /* olaylar */
 document.addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-allp]'))return allPlayed();
+  const yb=t.closest('[data-yol]');if(yb){const box=yb.closest('.vact')?.nextElementSibling;if(box&&box.classList.contains('yolsec')){box.hidden=!box.hidden;yb.setAttribute('aria-expanded',String(!box.hidden))}return}
   if(t.closest('[data-sss]')){e.preventDefault();return goPage({k:'s'})}
   const rs_=t.closest('[data-rsel]');if(rs_)return raceSel(rs_.dataset.rsel);
   const o=t.closest('[data-opp]');if(o){e.preventDefault();e.stopPropagation();rs.hidden=true;return showOpp(o.dataset.opp)}
