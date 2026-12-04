@@ -1,3 +1,4 @@
+/*FKDIL*/if(window.FKDIL===undefined){try{window.FKDIL=localStorage.getItem('fk_dil')||'tr'}catch(e){window.FKDIL='tr'}}if(!window.FKCEVIRI&&['en'].includes(window.FKDIL)){const s=document.createElement('script');s.src='app.'+window.FKDIL+'.js'+((document.currentScript&&document.currentScript.src.match(/\?v=\w+/))||[''])[0];document.head.append(s)}else
 {
 const CATS=['U19','U17','U16','U15','U14'];
 const LIG={U19:'U19 PAF Ligi',U17:'U17 Gelişim Ligi · 1. Grup',U16:'U16 Gelişim Ligi · 1. Grup',U15:'U15 Gelişim Ligi · 1. Grup',U14:'U14 Gelişim Ligi · 1. Grup'};
@@ -826,6 +827,7 @@ const SSS=[
   ['Bilgiler nereden geliyor?',`Maçlar, kadrolar ve goller TFF'nin maç sayfalarından, UEFA Gençlik Ligi maçları UEFA'dan alınır. TFF'de eksik ya da hatalı bir bilgi olduğunda kulübün resmî paylaşımlarını esas alırız.`],
   ['Ne sıklıkla güncelleniyor?',`Kendiliğinden güncellenir: maçımız bittikten sonra TFF sonucu yayımlayınca sonuç siteye gelir, bunun dışında her sabah ve akşam bütün maçlar kontrol edilir. Son kontrolün saati sayfanın en altında yazar${typeof GUNCEL!=='undefined'?` (şu an: <b>${esc(SONK)}</b>)`:''}.`],
   ['Sitede nerede ne var?',`Kısa bir site turu hazırladık: <button class="lnk" data-turac>Site turunu başlat ›</button>`],
+  ['Site başka dillerde var mı?',`Evet, İngilizce de var. Dili sayfanın altındaki 🌐 düğmesinden değiştirebilirsin. <button class="lnk" data-dilac>Dil seç ›</button>`],
   ['Uygulaması var mı?',`Ayrı bir uygulama yok ama siteyi telefonunun ana ekranına ekleyebilirsin; uygulama gibi açılır. <button class="lnk" data-a2hs>Nasıl eklenir? ›</button>`],
  ]],
  ['Maçlar',[
@@ -896,7 +898,19 @@ function turYer(){const s=TL[TI];if(!s)return;const sp=document.querySelector('#
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tur]');if(!b){if(e.target.closest('[data-turac]')){e.preventDefault();lsS('fk_tur','');return turAc(1)}if(e.target.id==='tur'||e.target.classList?.contains('tsp'))return;return}
   const a=b.dataset.tur;if(a==='ileri'){TI++;turGoster()}else if(a==='geri'){TI=Math.max(0,TI-1);turGoster()}else if(a==='a2hs'){turKapat();a2hsSheet()}else turKapat()},true);
 document.addEventListener('keydown',e=>{if(TI<0)return;if(e.key==='Escape'){e.preventDefault();turKapat()}else if(e.key==='ArrowRight'){TI++;turGoster()}else if(e.key==='ArrowLeft'&&TI>0){TI--;turGoster()}});
-function turIlk(){let seen=null;try{seen=localStorage.getItem('fk_tur')}catch(e){}if(seen==='1'||pg||cat!=='ALL')return;setTimeout(()=>{if(!pg&&cat==='ALL'&&!document.querySelector('dialog[open]'))turAc()},700)}
+/* Dil seçimi: çeviriler app.en.js, app.de.js, app.nl.js, app.fr.js (üreten: devtest/i18n/build.py). Seçim fk_dil'de. */
+const DILLER=[['tr','Türkçe'],['en','English']],DILAD=Object.fromEntries(DILLER),DILNOW=window.FKDIL||'tr';
+const DILSOR={en:['Read this site in English?','English']};
+function dilSheet(){stack.push(['c','dil']);openSheet(`<div class="ph"><button class="back" id="bk">← Geri</button><h3 style="margin:12px 0 4px">🌐 Dil · Language</h3></div><div class="pb"><section class="card dils">${DILLER.map(([k,l])=>`<button class="dilb${DILNOW===k?' on':''}" data-dil="${k}" lang="${k}">${l}${DILNOW===k?' <i>✓</i>':''}</button>`).join('')}</section></div>`)}
+function dilSec(k){try{localStorage.setItem('fk_dil',k);localStorage.setItem('fk_dilsor','1')}catch(e){}if(k===DILNOW){document.getElementById('dilbar')?.remove();shut();turIlk();return}location.reload()}
+function dilOner(){try{if(localStorage.getItem('fk_dil')||localStorage.getItem('fk_dilsor'))return false}catch(e){return false}
+  const L=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'tr']).map(x=>String(x).slice(0,2).toLowerCase());
+  if(!L.length||L.includes('tr'))return false;const b=DILSOR[L[0]]?L[0]:'en';
+  if(!document.getElementById('dilbar'))document.body.insertAdjacentHTML('beforeend',`<div id="dilbar" role="dialog" aria-label="Language" lang="${b}"><span>🌐 ${DILSOR[b][0]}</span><div><button class="btn pri sm" data-dil="${b}">${DILSOR[b][1]}</button><button class="btn sm" data-dil="tr" lang="tr">Türkçe</button></div></div>`);
+  return true}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-dil]');if(d){e.preventDefault();return dilSec(d.dataset.dil)}if(e.target.closest('[data-dilac]')){e.preventDefault();dilSheet()}});
+document.querySelectorAll('[data-dilac]').forEach(b=>b.textContent='🌐 '+DILAD[DILNOW]);
+function turIlk(){if(dilOner())return;let seen=null;try{seen=localStorage.getItem('fk_tur')}catch(e){}if(seen==='1'||pg||cat!=='ALL')return;setTimeout(()=>{if(!pg&&cat==='ALL'&&!document.querySelector('dialog[open]'))turAc()},700)}
 /* olaylar */
 document.addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-saat]')){TZM=TZM==='yerel'?'tr':'yerel';lsS('fk_saat',TZM);const y=scrollY;render();setTimeout(()=>scrollTo(0,y),60);ftoast(TZM==='yerel'?'Saatler '+(TZAD||'yerel')+' saatine göre':'Saatler Türkiye saatine göre');return}

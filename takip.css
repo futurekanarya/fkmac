@@ -309,3 +309,10 @@ h2:has(.saatc){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .kalc input{width:20px;height:20px;accent-color:var(--yel);margin:0;flex:none}
 .kalp{text-align:center;margin:18px auto 4px;max-width:560px}
 .gz h4{margin:16px 0 4px;font-size:15px}
+/* dil seçimi */
+.dils{display:grid;gap:8px}
+.dilb{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 16px/1.2 inherit;cursor:pointer;text-align:left}
+.dilb.on{border-color:var(--yel);background:var(--hi)}
+.dilb i{font-style:normal;color:var(--yel)}
+#dilbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;width:min(440px,calc(100% - 24px));display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:16px;background:#0b1450;border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.5);color:var(--ink);font-weight:600}
+#dilbar div{display:flex;gap:8px}
