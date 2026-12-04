@@ -42,7 +42,9 @@ def main():
             if (m['fb'], m['op']) != (n['fb'], n['op']): neden.append(f"bitmiş maçın skoru değişti: {m['c']} {m['d']} {m['o']} {m['fb']}-{m['op']} → {n['fb']}-{n['op']}")
             gE = sorted((g.get('pid') or g.get('p') or '', g.get('mi')) for g in E['G'] if g['m'] == m['id'] and g.get('fb'))
             gY = sorted((g.get('pid') or g.get('p') or '', g.get('mi')) for g in Y['G'] if g['m'] == m['id'] and g.get('fb'))
-            if gE and gE != gY: neden.append(f"bitmiş maçın golleri değişti: {m['c']} {m['d']} {m['o']}")
+            # Instagram'dan dakikasız girilmiş gol TFF'den dakikasıyla gelirse sorun değil: golcüler aynı, eski dakikalar korunmuş olmalı
+            if gE and (sorted(x[0] for x in gE) != sorted(x[0] for x in gY) or any(mi and (p, mi) not in gY for p, mi in gE)):
+                neden.append(f"bitmiş maçın golleri değişti: {m['c']} {m['d']} {m['o']}")
         if len(Y['A']) < len(E['A']): neden.append(f"oyuncu kayıtları azaldı ({len(E['A'])} → {len(Y['A'])})")
         for m in Y['M']:
             if not (0 <= m['fb'] <= 30 and 0 <= m['op'] <= 30): neden.append(f"olağan dışı skor: {m['c']} {m['d']} {m['fb']}-{m['op']}")
