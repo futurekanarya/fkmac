@@ -1,9 +1,11 @@
 """Sık kontrol (her 30 dk) gerçekten gerekli mi? Gereksiz çalışmaları atlayıp GitHub dakikalarını ve TFF'yi korur.
-Çalış: sabit saatlerde (09:30 ve 21:30 TR), ya da son 6 saatte başlamış bir maçımız varsa (skor bekleniyor)."""
+Çalış: sabit saatlerde (09:00–10:00 ve 21:00–22:00 TR), ya da son 6 saatte başlamış bir maçımız varsa (skor bekleniyor)."""
 import datetime, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 now = datetime.datetime.utcnow() + datetime.timedelta(hours=3)
 sabit = os.environ.get('SABIT') == '1'
+# GitHub zamanlanmış çalışmaları geciktirip bazen atlıyor: 09:00–10:00 ve 21:00–22:00 (TR) arasındaki her çalışma tam kontrol sayılır
+if now.hour in (9, 21): sabit = True
 gerek = sabit
 try:
     src = open(os.path.join(ROOT, 'data.js'), encoding='utf-8').read()

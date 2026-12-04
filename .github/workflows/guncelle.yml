@@ -7,7 +7,7 @@ on:
   schedule:
     - cron: '30 18 * * *'      # her gün 21:30 (Türkiye) · tam kontrol
     - cron: '30 6 * * *'       # her gün 09:30 (Türkiye) · tam kontrol
-    - cron: '15,45 8-19 * * *' # 11:15–22:45 (Türkiye) her 30 dk · yalnızca maçımız yeni bittiyse çalışır
+    - cron: '15,45 6-19 * * *' # 09:15–22:45 (Türkiye) her 30 dk · maçımız yeni bittiyse ya da 09/21 saatlerindeyse çalışır
   workflow_dispatch:
     inputs:
       kontrol:
