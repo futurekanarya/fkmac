@@ -326,3 +326,4 @@ h2:has(.saatc){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .mrow .dd b,.mrow .dd small{white-space:nowrap}
 .mrow{grid-template-columns:104px minmax(0,1fr) 64px minmax(0,1fr)!important}
 @media(max-width:520px){.mrow{grid-template-columns:90px minmax(0,1fr) 44px minmax(0,1fr)!important;gap:6px}.mrow .dd b{font-size:12.5px!important}}
+.rcc .rcx.rcy{margin-top:-6px}
