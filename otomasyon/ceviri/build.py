@@ -32,7 +32,7 @@ PATCH = [
       'nl': "`Eerste wedstrijd in ${k==='UEFA'?'de UEFA Youth League':k}`", 'fr': "`Premier match en ${k==='UEFA'?'UEFA Youth League':k}`"}),
     ("`${k==='UEFA'?'UEFA Gençlik Ligi':k}'${k==='UEFA'?'nde':EK_[k]?EK_[k].slice(1):'da'} ilk gol`",
      {'en': "`First goal in ${k==='UEFA'?'the UEFA Youth League':k}`", 'de': "`Erstes Tor · ${k==='UEFA'?'UEFA Youth League':k}`",
-      'nl': "`Eerste goal in ${k==='UEFA'?'de UEFA Youth League':k}`", 'fr': "`Premier but en ${k==='UEFA'?'UEFA Youth League':k}`"}),
+      'nl': "`Eerste goal in ${k==='UEFA'?'de UEFA Youth League':k}`", 'fr': "`Premier but en ${k==='UEFA'?'UEFA Youth League':k}`"}),    ('`<i class="ms">MS</i>`', {'en': '`<i class="ms">FT</i>`', 'de': '`<i class="ms">Ende</i>`', 'nl': '`<i class="ms">Eind</i>`', 'fr': '`<i class="ms">Fin</i>`'}),
 ]
 
 # çevrilmeyecek tek kelimelik anahtarlar ve kod parçaları

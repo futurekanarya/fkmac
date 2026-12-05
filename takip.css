@@ -317,3 +317,13 @@ h2:has(.saatc){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #dilbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;width:min(440px,calc(100% - 24px));display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:16px;background:#0b1450;border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.5);color:var(--ink);font-weight:600}
 #dilbar div{display:flex;gap:8px}
 .pno{white-space:nowrap;color:var(--yel);font-weight:700}
+
+/* Maç satırı tarihi: 29/11/26 + MS / saat (5 Aralık 2026) */
+.mrow .dd b{font-size:13px!important;font-weight:700;letter-spacing:-.01em}
+.mrow .dd small{margin-top:3px}
+.mrow .mid .vs{color:var(--mute);font-weight:700}
+.mrow .dd small i.ms{font-style:normal}
+.mrow .dd b,.mrow .dd small{white-space:nowrap}
+.mrow{grid-template-columns:104px minmax(0,1fr) 64px minmax(0,1fr)!important}
+@media(max-width:520px){.mrow{grid-template-columns:90px minmax(0,1fr) 44px minmax(0,1fr)!important;gap:6px}.mrow .dd b{font-size:12.5px!important}}
+.rcc .rcx.rcy{margin-top:-6px}
