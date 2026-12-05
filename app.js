@@ -8,6 +8,8 @@ const dk=d=>{const[a,b,c]=d.split('.');return c+b+a};
 const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const GUN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 const day=d=>{const[a,b,c]=d.split('.');return GUN[new Date(+c,+b-1,+a).getDay()]};
+const DS=d=>{const[a,b,c]=d.split('.');return a+'/'+b+'/'+c.slice(2)};
+const BUGUNMU=d=>{const x=new Date(),p=n=>String(n).padStart(2,'0');return d===p(x.getDate())+'.'+p(x.getMonth()+1)+'.'+x.getFullYear()};
 const M=DATA.M.slice().sort((a,b)=>dk(a.d).localeCompare(dk(b.d)));
 const MID={};M.forEach(m=>MID[m.id]=m);
 /* son kontrol: veri değişmese de akşam kontrolü KONTROL'u yazar */
@@ -169,12 +171,13 @@ function genel(){
 function puan(){const cs=cat==='ALL'?CATS:[cat];return cs.map(c=>{const t=`<section class="card"><h2>${LIG[c]}${fBtn('l',c)}</h2>${tableHTML(c,false)}</section>`;return c==='U19'?`<div class="ptwin">${t}<section class="card"><h2>UEFA Gençlik Ligi 2026/27 <span style="font-size:12px;color:var(--mute);font-weight:500">lig aşaması · 5. hafta sonu</span>${fBtn('l','UYL')}</h2>${uylTable(false,ST.U19.r.length)}</section></div>`:t}).join('')}
 function mrow(m,up){
   const h=m.h?'Fenerbahçe':m.o,a=m.h?m.o:'Fenerbahçe';
-  const mid=up?`<span class="tim">${esc(TT(m.d,m.t))}</span>${m.n?`<em class="ert" title="${esc(m.n)}">erteleme</em>`:''}`:`<span class="sc ${res(m)}">${m.fb==null?'?':m.h?m.fb+' - '+m.op:m.op+' - '+m.fb}</span>`;
-  return`<button class="mrow" ${up?`data-up="${UPS.indexOf(m)}"`:`${m.uyl?'data-u':'data-m'}="${m.id}"`}><span class="dt" title="${day(m.d)} ${m.d}${m.w?' · '+m.w+'. hafta':''}">${CL(m)}<span class="dd"><b>${+m.d.slice(0,2)}</b><small>${day(m.d)}${cat==='ALL'?' · '+m.c:''}</small></span></span><span class="h ${m.h?'me':''}"><span class="mn">${TN(h)}</span>${tb(h,'mlg')}</span><span class="mid">${mid}</span><span class="a ${m.h?'':'me'}">${tb(a,'mlg')}<span class="mn">${TN(a)}</span></span></button>`;
+  const mid=up?`<span class="vs">-</span>${m.n?`<em class="ert" title="${esc(m.n)}">erteleme</em>`:''}`:`<span class="sc ${res(m)}">${m.fb==null?'?':m.h?m.fb+' - '+m.op:m.op+' - '+m.fb}</span>`;
+  const bg=BUGUNMU(m.d),ust=up?(bg?'Bugün':DS(m.d)):(bg&&m.t?TT(m.d,m.t):DS(m.d)),alt=up?(TT(m.d,m.t)||'-'):'';
+  return`<button class="mrow" ${up?`data-up="${UPS.indexOf(m)}"`:`${m.uyl?'data-u':'data-m'}="${m.id}"`}><span class="dt" title="${day(m.d)} ${m.d}${m.w?' · '+m.w+'. hafta':''}">${CL(m)}<span class="dd"><b>${esc(ust)}</b><small>${up?esc(alt):`<i class="ms">MS</i>`}${cat==='ALL'?' · '+m.c:''}</small></span></span><span class="h ${m.h?'me':''}"><span class="mn">${TN(h)}</span>${tb(h,'mlg')}</span><span class="mid">${mid}</span><span class="a ${m.h?'':'me'}">${tb(a,'mlg')}<span class="mn">${TN(a)}</span></span></button>`;
 }
 function maclar(){
   const f=x=>cat==='ALL'||x.c===cat;
-  const byMon=(L,up)=>{let out='',cur='';L.forEach(m=>{const[,mm,yy]=m.d.split('.');const k=AY[+mm-1]+' '+yy;if(k!==cur){out+=`<div class="mon">${k}</div>`;cur=k}out+=mrow(m,up)});return out};
+  const byMon=(L,up)=>L.map(m=>mrow(m,up)).join('');
   const fc=x=>mcomp==='all'||(mcomp==='uyl'?!!x.uyl:!x.uyl),hasU=cat==='U19'||cat==='ALL';
   const U=UPS.filter(f).filter(x=>!hasU||fc(x)),P=allM(cat).slice().reverse().filter(x=>!hasU||fc(x));
   const mchips=hasU?`<div class="ctab">${[['all','Tümü'],['lig',cat==='ALL'?'Ligler':'U19 PAF Ligi'],['uyl','UEFA Gençlik Ligi']].map(([k,l])=>`<button class="cat${mcomp===k?' on':''}" data-mcomp="${k}" aria-pressed="${mcomp===k}">${k==='uyl'?'<img class="cl xs" src="logos/c-uyl.webp" alt="" width="128" height="128">':k==='lig'?'<img class="cl xs" src="logos/c-tff.webp" alt="" width="128" height="128">':''}${l}</button>`).join('')}</div>`:'';
@@ -217,7 +220,7 @@ function uylTable(snip,cut){
   const cols=snip?9:9;
   return`<div class="scroll"><table class="${snip?'snip':''}"><thead><tr><th>#</th><th>Takım</th><th>O</th><th class="hide-s">G</th><th class="hide-s">B</th><th class="hide-s">M</th><th>+/-</th><th>Av</th><th>P</th></tr></thead><tbody>${rows.map(r=>{if(!r)return`<tr class="gap"><td colspan="${cols}">⋯</td></tr>`;const[p,t,o,g,b,m,a,y,pt]=r;return`<tr class="${t==='Fenerbahçe'?'us':''}"${p===22&&!snip?' style="box-shadow:inset 0 -2px var(--yel)"':''}><td>${p}</td><td>${t==='Fenerbahçe'?`<span class="tnm">${tb(t,'mini')}${esc(t)}</span>`:`<button class="tnm tbtn" data-opp="${esc(t)}">${tb(t,'mini')}${esc(t)}</button>`}</td><td>${o}</td><td class="hide-s">${g}</td><td class="hide-s">${b}</td><td class="hide-s">${m}</td><td>${a}-${y}</td><td>${a-y>0?'+':''}${a-y}</td><td><b>${pt}</b></td></tr>`}).join('')}</tbody></table></div>${cut&&R.length>cut?`<button class="btn wide tall" data-uylt>Tümünü göster · ${R.length} takım</button>`:`<p class="note">${esc(UYL.note)}${snip?'':' Sarı çizgi: tur atlama sınırı.'} Kaynak: fr12.nl, 5. hafta sonu.</p>`}`;
 }
-function uylRow(m){const h=m.h?'Fenerbahçe':m.o,a=m.h?m.o:'Fenerbahçe';return`<button class="mrow" data-u="${m.id}"><span class="dt">${day(m.d)} ${m.d.slice(0,5)}<br>${m.w}. hafta</span><span class="h ${m.h?'me':''}">${esc(h)}</span><span class="mid"><span class="sc ${ures(m)}">${m.h?m.fb+' - '+m.op:m.op+' - '+m.fb}</span></span><span class="a ${m.h?'':'me'}">${esc(a)}</span></button>`}
+function uylRow(m){const h=m.h?'Fenerbahçe':m.o,a=m.h?m.o:'Fenerbahçe';return`<button class="mrow" data-u="${m.id}"><span class="dt"><span class="dd"><b>${DS(m.d)}</b><small>MS</small></span></span><span class="h ${m.h?'me':''}">${esc(h)}</span><span class="mid"><span class="sc ${ures(m)}">${m.h?m.fb+' - '+m.op:m.op+' - '+m.fb}</span></span><span class="a ${m.h?'':'me'}">${esc(a)}</span></button>`}
 function uylScorers(){const k={};UYL.M.forEach(m=>m.g.forEach(g=>{if(g[2])k[g[1]]=(k[g[1]]||0)+1}));return Object.entries(k).sort((a,b)=>b[1]-a[1])}
 function uyl(){
   const M=UYL.M,w=M.filter(m=>ures(m)=='W').length,d=M.filter(m=>ures(m)=='D').length,l=M.length-w-d,gf=M.reduce((s,m)=>s+m.fb,0),ga=M.reduce((s,m)=>s+m.op,0);
