@@ -133,3 +133,7 @@ const POS={
 'Çağrı Hakan Balta':'FV',
 'Ömer Faruk Kocaman':'FV'
 };
+// İkinci mevki (çift mevkili oyuncular; listelerde ve sahada ilk mevki kullanılır)
+const POS2={
+'Aytüberk Dinçyürek':'OS'
+};
