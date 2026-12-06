@@ -988,4 +988,7 @@ fromPath();render();hesapBasla();turIlk();if(KALQ)setTimeout(()=>report('kaldir|
  addEventListener('touchmove',e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0,dx=Math.abs(e.touches[0].clientX-x0);if(!on){if(dy>10&&dy>dx*1.5)on=true;else if(dx>12||dy<-5){y0=null;return}}if(!on)return;d=Math.min(140,dy*.55);el.style.transform=`translate(-50%,${d-50}px) rotate(${d*3}deg)`;el.style.opacity=Math.min(1,d/70);el.classList.toggle('hazir',d>=80)},{passive:true});
  addEventListener('touchend',()=>{if(y0==null)return;y0=null;if(on&&d>=80){el.classList.add('don');el.style.transform='translate(-50%,40px)';setTimeout(()=>location.reload(),150)}else{el.style.transform='translate(-50%,-50px)';el.style.opacity=0}on=false},{passive:true});
 })();
+
+// Oyuncu fotoğrafı yüklenemezse başka uzantıları dene (.webp → .jpg → .jpeg → uzantısız), olmazsa gizle
+document.addEventListener('error',e=>{const i=e.target;if(!(i instanceof HTMLImageElement)||!/\/photos\//.test(i.src))return;const b=i.src.replace(/\.(webp|jpe?g|png)$/i,''),n=(+i.dataset.fd||0);const A=[b+'.jpg',b+'.jpeg',b+'.png',b];if(n<A.length&&A[n]!==i.src){i.dataset.fd=n+1;i.src=A[n]}else{i.dataset.fd=n+1;if(n>=A.length)i.style.visibility='hidden'}},true);
 }
