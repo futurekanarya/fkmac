@@ -660,7 +660,7 @@ function todayCard(){const T=new Date(),f=n=>String(n).padStart(2,'0'),ds=`${f(T
   const tom=new Date(T);tom.setDate(T.getDate()+1);const lab=D===ds?'BUGÜN':D===`${f(tom.getDate())}.${f(tom.getMonth()+1)}.${tom.getFullYear()}`?'YARIN':'SIRADAKİ MAÇ GÜNÜ';
   const row=u=>{const h=u.h?'Fenerbahçe':u.o,a=u.h?u.o:'Fenerbahçe',du=(u.c==='U14'||u.c==='U15')&&!u.uyl?95:110;return`<button class="tdm" data-up="${UPS.indexOf(u)}"><span class="hcat">${u.c}</span><span class="tdn h${u.h?' me':''}">${TN(h)}</span>${tb(h,'mini')}<span class="tdc"><b>${esc(TT(u.d,u.t))}</b><small data-cd="${ist(u.d,u.t).getTime()}" data-du="${du}">${cdText(ist(u.d,u.t).getTime(),du)}</small></span>${tb(a,'mini')}<span class="tdn a${u.h?'':' me'}">${TN(a)}</span></button>`};
   const prow=m=>{const hm=m.h?'Fenerbahçe':m.o,aw=m.h?m.o:'Fenerbahçe';return`<button class="tdm" ${m.uyl?'data-u':'data-m'}="${m.id}"><span class="hcat">${m.c}</span><span class="tdn h${m.h?' me':''}">${TN(hm)}</span>${tb(hm,'mini')}<span class="tdc"><span class="sc ${res(m)}">${m.h?m.fb+' - '+m.op:m.op+' - '+m.fb}</span><small>Maç sonu</small></span>${tb(aw,'mini')}<span class="tdn a${m.h?'':' me'}">${TN(aw)}</span></button>`};
-  return`<section class="card today" id="s-bugun"><h2><span class="live${lab==='BUGÜN'?' now':''}">${lab}</span>${GUNU[dt.getDay()]} ${dt.getDate()} ${AYK[dt.getMonth()]}${saatChip()}</h2>${pl.map(prow).join('')}${ups.sort((p,q)=>p.t.localeCompare(q.t)).map(row).join('')}</section>`}
+  return`<section class="card today" id="s-bugun"><h2><span class="live${lab==='BUGÜN'?' now':''}">${lab}</span><span class="tdh">${GUNU[dt.getDay()]} ${dt.getDate()} ${AYK[dt.getMonth()]}</span>${saatChip()}</h2><div class="tdd">${GUNU[dt.getDay()]} ${dt.getDate()} ${AYK[dt.getMonth()]}</div>${pl.map(prow).join('')}${ups.sort((p,q)=>p.t.localeCompare(q.t)).map(row).join('')}</section>`}
 setInterval(()=>document.querySelectorAll('[data-cd]').forEach(e=>e.innerHTML=cdText(+e.dataset.cd,+e.dataset.du)),30000);
 /* 13: tanıtım satırı, 15: bölüm menüsü */
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -912,7 +912,7 @@ function dilOner(){try{if(localStorage.getItem('fk_dil')||localStorage.getItem('
   if(!document.getElementById('dilbar'))document.body.insertAdjacentHTML('beforeend',`<div id="dilbar" role="dialog" aria-label="Language" lang="${b}"><span>🌐 ${DILSOR[b][0]}</span><div><button class="btn pri sm" data-dil="${b}">${DILSOR[b][1]}</button><button class="btn sm" data-dil="tr" lang="tr">Türkçe</button></div></div>`);
   return true}
 document.addEventListener('click',e=>{const d=e.target.closest('[data-dil]');if(d){e.preventDefault();return dilSec(d.dataset.dil)}if(e.target.closest('[data-dilac]')){e.preventDefault();dilSheet()}});
-document.querySelectorAll('[data-dilac]').forEach(b=>b.textContent='🌐 '+DILAD[DILNOW]);
+document.querySelectorAll('[data-dilac]').forEach(b=>{const n=b.querySelector('.dln');if(n)n.textContent=DILAD[DILNOW];else b.textContent='🌐 '+DILAD[DILNOW]});
 function turIlk(){if(dilOner())return;let seen=null;try{seen=localStorage.getItem('fk_tur')}catch(e){}if(seen==='1'||pg||cat!=='ALL')return;setTimeout(()=>{if(!pg&&cat==='ALL'&&!document.querySelector('dialog[open]'))turAc()},700)}
 /* olaylar */
 document.addEventListener('click',e=>{const t=e.target;
