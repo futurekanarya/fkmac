@@ -135,5 +135,6 @@ const POS={
 };
 // İkinci mevki (çift mevkili oyuncular; listelerde ve sahada ilk mevki kullanılır)
 const POS2={
-'Aytüberk Dinçyürek':'OS'
+'Aytüberk Dinçyürek':'OS',
+'Sefa Çetinkaya':'OS'
 };
