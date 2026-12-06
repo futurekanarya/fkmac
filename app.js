@@ -177,7 +177,11 @@ function mrow(m,up){
 }
 function maclar(){
   const f=x=>cat==='ALL'||x.c===cat;
-  const byMon=(L,up)=>L.map(m=>mrow(m,up)).join('');
+  const HFT=d=>{const x=pd(d);const k=(x.getDay()+6)%7;const a=new Date(x);a.setDate(x.getDate()-k);a.setHours(0,0,0,0);return a};
+const HFTAD=a=>{const b=new Date(a);b.setDate(a.getDate()+6);const t=new Date();t.setHours(0,0,0,0);const c=HFT(`${String(t.getDate()).padStart(2,'0')}.${String(t.getMonth()+1).padStart(2,'0')}.${t.getFullYear()}`);const w=Math.round((a-c)/604800000);
+  const r=a.getMonth()===b.getMonth()?`${a.getDate()} – ${b.getDate()} ${AY[b.getMonth()]}`:`${a.getDate()} ${AY[a.getMonth()]} – ${b.getDate()} ${AY[b.getMonth()]}`;
+  const e=w===0?'Bu hafta':w===1?'Gelecek hafta':w===-1?'Geçen hafta':'';return e?`<b>${e}</b> · ${r}`:r};
+const byMon=(L,up)=>{if(cat!=='ALL')return L.map(m=>mrow(m,up)).join('');let out='',cur=-1;L.forEach(m=>{const a=HFT(m.d),k=a.getTime();if(k!==cur){out+=`<div class="mon hft">${HFTAD(a)}</div>`;cur=k}out+=mrow(m,up)});return out};
   const fc=x=>mcomp==='all'||(mcomp==='uyl'?!!x.uyl:!x.uyl),hasU=cat==='U19'||cat==='ALL';
   const U=UPS.filter(f).filter(x=>!hasU||fc(x)),P=allM(cat).slice().reverse().filter(x=>!hasU||fc(x));
   const mchips=hasU?`<div class="ctab">${[['all','Tümü'],['lig',cat==='ALL'?'Ligler':'U19 PAF Ligi'],['uyl','UEFA Gençlik Ligi']].map(([k,l])=>`<button class="cat${mcomp===k?' on':''}" data-mcomp="${k}" aria-pressed="${mcomp===k}">${k==='uyl'?'<img class="cl xs" src="logos/c-uyl.webp" alt="" width="128" height="128">':k==='lig'?'<img class="cl xs" src="logos/c-tff.webp" alt="" width="128" height="128">':''}${l}</button>`).join('')}</div>`:'';
