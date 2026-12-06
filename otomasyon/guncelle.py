@@ -103,6 +103,16 @@ def parse_fixture(t, page):
         s = re.match(r'^\s*(\d+)\s*-\s*(\d+)\s*$', score)
         rows.append(dict(id=mid, d=txt(m.group(2)), t=g('lbSaat'), home=g('lblTakim1'), away=g('lblTakim2'),
                          hs=int(s.group(1)) if s else None, as_=int(s.group(2)) if s else None))
+    if not rows:
+        # U19 (PAF) fikstür sayfası farklı düzende: dtlHaftaninMaclari
+        for m in re.finditer(r'dtlHaftaninMaclari_ctl(\d+)_lblTarih">([^<]*)</span>', t):
+            n = m.group(1); seg = t[m.start(): m.start() + 4000]
+            g = lambda k: span(seg, f'dtlHaftaninMaclari_ctl{n}_{k}')
+            mm = re.search(r'macId=(\d+)', seg)
+            a1, a2 = g('Label5'), g('Label6')
+            ok = bool(re.match(r'^\d+$', a1 or '')) and bool(re.match(r'^\d+$', a2 or ''))
+            rows.append(dict(id=mm.group(1) if mm else None, d=txt(m.group(2)), t=g('lblSaat'), home=g('Label4'), away=g('Label1'),
+                             hs=int(a1) if ok else None, as_=int(a2) if ok else None))
     weeks = sorted({int(x) for x in re.findall(r'pageID=%d&hafta=(\d+)' % page, t)})
     st = []
     for m in re.finditer(r'grvACetvel_ctl(\d+)_lnkTakim"[^>]*>([^<]*)</a>', t):
