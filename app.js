@@ -948,4 +948,15 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 try{if(/[?&]ilkkez\b/.test(location.search)){localStorage.removeItem('fk_intro');localStorage.removeItem('fk_tur')}}catch(e){}
 const KALQ=/[?&]kaldir\b/.test(location.search);if(KALQ){SSSAC='kaldir';try{localStorage.setItem('fk_tur','1')}catch(e){}}
 fromPath();render();hesapBasla();turIlk();if(KALQ)setTimeout(()=>report('kaldir|'),350);
+
+// Uygulama (ana ekran) modunda: yukarıdan aşağı çekince yenile; uzun süre arka planda kalınca kendiliğinden yenile
+(()=>{const SA=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+ let gizli=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)gizli=Date.now();else if(gizli&&Date.now()-gizli>10*60e3)location.reload()});
+ if(!SA||!('ontouchstart' in window))return;
+ const el=document.createElement('div');el.id='ptr';el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>';document.body.appendChild(el);
+ let y0=null,x0=0,d=0,on=false;
+ addEventListener('touchstart',e=>{if(scrollY>0||e.touches.length>1||document.querySelector('dialog[open]')){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;d=0;on=false},{passive:true});
+ addEventListener('touchmove',e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0,dx=Math.abs(e.touches[0].clientX-x0);if(!on){if(dy>10&&dy>dx*1.5)on=true;else if(dx>12||dy<-5){y0=null;return}}if(!on)return;d=Math.min(140,dy*.55);el.style.transform=`translate(-50%,${d-50}px) rotate(${d*3}deg)`;el.style.opacity=Math.min(1,d/70);el.classList.toggle('hazir',d>=80)},{passive:true});
+ addEventListener('touchend',()=>{if(y0==null)return;y0=null;if(on&&d>=80){el.classList.add('don');el.style.transform='translate(-50%,40px)';setTimeout(()=>location.reload(),150)}else{el.style.transform='translate(-50%,-50px)';el.style.opacity=0}on=false},{passive:true});
+})();
 }
