@@ -31,7 +31,7 @@ def yukle():
     return node_json(r"""
 const fs=require('fs'),r=f=>fs.readFileSync(f,'utf8');
 eval(r('data.js')+';global.DATA=DATA;global.UP=UP;');eval(r('uyl.js')+';global.UYL=UYL;');eval(r('pos.js')+';global.POS=POS;');eval(r('foto.js')+';global.PH=PH;');
-let TFFG={};try{eval(r('kariyer.js')+';TFFG=typeof TFFG!=="undefined"?TFFG:{};global.TF=TFFG')}catch(e){global.TF={}}
+try{eval(r('kariyer.js')+';'+(fs.existsSync('kariyer-ek.js')?r('kariyer-ek.js'):'')+';global.TF=TFFG;')}catch(e){global.TF={}}
 const a=r('app.js'),g=n=>{const m=a.match(new RegExp('const '+n+'=(\\{[^\\n]*?\\});'));return m?eval('('+m[1]+')'):{}};
 process.stdout.write(JSON.stringify({DATA,UP,UYL,POS,TF:global.TF||{},PH:global.PH||{},LOGO:g('LOGO')}));
 """)

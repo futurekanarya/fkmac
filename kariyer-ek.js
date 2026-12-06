@@ -1,0 +1,10 @@
+// Kariyer yolu düzeltmeleri. Buraya yazdığın her şey TFF'den gelen bilginin (kariyer.js) önüne geçer; otomasyon bu dosyaya dokunmaz.
+// Bir oyuncunun kariyer yolunu baştan yaz: tarih (gg.aa.yyyy), kulüp, lisans türü. Sıra önemli değil, site tarihe göre dizer.
+//   'Ad Soyad':{L:[['16.09.2019','Galatasaray','Filiz Lisans'],['16.09.2021','Fenerbahçe','Amatör Transfer']]},
+// Sadece doğum yılını düzelt:   'Ad Soyad':{y:2010},
+// Kariyer yolunu ve doğum yılını tamamen gizle:   'Ad Soyad':null,
+// Lisans türüne "Filiz Lisans" yazarsan "Futbola başladı", "Transfer" yazarsan "... altyapısına geçti" diye görünür.
+// Ad, sitedeki yazımla birebir aynı olmalı. Her satır virgülle biter; yeni satırı }; satırının hemen üstüne ekle.
+const KEK={
+};
+if(typeof TFFG!=='undefined')for(const n in KEK){const e=KEK[n];if(e===null){delete TFFG[n];continue}const t=TFFG[n]||(TFFG[n]={y:null,L:[]});if(e.y)t.y=e.y;if(Array.isArray(e.L))t.L=e.L}
