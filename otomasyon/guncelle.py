@@ -539,7 +539,7 @@ def kariyer_guncelle(DATA, rapor, max_mac=40, max_kisi=60):
         src = open(KAR_PATH, encoding='utf-8').read()
         old = json.loads(re.search(r'const TFFG=(\{.*\});', src, re.S).group(1))
     except Exception: old = {}
-    oyn = {a[1] for a in DATA['A'] if a[7]}
+    oyn = {a[1] for a in DATA['A']}  # kadroya giren herkes (oynamayan yedekler dahil)
     for n, ki in KID.items():
         if n in oyn and K.get(n, {}).get('id') != ki: K[n] = dict(id=ki)
     eksik = [n for n in oyn if not K.get(n, {}).get('id')]
