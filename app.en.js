@@ -682,7 +682,7 @@ function calSheet(k){const u=UPS[+k];if(!u)return;const h=u.h?'Fenerbahçe':u.o,
    <p class="note">Works with iPhone, Android and Google Calendar.</p></div>`)}
 /* 5: bugün / yaklaşan maç günü */
 const istNow=()=>Date.now();
-function cdText(st,du){const d=st-istNow();if(d>0){const g=Math.floor(d/86400000),h=Math.floor(d%86400000/3600000),mi=Math.floor(d%3600000/60000);return g?`<b>${g} d ${h} h</b> to go`:h?`Starts in <b>${h} h ${mi} min</b>`:`Starts in <b>${mi} min</b>`}if(d>-du*60000)return'<b class="onl">● Live</b>';return'Full time · score soon'}
+function cdText(st,du){const d=st-istNow();if(d>0){const g=Math.floor(d/86400000),h=Math.floor(d%86400000/3600000),mi=Math.floor(d%3600000/60000);return`<span class="cdn">${g?`<b>${g} d ${h} h</b> to go`:h?`Starts in <b>${h} h ${mi} min</b>`:`Starts in <b>${mi} min</b>`}</span>`}if(d>-du*60000)return'<b class="onl">● Live</b>';return'Full time · score soon'}
 function todayCard(){const T=new Date(),f=n=>String(n).padStart(2,'0'),ds=`${f(T.getDate())}.${f(T.getMonth()+1)}.${T.getFullYear()}`;
   const nx=UPS.find(u=>ist(u.d,u.t).getTime()+150*60000>Date.now());if(!nx)return'';const D=nx.d,dt=pd(D);
   const ups=UPS.filter(u=>u.d===D),pl=D===ds?allM('ALL').filter(m=>m.d===ds&&m.fb!=null):[];
