@@ -327,3 +327,13 @@ h2:has(.saatc){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .mrow{grid-template-columns:104px minmax(0,1fr) 64px minmax(0,1fr)!important}
 @media(max-width:520px){.mrow{grid-template-columns:90px minmax(0,1fr) 44px minmax(0,1fr)!important;gap:6px}.mrow .dd b{font-size:12.5px!important}}
 .rcc .rcx.rcy{margin-top:-6px}
+
+/* Bugün/sıradaki maç satırı: ortalı, takım adlarıyla (6 Aralık 2026) */
+.tdm{grid-template-columns:44px minmax(0,1fr) 40px minmax(150px,auto) 40px minmax(0,1fr) 44px!important;gap:12px!important}
+.tdm .hcat{justify-self:start}
+.tdn{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdn.h{text-align:right}.tdn.a{text-align:left}
+.tdn.me{color:var(--yel)}
+.tdm .mini{justify-self:center}
+@media(max-width:620px){.tdm{grid-template-columns:44px minmax(0,1fr) 36px minmax(120px,auto) 36px minmax(0,1fr) 44px!important;gap:6px!important}.tdn{font-size:13px}}
+@media(max-width:470px){.tdn{display:block;font-size:0;width:0}.tdm{grid-template-columns:44px 1fr 36px minmax(130px,auto) 36px 1fr 44px!important}}
