@@ -361,8 +361,9 @@ def main():
                 if not A and not (G and not igG):
                     if M['st'] != 'Tam': rapor['eksik'].append(label + f": {cur['st']} (TFF'de hâlâ eksik)")
                     continue
-                if A and not hasA:
-                    DATA['A'] += A
+                if A and (not hasA or cur.get('ka') == 'ig'):
+                    # Instagram'dan girilmiş ilk 11 varsa TFF'nin tam kadrosuyla (yedekler, dakikalar) değiştir
+                    DATA['A'] = [x for x in DATA['A'] if x[0] != mid] + A; cur.pop('ka', None)
                     if not any(c['m'] == mid for c in DATA['C']): DATA['C'] += C
                 tff_fb = sorted(g['p'] for g in G if g['fb'] and not g['own'])
                 ig_fb = sorted(g['p'] for g in igG if g['fb'] and not g['own'])
