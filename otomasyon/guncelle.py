@@ -411,7 +411,11 @@ def main():
     UPn = sorted(keep + new_up, key=lambda u: (dkey(u['d']), u['t'], u['c']))
     if jd(UPn) != jd(UP): UP = UPn; changed = True
     for c in ok_cats:
-        if FORM.get(c) != form_new[c]: FORM[c] = form_new[c]; changed = True
+        # bir haftanın sayfası o çalışmada okunamadıysa eski satırlarını koru
+        yeni_w = {r[0] for r in form_new[c]}
+        fn = form_new[c] + [r for r in FORM.get(c, []) if r[0] not in yeni_w]
+        fn.sort(key=lambda r: r[0])
+        if FORM.get(c) != fn: FORM[c] = fn; changed = True
     # UEFA
     uyl_changed = False
     try:
