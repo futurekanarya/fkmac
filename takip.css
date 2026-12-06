@@ -352,3 +352,16 @@ h2:has(.saatc){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .tdc small:has(.cdn){position:absolute;top:auto;bottom:calc(100% + 6px);margin:0;padding:5px 10px;border-radius:8px;background:#1b2a8a;color:#dfe5ff;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
 .tdc:hover small:has(.cdn){opacity:1}
 .tdc small:not(:has(.cdn)){position:static;transform:none}
+
+/* Alt bilgi bağlantıları: düzenli sıra (6 Aralık 2026) */
+.flinks{display:grid;grid-template-columns:repeat(4,minmax(0,190px));gap:10px;justify-content:center;width:100%}
+.flinks .fbb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);font-size:13px;font-weight:700;white-space:nowrap;margin:0}
+.flinks .fbb:hover{border-color:var(--yel);background:rgba(251,186,22,.08)}
+.flinks .fic{width:16px;height:16px;flex:none;color:var(--yel)}
+@media(max-width:760px){.flinks{grid-template-columns:repeat(2,minmax(0,1fr));max-width:420px}}
+
+/* Bilgisayarda tarih saatin üstünde (6 Aralık 2026) */
+.tdd{display:none}
+@media(min-width:761px){.today .tdh{display:none}.today .tdd{display:block;text-align:center;font-weight:800;font-size:15px;color:#fff;margin:-30px 0 0;pointer-events:none}.today h2{min-height:32px}}
+.today h2 .tdh{font-size:inherit!important;color:inherit!important;font-weight:inherit!important;opacity:1!important}
+.tdc small:has(.cdn){top:calc(100% + 6px)!important;bottom:auto!important}
