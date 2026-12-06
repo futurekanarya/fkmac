@@ -30,10 +30,10 @@ def yukle():
     """Sitenin kendi dosyalarından veri, fotoğraf ve logo eşlemelerini okur."""
     return node_json(r"""
 const fs=require('fs'),r=f=>fs.readFileSync(f,'utf8');
-eval(r('data.js')+';global.DATA=DATA;global.UP=UP;');eval(r('uyl.js')+';global.UYL=UYL;');eval(r('pos.js')+';global.POS=POS;');
+eval(r('data.js')+';global.DATA=DATA;global.UP=UP;');eval(r('uyl.js')+';global.UYL=UYL;');eval(r('pos.js')+';global.POS=POS;');eval(r('foto.js')+';global.PH=PH;');
 let TFFG={};try{eval(r('kariyer.js')+';TFFG=typeof TFFG!=="undefined"?TFFG:{};global.TF=TFFG')}catch(e){global.TF={}}
 const a=r('app.js'),g=n=>{const m=a.match(new RegExp('const '+n+'=(\\{[^\\n]*?\\});'));return m?eval('('+m[1]+')'):{}};
-process.stdout.write(JSON.stringify({DATA,UP,UYL,POS,TF:global.TF||{},PH:g('PH'),LOGO:g('LOGO')}));
+process.stdout.write(JSON.stringify({DATA,UP,UYL,POS,TF:global.TF||{},PH:global.PH||{},LOGO:g('LOGO')}));
 """)
 
 
@@ -234,8 +234,10 @@ def main():
         T = V['TF'].get(n) or {}
         foto = None
         if PH.get(n):
-            for ext in ('jpg', 'webp'):
-                f = os.path.join(ROOT, 'photos', PH[n] + '.' + ext)
+            v = PH[n]
+            adaylar = [v] if re.search(r'\.\w+$', v) else [v + '.jpg', v + '.webp']
+            for ad in adaylar:
+                f = os.path.join(ROOT, 'photos', ad)
                 if os.path.exists(f): foto = f; break
         kats = kat_sira(p['cats'])
         oz = hashlib.md5(json.dumps([CIZIM, n, kats, p['pos'], foto and hashlib.md5(open(foto, 'rb').read()).hexdigest()]).encode()).hexdigest()[:10]
