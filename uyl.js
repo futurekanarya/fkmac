@@ -31,7 +31,13 @@ M:[
  c:[[39,'Efe Yılmaz','sarı'],[55,'Alaettin Ekici','sarı'],[57,'Ömer Yiğit Tiryakigil','sarı']],
  xi:['Kuzey Sapaz','Efe Yılmaz','Çağrı Hakan Balta','Adnan Efe Fettahoğlu','Baran Yolaçan','Ömer Yiğit Tiryakigil','Emin Eren Sayar','Alaettin Ekici','Ercüment Sancaklı','Yağız Bedirhan Korkmaz','Gökmen Özdemir'],
  bench:['Rüzgar Onur Akgül','Rıdvan Harman','Onur Kuşcu','Mustafa Serhan Kök','Güner Ekici','Emirhan Ateş','Eyüp Çetinkaya','Tarhan Seviş','Ercan Tuncel'],
- sub:[[24,'Yağız Bedirhan Korkmaz','Tarhan Seviş'],[28,'Baran Yolaçan','Mustafa Serhan Kök'],[46,'Tarhan Seviş','Ercan Tuncel'],[68,'Çağrı Hakan Balta','Onur Kuşcu'],[68,'Adnan Efe Fettahoğlu','Emirhan Ateş']]}
+ sub:[[24,'Yağız Bedirhan Korkmaz','Tarhan Seviş'],[28,'Baran Yolaçan','Mustafa Serhan Kök'],[46,'Tarhan Seviş','Ercan Tuncel'],[68,'Çağrı Hakan Balta','Onur Kuşcu'],[68,'Adnan Efe Fettahoğlu','Emirhan Ateş']]},
+{id:'uyl6',w:6,d:'09.12.2026',t:'15:30',h:false,o:'LASK',fb:2,op:5,v:'',
+ g:[[31,'Alan Wimmer',0],[33,'Paul Krapf',0],[39,'Lukas Bozsoki',0],[50,'Paul Krapf',0],[57,'Çağrı Hakan Balta',1],[67,'Mustafa Serhan Kök',1],[78,'Paul Krapf',0]],
+ c:[],
+ xi:['Kuzey Sapaz','Üveys Yasir Satık','Ata Gür','Mustafa Serhan Kök','Çağrı Hakan Balta','Adnan Efe Fettahoğlu','Ömer Yiğit Tiryakigil','Emin Eren Sayar','Ercüment Sancaklı','Emirhan Ateş','Gökmen Özdemir'],
+ bench:['Rüzgar Onur Akgül','Rıdvan Harman','Onur Kuşcu','Güner Ekici','Yağız Bedirhan Korkmaz','Eyüp Çetinkaya','Tarhan Seviş','Galip Efe Aydın','Ercan Tuncel'],
+ sub:[]}
 ],
-UP:[{"w":6,"d":"09.12.2026","t":"15:30","h":false,"o":"LASK"}],
+UP:[],
 ST:[["Villarreal",6,5,1,0,19,4,16],["Real Madrid",6,4,2,0,18,8,14],["Atlético Madrid",5,4,1,0,15,5,13],["Roma",6,4,1,1,14,5,13],["Club Brugge",6,4,1,1,18,12,13],["Slavia Prag",6,4,1,1,12,6,13],["Feyenoord",6,4,0,2,10,5,12],["Lens",6,4,0,2,15,11,12],["Porto",5,4,0,1,10,8,12],["Viking",6,4,0,2,9,7,12],["Real Betis",6,3,2,1,14,8,11],["LASK",6,3,1,2,16,11,10],["PSV",5,3,1,1,14,9,10],["Manchester City",6,3,1,2,11,9,10],["Barcelona",6,2,2,2,14,9,8],["Liverpool",5,2,2,1,14,11,8],["PSG",6,2,2,2,12,9,8],["Manchester United",6,2,2,2,12,9,8],["Bayern Münih",6,2,2,2,15,14,8],["Arsenal",6,2,2,2,12,12,8],["Sporting CP",6,2,2,2,11,11,8],["Stuttgart",5,2,1,2,12,7,7],["Dortmund",6,2,1,3,14,10,7],["Lille",5,2,1,2,9,8,7],["AEK Atina",6,1,4,1,7,9,7],["Inter",6,2,1,3,6,11,7],["Galatasaray",6,1,3,2,10,11,6],["Aston Villa",6,1,2,3,11,15,5],["Como",6,1,2,3,6,10,5],["Shakhtar Donetsk",6,1,1,4,12,12,4],["Slovan Bratislava",6,1,1,4,8,19,4],["Napoli",6,1,0,5,4,16,3],["Bodø/Glimt",6,1,0,5,5,23,3],["RB Leipzig",6,0,1,5,8,20,1],["Fenerbahçe",6,0,0,6,9,25,0],["Sabah",6,0,0,6,1,28,0]]};
