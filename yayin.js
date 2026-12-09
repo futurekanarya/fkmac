@@ -1,0 +1,8 @@
+// Maç yayınları: "maç tarihi rakip":['Kanal adı','Yayın linki']
+// Örnek: '09.12.2026 LASK':['LASK ON','https://www.lask.at/de/m/lask-on/live'],
+// Link yoksa sadece kanal adını yaz: '12.12.2026 Galatasaray':['FB TV'],
+// Tarih gg.aa.yyyy; rakip adı sitedeki yazımla birebir aynı olmalı. Link https:// ile başlamalı.
+// Her satır virgülle biter; yeni satırı }; satırının hemen üstüne ekle. Eski satırları silmene gerek yok.
+const YAY={
+'09.12.2026 LASK':['LASK ON','https://www.lask.at/de/m/lask-on/live'],
+};
