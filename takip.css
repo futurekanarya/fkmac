@@ -390,3 +390,6 @@ h2:has(.saatc){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #ptr.hazir{background:#FBBA16;color:#06103f}
 #ptr.don svg{animation:ptrdon .6s linear infinite}
 @keyframes ptrdon{to{transform:rotate(360deg)}}
+/* yayın linki */
+.yay .yayl{margin-top:8px;display:inline-flex;text-decoration:none}
+.today .tdy{display:block;margin:-2px 0 8px;padding:6px 10px;border-radius:10px;background:rgba(255,213,0,.12);color:var(--y,#ffd500);font-size:13px;font-weight:600;text-align:center;text-decoration:none}

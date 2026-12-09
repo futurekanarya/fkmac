@@ -420,8 +420,9 @@ function formCard(fbL,opp,opL,sub){const fbH=fbL.map(m=>`<button class="fm ${res
   const opH=opL.map(x=>`<span class="fm ${x.r}" title="${esc(x.o)} · ${x.w}. hafta">${tb(x.o,'mini')}<span>${x.s}</span></span>`).join('');
   const row=(t,h)=>`<div class="frow"><span class="frt">${tb(t,'mini')}<b>${esc(t)}</b></span>${h?`<div class="fmr">${h}</div>`:'<p class="note" style="margin:0">Maç yok.</p>'}</div>`;
   return`<section class="card"><h2>Form<span>${sub}</span></h2>${row('Fenerbahçe',fbH)}${row(opp,opH)}</section>`}
-function yayinCard(key,uyl,h,played){const ch=BR[key];
-  return`<section class="card yay"><span class="yayi" aria-hidden="true"></span><div><b>${ch?esc(ch):played?'Yayın bilgisi yok':'Yayın bilgisi henüz açıklanmadı'}</b><small>${ch?(played?'Maç bu kanaldan canlı yayınlandı.':'Canlı yayın'):uyl&&h?'İç saha UEFA Gençlik Ligi maçlarımız FB TV’den yayınlandı.':'Akademi maçlarının yayın bilgisi genelde maç gününe yakın açıklanır.'}</small></div></section>`}
+const YAYB=(d,o)=>{const v=typeof YAY!=='undefined'&&d&&o&&YAY[d+' '+o];return Array.isArray(v)&&v[0]?{k:String(v[0]),u:/^https:\/\/[^\s"'<>]+$/.test(v[1]||'')?v[1]:''}:null};
+function yayinCard(key,uyl,h,played,d,o){const y=YAYB(d,o),ch=y?y.k:BR[key];
+  return`<section class="card yay"><span class="yayi" aria-hidden="true"></span><div><b>${ch?esc(ch):played?'Yayın bilgisi yok':'Yayın bilgisi henüz açıklanmadı'}</b><small>${ch?(played?'Maç bu kanaldan canlı yayınlandı.':'Canlı yayın'):uyl&&h?'İç saha UEFA Gençlik Ligi maçlarımız FB TV’den yayınlandı.':'Akademi maçlarının yayın bilgisi genelde maç gününe yakın açıklanır.'}</small>${y&&y.u?`<a class="btn sm pri yayl" href="${esc(y.u)}" target="_blank" rel="noopener">${played?'Yayın sayfası ›':'Canlı izle ›'}</a>`:''}</div></section>`}
 function showUp(k){const u0=UPS[+k];if(!u0)return;if(u0.id&&!u0.uyl)return goPage({k:'m',kind:'x',id:u0.id});stack.push(['x',k]);openSheet(upHTML(u0))}
 function upHTML(u){
   const h=u.h?'Fenerbahçe':u.o,a=u.h?u.o:'Fenerbahçe',dt=pd(u.d),lig=u.uyl?'UEFA Gençlik Ligi':LIG[u.c];
@@ -443,7 +444,7 @@ function upHTML(u){
    ${u.n?`<p class="upn">${esc(u.n)}</p>`:''}</div></div>
    <div class="pb">
    ${venueBox(u)}
-   ${yayinCard(u.uyl?'u:'+u.o:u.id,u.uyl,u.h,false)}
+   ${yayinCard(u.uyl?'u:'+u.o:u.id,u.uyl,u.h,false,u.d,u.o)}
    ${formCard(form,u.o,oppForm(u.c,u.uyl,u.o),(u.uyl?'UEFA Gençlik Ligi · ':'')+'son 5 maç')}
    ${cmp}${tab}
    <section class="card"><h2>Bu sezon ${esc(u.o)} maçları<span>tüm akademi</span><button class="lnk" data-opp="${esc(u.o)}">Tümü ›</button></h2><div class="hrs">${vsHTML}</div></section>
@@ -515,7 +516,7 @@ function playedHTML(kind,id){
    <div class="upt"><div class="tm">${tb(H)}<b>${esc(H)}</b></div><div class="upc"><span class="upk ups">${m.fb==null?'–':hs+' - '+as}</span><span class="rsb ${r}">${m.fb==null?'Sonuç yok':{W:'Galibiyet',D:'Beraberlik',L:'Mağlubiyet'}[r]}</span><span>${GUNU[dt.getDay()]}, ${dt.getDate()} ${AYK[dt.getMonth()]}</span>${m.t?`<span>${esc(TT(m.d,m.t))}</span>`:''}</div><div class="tm">${tb(AW)}<b>${esc(AW)}</b></div></div>
    ${gL||gR?`<div class="upg"><ul>${gL}</ul><span class="upgi" aria-hidden="true"></span><ul>${gR}</ul></div>`:''}</div></div>
    <div class="pb">
-   ${yayinCard(D.uyl?id:id,D.uyl,m.h,true)}
+   ${yayinCard(D.uyl?id:id,D.uyl,m.h,true,m.d,m.o)}
    <section class="card"><h2>Maç olayları<span>${hm?'Fenerbahçe solda':'Fenerbahçe sağda'}</span></h2>${evHTML}${miss}</section>
    ${kad}${(()=>{const before=allM(D.c).filter(x=>x.fb!=null&&dk(x.d)<dk(m.d)).slice(-5);return formCard(before,m.o,oppForm(D.c,D.uyl,m.o,m.w),'maç öncesi son 5 maç')})()}${tab}${vsHTML}
    <section class="card"><h2>Maç bilgisi</h2><div class="kv"><span>Saha</span><b>${esc(m.v)||'–'}</b></div>${D.ref?`<div class="kv"><span>Hakem</span><b>${esc(D.ref)}</b></div>`:''}<div class="kv"><span>Teknik direktör</span><b>${esc(D.td)||'–'}</b></div><div class="kv"><span>Kaynak</span><b><a class="lnk" href="${D.src[1]}" target="_blank" rel="noopener">${D.src[0]} ↗</a></b></div></section><button class="btn wide" data-rep="${D.rep}">⚑ Bu maçta hata mı var? Bildir</button></div>`);
@@ -663,7 +664,7 @@ function todayCard(){const T=new Date(),f=n=>String(n).padStart(2,'0'),ds=`${f(T
   const nx=UPS.find(u=>ist(u.d,u.t).getTime()+150*60000>Date.now());if(!nx)return'';const D=nx.d,dt=pd(D);
   const ups=UPS.filter(u=>u.d===D),pl=D===ds?allM('ALL').filter(m=>m.d===ds&&m.fb!=null):[];
   const tom=new Date(T);tom.setDate(T.getDate()+1);const lab=D===ds?'BUGÜN':D===`${f(tom.getDate())}.${f(tom.getMonth()+1)}.${tom.getFullYear()}`?'YARIN':'SIRADAKİ MAÇ GÜNÜ';
-  const row=u=>{const h=u.h?'Fenerbahçe':u.o,a=u.h?u.o:'Fenerbahçe',du=(u.c==='U14'||u.c==='U15')&&!u.uyl?95:110;return`<button class="tdm" data-up="${UPS.indexOf(u)}"><span class="hcat">${u.c}</span><span class="tdn h${u.h?' me':''}">${TN(h)}</span>${tb(h,'mini')}<span class="tdc"><b>${esc(TT(u.d,u.t))}</b><small data-cd="${ist(u.d,u.t).getTime()}" data-du="${du}">${cdText(ist(u.d,u.t).getTime(),du)}</small></span>${tb(a,'mini')}<span class="tdn a${u.h?'':' me'}">${TN(a)}</span></button>`};
+  const row=u=>{const h=u.h?'Fenerbahçe':u.o,a=u.h?u.o:'Fenerbahçe',du=(u.c==='U14'||u.c==='U15')&&!u.uyl?95:110;return`<button class="tdm" data-up="${UPS.indexOf(u)}"><span class="hcat">${u.c}</span><span class="tdn h${u.h?' me':''}">${TN(h)}</span>${tb(h,'mini')}<span class="tdc"><b>${esc(TT(u.d,u.t))}</b><small data-cd="${ist(u.d,u.t).getTime()}" data-du="${du}">${cdText(ist(u.d,u.t).getTime(),du)}</small></span>${tb(a,'mini')}<span class="tdn a${u.h?'':' me'}">${TN(a)}</span></button>${(y=>y&&y.u?`<a class="tdy" href="${esc(y.u)}" target="_blank" rel="noopener"><span aria-hidden="true">📺</span> ${esc(y.k)} · Canlı izle ›</a>`:y?`<span class="tdy"><span aria-hidden="true">📺</span> ${esc(y.k)}</span>`:'')(YAYB(u.d,u.o))}`};
   const prow=m=>{const hm=m.h?'Fenerbahçe':m.o,aw=m.h?m.o:'Fenerbahçe';return`<button class="tdm" ${m.uyl?'data-u':'data-m'}="${m.id}"><span class="hcat">${m.c}</span><span class="tdn h${m.h?' me':''}">${TN(hm)}</span>${tb(hm,'mini')}<span class="tdc"><span class="sc ${res(m)}">${m.h?m.fb+' - '+m.op:m.op+' - '+m.fb}</span><small>Maç sonu</small></span>${tb(aw,'mini')}<span class="tdn a${m.h?'':' me'}">${TN(aw)}</span></button>`};
   return`<section class="card today" id="s-bugun"><h2><span class="live${lab==='BUGÜN'?' now':''}">${lab}</span><span class="tdh">${GUNU[dt.getDay()]} ${dt.getDate()} ${AYK[dt.getMonth()]}</span>${saatChip()}</h2><div class="tdd">${GUNU[dt.getDay()]} ${dt.getDate()} ${AYK[dt.getMonth()]}</div>${pl.map(prow).join('')}${ups.sort((p,q)=>p.t.localeCompare(q.t)).map(row).join('')}</section>`}
 setInterval(()=>document.querySelectorAll('[data-cd]').forEach(e=>e.innerHTML=cdText(+e.dataset.cd,+e.dataset.du)),30000);
