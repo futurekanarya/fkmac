@@ -391,5 +391,9 @@ h2:has(.saatc){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #ptr.don svg{animation:ptrdon .6s linear infinite}
 @keyframes ptrdon{to{transform:rotate(360deg)}}
 /* yayın linki */
-.yay .yayl{margin-top:8px;display:inline-flex;text-decoration:none}
-.today .tdy{display:block;margin:-2px 0 8px;padding:6px 10px;border-radius:10px;background:rgba(255,213,0,.12);color:var(--y,#ffd500);font-size:13px;font-weight:600;text-align:center;text-decoration:none}
+.yay .yayl{margin-left:auto;flex:none;display:inline-flex;align-items:center;font:700 12.5px Inter,sans-serif;color:var(--yel);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:7px 14px;text-decoration:none;white-space:nowrap}
+.today .tdm:has(+.tdy){border-bottom:0}
+.today .tdy{display:flex;align-items:center;justify-content:center;gap:7px;width:fit-content;margin:0 auto 10px;font:600 12.5px Inter,sans-serif;color:var(--mute);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;white-space:nowrap}
+.today .tdy i{width:15px;height:15px;flex:none;background:center/15px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3a2c2' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='6' width='18' height='12' rx='2'/%3E%3Cpath d='M8 21h8M9 3l3 3 3-3'/%3E%3C/svg%3E")}
+.today .tdy b{color:var(--ink);font-weight:700}
+.today .tdy span{color:var(--yel);font-weight:700}
