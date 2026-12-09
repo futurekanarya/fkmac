@@ -77,7 +77,7 @@ const PH={
 'Mustafa Osman Saymaz':'fb_mustafa-osman-saymaz',
 'Osman Kurumahmut':'fb_osman-kurumahmut',
 'Umut Kaya':'fb_umut-kaya',
-'Utku Efe Özkan':'fb_utku-efe-ozkan',
+'Utku Efe Özkan':'utku-efe-ozkan.jpg',
 'Kerem Güç':'fb_kerem-guc',
 'Yusuf Toğrak':'fb_yusuf-tograk',
 'Eden Ada':'fb_eden-ada',
