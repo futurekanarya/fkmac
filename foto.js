@@ -123,4 +123,5 @@ const PH={
 'Onur Kuşcu':'fb_onur-kuscu',
 'Sadullah Yiğit Kabakuşak':'fb_sadullah-yigit-kabakusak',
 'Aytüberk Dinçyürek':'aytuberk-dincyurek.jpg',
+'Aras Yuztemur':'aras-yuztemur.jpg',
 };
