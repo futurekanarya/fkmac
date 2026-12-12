@@ -428,7 +428,10 @@ const CNB=u=>{const v=typeof CN!=='undefined'&&u&&CN[u.id];return v&&Array.isArr
 const CNS=(u,v)=>u.h?v.s[0]+' - '+v.s[1]:v.s[1]+' - '+v.s[0];
 const IKNO=n=>{let r='';for(const a of (DATA.A||[]))if(a[1]===n&&a[2])r=a[2];return r};
 function ikCard(u){const k=typeof IK!=='undefined'&&IK[u.id];if(!k||!Array.isArray(k.dz))return'';const sn=n=>{const w=n.split(' ');return w.length>1?w[0][0]+'. '+w[w.length-1]:n};
-  return`<section class="card"><h2>İlk 11<span>${esc(k.k||'Instagram')}</span></h2><div class="mpitch"><i class="pbx"></i><i class="pcc"></i>${k.dz.map(r=>`<div class="prow">${r.map(n=>`<button class="pt" data-p="${esc(n)}" title="${esc(n)}"><span class="pta">${avi(n,'','av')}${(g=>g?`<i class="ptg" aria-label="${g} gol">${g>1?`<b>${g}</b>`:''}</i>`:'')(((CNB(u)||{}).g||[]).filter(x=>x[1]===n).length)}</span><span class="ptn"><em>${IKNO(n)}</em>${esc(sn(n))}</span></button>`).join('')}</div>`).join('')}</div>${k.yd?`<p class="note">Yedekler: ${esc(k.yd)}</p>`:''}</section>`}
+  const v=CNB(u)||{},G=n=>(v.g||[]).filter(x=>x[1]===n).length,K=n=>(v.k||[]).filter(x=>x[1]===n).pop(),O=n=>(v.d||[]).find(x=>x[1]===n),I=n=>(v.d||[]).find(x=>x[2]===n);
+  const pt=(n,kind)=>{const g=G(n),c=K(n),x=kind==='in'?I(n):O(n);return`<button class="pt" data-p="${esc(n)}" title="${esc(n)}"><span class="pta">${avi(n,'','av')}${g?`<i class="ptg" aria-label="${g} gol">${g>1?`<b>${g}</b>`:''}</i>`:''}${c?`<i class="ptc ${c[2]==='kırmızı'?'rcd':'yc'}" aria-label="${esc(c[2])} kart"></i>`:''}${x?`<i class="pts ${kind}">${esc(x[0])}'</i>`:''}</span><span class="ptn"><em>${IKNO(n)}</em>${esc(sn(n))}</span>${kind==='in'&&x?`<small>↔ ${esc(sn(x[1]))}</small>`:''}</button>`};
+  const ins=(v.d||[]).map(d=>d[2]);
+  return`<section class="card"><h2>İlk 11<span>${esc(k.k||'Instagram')}</span></h2><div class="mpitch"><i class="pbx"></i><i class="pcc"></i>${k.dz.map(r=>`<div class="prow">${r.map(n=>pt(n,'out')).join('')}</div>`).join('')}</div>${ins.length?`<h3 class="subh">Oyuna girenler</h3><div class="pbench">${ins.map(n=>pt(n,'in')).join('')}</div>`:''}${k.yd?`<p class="note">Yedekler: ${esc(k.yd)}</p>`:''}</section>`}
 function upHTML(u){
   const h=u.h?'Fenerbahçe':u.o,a=u.h?u.o:'Fenerbahçe',dt=pd(u.d),lig=u.uyl?'UEFA Gençlik Ligi':LIG[u.c];
   const form=allM(u.c).filter(m=>m.fb!=null).slice(-5);
@@ -446,7 +449,7 @@ function upHTML(u){
   return(`<div class="ph"><button class="back" id="bk">← Geri</button>
    <div class="uph"><span class="upm"><span class="hcat">${u.c}</span>${CL(u,'cl sm')}<span>${esc(lig)}${u.w?' · '+u.w+'. hafta':''}</span></span>
    <div class="upt"><div class="tm">${tb(h)}<b>${esc(h)}</b></div><div class="upc">${CNB(u)?`<span class="upk lv">${CNS(u,CNB(u))}</span><b class="onl">● Canlı</b>`:`<span class="upk">${esc(TT(u.d,u.t))}</span>`}<span>${GUNU[dt.getDay()]}, ${dt.getDate()} ${AYK[dt.getMonth()]}</span><small>${u.h?'İç saha':'Deplasman'}</small></div><div class="tm">${tb(a)}<b>${esc(a)}</b></div></div>
-   ${u.n?`<p class="upn">${esc(u.n)}</p>`:''}${(v=>v&&v.g&&v.g.length?`<div class="cng">${v.g.map(g=>g[1]==='rakip'?`<span class="op">${esc(g[0])}' ${esc(u.o)}</span>`:`<span><i class="ball"></i> ${esc(g[0])}' ${esc(g[1])}${g[2]?` <small>(asist: ${esc(g[2])})</small>`:''}</span>`).join('')}</div>`:'')(CNB(u))}</div></div>
+   ${u.n?`<p class="upn">${esc(u.n)}</p>`:''}${(v=>{if(!v)return'';const dk=x=>parseInt(x)||0,E=[...(v.g||[]).map(g=>[dk(g[0]),g[1]==='rakip'?`<span class="op"><i class="ball"></i> ${esc(g[0])}' ${esc(u.o)}</span>`:`<span><i class="ball"></i> ${esc(g[0])}' ${esc(g[1])}${g[2]?` <small>(asist: ${esc(g[2])})</small>`:''}</span>`]),...(v.k||[]).map(c=>[dk(c[0]),`<span class="${c[1]==='rakip'?'op':''}"><i class="${c[2]==='kırmızı'?'rcd':'yc'}"></i> ${esc(c[0])}' ${esc(c[1]==='rakip'?u.o:c[1])}</span>`]),...(v.d||[]).map(d=>[dk(d[0]),`<span class="cnd">↔ ${esc(d[0])}' ${esc(d[2])} <small>(${esc(d[1])})</small></span>`])].sort((x,y)=>x[0]-y[0]);return E.length?`<div class="cng">${E.map(e=>e[1]).join('')}</div>`:''})(CNB(u))}</div></div>
    <div class="pb">
    ${venueBox(u)}
    ${yayinCard(u.uyl?'u:'+u.o:u.id,u.uyl,u.h,false,u.d,u.o)}
