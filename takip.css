@@ -397,3 +397,9 @@ h2:has(.saatc){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .today .tdy i{width:15px;height:15px;flex:none;background:center/15px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3a2c2' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='6' width='18' height='12' rx='2'/%3E%3Cpath d='M8 21h8M9 3l3 3 3-3'/%3E%3C/svg%3E")}
 .today .tdy b{color:var(--ink);font-weight:700}
 .today .tdy span{color:var(--yel);font-weight:700}
+/* canlı skor */
+.today .tdc .sc.lv,.upk.lv{color:#fff;background:#d33a3a;border-radius:10px;padding:2px 10px}
+.upc .onl{font-size:12px}
+.cng{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:10px;font-size:13.5px;font-weight:600}
+.cng small{color:var(--mute);font-weight:500}
+.cng .op{color:var(--mute)}
