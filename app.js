@@ -473,7 +473,7 @@ function playedData(kind,id){
   const ins={},outs={};ap.forEach(a=>{if(!a.xi&&a.pl&&a.in!=null)(ins[a.in]=ins[a.in]||[]).push(a.p);if(a.out!=null&&!red.has(a.p+'|'+a.out))(outs[a.out]=outs[a.out]||[]).push(a.p)});
   const S=Object.keys(ins).map(t=>{const i=ins[t],o=outs[t]||[];return i.length===1&&o.length===1?{n:+t,pairs:[[o[0],i[0]]]}:{n:+t,grp:{i,o}}}).sort((a,b)=>a.n-b.n);
   return{m,c:m.c,uyl:0,lig:LIG[m.c],dur:(m.c==='U14'||m.c==='U15')?80:90,td:m.td,ref:m.ref,src:['TFF',`https://www.tff.org/Default.aspx?pageID=29&macId=${encodeURIComponent(m.id)}`],rep:'match|'+id,
-    G:DATA.G.filter(g=>g.m===id).map(g=>({mi:g.mi||'',n:g.n??mnum(g.mi),p:g.p,pid:g.pid,fb:g.fb,own:g.own,pen:g.k==='P',ig:g.ig})).sort((a,b)=>(a.n??999)-(b.n??999)),
+    G:DATA.G.filter(g=>g.m===id).map(g=>({mi:g.mi||'',n:g.n??mnum(g.mi),p:g.p,pid:g.pid,fb:g.fb,own:g.own,pen:g.k==='P',ig:g.ig,as:g.as||''})).sort((a,b)=>(a.n??999)-(b.n??999)),
     C,ap,S}
 }
 function showUylTable(){stack.push(['t','uyl']);openSheet(`<div class="ph"><button class="back" id="bk">← Geri</button><div class="uph"><span class="upm">${CL({uyl:1},'cl sm')}<span>UEFA Gençlik Ligi 2026/27 · lig aşaması</span></span><h3 class="rph" style="margin:0">Puan durumu</h3></div></div><div class="pb"><section class="card">${uylTable(false)}</section></div>`)}
@@ -495,7 +495,7 @@ function playedHTML(kind,id){
   const row=(n,mi,sd,body,cls='')=>`<div class="txr ${cls}">${sd==='L'?`<div class="txl">${body}</div>`:'<div></div>'}<span class="txm">${esc(mi)}'</span>${sd==='R'?`<div class="txv">${body}</div>`:'<div></div>'}</div>`;
   let htDone=false,out='';const ht=()=>{if(htDone)return'';htDone=true;const gh=G.filter(g=>g.n!=null&&g.n<=half+.5);const a=gh.filter(g=>g.fb===hm).length,b=gh.length-a;return`<div class="txs"><span>Devre arası${allT?` · ${a} - ${b}`:''}</span></div>`};
   ev.forEach(e=>{if(e.n>=half+1)out+=ht();
-    if(e.t==='g'){const g=e.g;g.fb===hm?hh++:aa++;const tags=[g.pen?'penaltı':'',g.own?'kendi kalesine':'',g.note||''].filter(Boolean).join(' · '),sc=allT?`<b class="txsc">${hh} - ${aa}</b>`:'';
+    if(e.t==='g'){const g=e.g;g.fb===hm?hh++:aa++;const tags=[g.pen?'penaltı':'',g.own?'kendi kalesine':'',g.as?'asist: '+g.as:'',g.note||''].filter(Boolean).join(' · '),sc=allT?`<b class="txsc">${hh} - ${aa}</b>`:'';
       out+=row(e.n,g.mi,side(g.fb),`<span class="txi gl" aria-label="gol"></span><span class="txb">${nm(g.pid||g.p,g.fb&&!g.own)}${sc||tags?`<small>${sc}${sc&&tags?' · ':''}${esc(tags)}</small>`:''}</span>`,'g')}
     else if(e.t==='c'){const c=e.c,red=c.k!=='sarı';out+=row(e.n,c.mi,side(c.fb),`<span class="${red?'rcd':'yc'}" aria-label="${esc(c.k)} kart"></span><span class="txb">${nm(c.p,c.fb)}<small>${red?(/ikinci|2/.test(c.k)?'ikinci sarıdan kırmızı':'kırmızı kart'):'sarı kart'}</small></span>`)}
     else{const s=e.s;const body=s.pairs?s.pairs.map(([o,i])=>`<span class="txsub"><span class="in">${nm(i,1)}</span><span class="out">${nm(o,1)}</span></span>`).join(''):`<span class="txsub"><span class="in">${s.grp.i.map(i=>nm(i,1)).join('')}</span><span class="out">${s.grp.o.map(o=>nm(o,1)).join('')}</span><small>aynı anda ${s.grp.i.length} değişiklik</small></span>`;
