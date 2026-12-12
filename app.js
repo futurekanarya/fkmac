@@ -424,6 +424,9 @@ const YAYB=(d,o)=>{const v=typeof YAY!=='undefined'&&d&&o&&YAY[d+' '+o];return A
 function yayinCard(key,uyl,h,played,d,o){const y=YAYB(d,o),ch=y?y.k:BR[key];
   return`<section class="card yay"><span class="yayi" aria-hidden="true"></span><div><b>${ch?esc(ch):played?'Yayın bilgisi yok':'Yayın bilgisi henüz açıklanmadı'}</b><small>${ch?(played?'Maç bu kanaldan canlı yayınlandı.':'Canlı yayın'):uyl&&h?'İç saha UEFA Gençlik Ligi maçlarımız FB TV’den yayınlandı.':'Akademi maçlarının yayın bilgisi genelde maç gününe yakın açıklanır.'}</small></div>${y&&y.u?`<a class="yayl" href="${esc(y.u)}" target="_blank" rel="noopener">${played?'Yayın sayfası ›':'Canlı izle ›'}</a>`:''}</section>`}
 function showUp(k){const u0=UPS[+k];if(!u0)return;if(u0.id&&!u0.uyl)return goPage({k:'m',kind:'x',id:u0.id});stack.push(['x',k]);openSheet(upHTML(u0))}
+const IKNO=n=>{let r='';for(const a of (DATA.A||[]))if(a[1]===n&&a[2])r=a[2];return r};
+function ikCard(u){const k=typeof IK!=='undefined'&&IK[u.id];if(!k||!Array.isArray(k.dz))return'';const sn=n=>{const w=n.split(' ');return w.length>1?w[0][0]+'. '+w[w.length-1]:n};
+  return`<section class="card"><h2>İlk 11<span>${esc(k.k||'Instagram')}</span></h2><div class="mpitch"><i class="pbx"></i><i class="pcc"></i>${k.dz.map(r=>`<div class="prow">${r.map(n=>`<button class="pt" data-p="${esc(n)}" title="${esc(n)}"><span class="pta">${avi(n,'','av')}</span><span class="ptn"><em>${IKNO(n)}</em>${esc(sn(n))}</span></button>`).join('')}</div>`).join('')}</div>${k.yd?`<p class="note">Yedekler: ${esc(k.yd)}</p>`:''}</section>`}
 function upHTML(u){
   const h=u.h?'Fenerbahçe':u.o,a=u.h?u.o:'Fenerbahçe',dt=pd(u.d),lig=u.uyl?'UEFA Gençlik Ligi':LIG[u.c];
   const form=allM(u.c).filter(m=>m.fb!=null).slice(-5);
@@ -445,6 +448,7 @@ function upHTML(u){
    <div class="pb">
    ${venueBox(u)}
    ${yayinCard(u.uyl?'u:'+u.o:u.id,u.uyl,u.h,false,u.d,u.o)}
+   ${ikCard(u)}
    ${formCard(form,u.o,oppForm(u.c,u.uyl,u.o),(u.uyl?'UEFA Gençlik Ligi · ':'')+'son 5 maç')}
    ${cmp}${tab}
    <section class="card"><h2>Bu sezon ${esc(u.o)} maçları<span>tüm akademi</span><button class="lnk" data-opp="${esc(u.o)}">Tümü ›</button></h2><div class="hrs">${vsHTML}</div></section>

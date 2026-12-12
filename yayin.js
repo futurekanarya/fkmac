@@ -5,4 +5,5 @@
 // Her satır virgülle biter; yeni satırı }; satırının hemen üstüne ekle. Eski satırları silmene gerek yok.
 const YAY={
 '09.12.2026 LASK':['LASK ON','https://www.lask.at/de/m/lask-on/live'],
+'12.12.2026 Başakşehir':['FB TV']
 };
