@@ -6,7 +6,7 @@ golleri değişirse, maç silinirse, oyuncu kayıtları azalırsa ya da veri dos
 import json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-IZINLI = {'data.js', 'form.js', 'uyl.js', 'kariyer.js', 'otomasyon/kisi.json', 'sitemap.xml', 'paylas.json', 'otomasyon/og.json'}
+IZINLI = {'data.js', 'form.js', 'uyl.js', 'kariyer.js', 'milli.js', 'otomasyon/kisi.json', 'sitemap.xml', 'paylas.json', 'otomasyon/og.json'}
 OG = re.compile(r'img/og/[pm]/[a-z0-9-]{1,80}\.jpg')  # paylaşım önizleme görselleri (otomasyon/sayfalar.py)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
