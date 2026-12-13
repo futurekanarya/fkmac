@@ -1,0 +1,17 @@
+name: Milli mac deneme (gecici)
+on:
+  push:
+    branches: [tema-deneme]
+    paths: ['otomasyon/milli_deneme.py']
+permissions:
+  contents: write
+jobs:
+  oku:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 otomasyon/milli_deneme.py 2316303 2335242 | tee liste.txt
+      - run: |
+          git config user.name "fkmac-bot"; git config user.email "bildirim@fkmac.com"
+          git checkout --orphan milli-ham; git rm -rq --cached .; git add -f ham liste.txt
+          git commit -qm "milli ham"; git push -qf origin milli-ham
