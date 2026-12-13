@@ -31,7 +31,9 @@ def trb(s):
         if any(ch.isdigit() for ch in x) or x in ('UEFA', 'FIFA', 'ABD'): return x
         x = x.replace('I', 'ı').replace('İ', 'i').lower()
         return (x[0].replace('i', 'İ').replace('ı', 'I').upper() + x[1:]) if x else x
-    return ' '.join(w(p) for p in s.split(' '))
+    r = ' '.join(w(p) for p in s.split(' '))
+    for a, b in (('Elıt', 'Elit'), ('Telkı', 'Telki'), ('Istrıa', 'Istria')): r = r.replace(a, b)
+    return r
 
 def _hucre(t):
     return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', t))).strip()
