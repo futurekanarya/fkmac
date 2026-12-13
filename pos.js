@@ -58,7 +58,7 @@ const POS={
 'Ömer Yiğit Tiryakigil':'DF',
 'Özgür Kıral':'DF',
 'Üveys Yasir Satık':'DF',
-'İlter Sedat Şahin':'DF',
+'İlter Sedat Şahin':'FV',
 'İnanç Kayihan':'DF',
 'Adnan Efe Fettahoğlu':'OS',
 'Ahmet Aydın':'OS',
