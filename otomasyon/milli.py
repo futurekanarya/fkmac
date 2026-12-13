@@ -26,6 +26,13 @@ def _sekme(op, url, s, ad):
     f = _gizli(s); f['__EVENTTARGET'] = TAB; f['__EVENTARGUMENT'] = TAB + '$' + ad
     return _oku(op, url, urllib.parse.urlencode(f, encoding='windows-1254').encode())
 
+def trb(s):
+    def w(x):
+        if any(ch.isdigit() for ch in x) or x in ('UEFA', 'FIFA', 'ABD'): return x
+        x = x.replace('I', 'ı').replace('İ', 'i').lower()
+        return (x[0].replace('i', 'İ').replace('ı', 'I').upper() + x[1:]) if x else x
+    return ' '.join(w(p) for p in s.split(' '))
+
 def _hucre(t):
     return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', t))).strip()
 
@@ -49,15 +56,16 @@ def oyuncu(kid):
     for c, mid in _satirlar(sm, 'grdMilliMaclar'):
         if len(c) < 6: continue
         org, ev, skor, dep, tarih, kat = c[:6]
-        M.append([tarih, kat, org.title(), ev.title(), skor, dep.title(), mid, []])
+        M.append([tarih, kat, trb(org), trb(ev), skor, trb(dep), mid, [], ev.upper(), dep.upper()])
     if not M: return []
     sg = _sekme(op, url, sm, 'goller')
     for c, _ in _satirlar(sg, 'grdGoller'):
         if len(c) < 6 or c[0].upper() != 'TÜRKİYE': continue
         dk, tip, mac, tarih = c[1], c[2], c[3].upper(), c[5]
         for m in M:
-            if m[0] == tarih and m[3].upper() in mac and m[5].upper() in mac:
+            if m[0] == tarih and m[8] in mac and m[9] in mac:
                 m[7].append(dk + (' P' if tip.startswith('P') else '')); break
+    for m in M: del m[8:]
     return M
 
 def guncelle(oyn, K, rapor, yol, bugun, max_kisi=25, gun=14):
