@@ -62,7 +62,7 @@ const POS={
 'İnanç Kayihan':'DF',
 'Adnan Efe Fettahoğlu':'OS',
 'Ahmet Aydın':'OS',
-'Ali Alpgiray Yıldız':'OS',
+'Ali Alpgiray Yıldız':'FV',
 'Ali Demirbilek':'FV',
 'Ata Gür':'OS',
 'Bartu Gacemer':'OS',
@@ -128,7 +128,7 @@ const POS={
 'Süleyman Aren Ercanlar':'DF',
 'Toprak Kök':'FV',
 'Uras Gacemer':'FV',
-'Yiğit Gülen':'FV',
+'Yiğit Gülen':'OS',
 'Yiğit Çolak':'FV',
 'Çağrı Hakan Balta':'FV',
 'Ömer Faruk Kocaman':'FV'
