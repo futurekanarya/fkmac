@@ -10,7 +10,7 @@ for kid in sys.argv[1:]:
         t=m.group(0);n=re.search(r'name="([^"]+)"',t);v=re.search(r'value="([^"]*)"',t)
         if n: f[html.unescape(n.group(1))]=html.unescape(v.group(1)) if v else ''
     T='ctl00$MPane$m_30_202_ctnr$m_30_202$OyuncuIstatistikDisplay1$RadTabStrip1'
-    f['__EVENTTARGET']=T;f['__EVENTARGUMENT']=T+'$milli'
+    f['__EVENTTARGET']=T;f['__EVENTARGUMENT']=T+'$'+os.environ.get('SEKME','goller')
     d=urllib.parse.urlencode(f,encoding='cp1254').encode()
     r=op.open(urllib.request.Request(u,data=d,headers={'User-Agent':UA,'Content-Type':'application/x-www-form-urlencoded','Referer':u,'Accept-Language':'tr-TR'}),timeout=40)
-    b=r.read();open(f'ham/milli_{kid}.html','wb').write(b);print(kid,len(b))
+    b=r.read();open(f'ham/{os.environ.get("SEKME","goller")}_{kid}.html','wb').write(b);print(kid,len(b))
