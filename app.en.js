@@ -514,7 +514,7 @@ function playedHTML(kind,id){
   // değişiklik eşleşmeleri
   const sIn={},sOut={};S.forEach(s=>{if(s.pairs)s.pairs.forEach(([o,i])=>{sIn[i]={n:s.n,w:o};sOut[o]={n:s.n,w:i}});else{s.grp.i.forEach(i=>sIn[i]={n:s.n,g:s.grp.o});s.grp.o.forEach(o=>sOut[o]={n:s.n,g:s.grp.i})}});
   // başlık golcüleri
-  const scl=fb=>{const k=[];G.filter(g=>g.fb===fb).forEach(g=>{const nm=g.p+(g.own?' (k.k.)':'');let e=k.find(x=>x.p===nm);if(!e)k.push(e={p:nm,t:[]});if(g.mi)e.t.push(g.mi+"'"+(g.pen?' P':''))});return k.map(e=>`<li>${esc(e.p)}${e.t.length?` <span>${e.t.join(', ')}</span>`:''}</li>`).join('')};
+  const scl=fb=>{const k=[];G.filter(g=>g.fb===fb).forEach(g=>{const nm=g.p+(g.own?' (k.k.)':'');let e=k.find(x=>x.p===nm);if(!e)k.push(e={p:nm,t:[],c:0});e.c++;if(g.mi)e.t.push(g.mi+"'"+(g.pen?' P':''))});return k.map(e=>`<li>${esc(e.p)}${e.t.length?` <span>${e.t.join(', ')}</span>`:e.c>1?` <span>×${e.c}</span>`:''}</li>`).join('')};
   const gL=scl(hm),gR=scl(!hm);
   // olay akışı
   const allT=G.every(g=>g.n!=null)&&m.fb!=null&&G.filter(g=>g.fb).length===m.fb&&G.filter(g=>!g.fb).length===m.op;let hh=0,aa=0;
