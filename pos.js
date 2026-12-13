@@ -13,7 +13,7 @@ const POS={
 'Serhathan Bilgili':'KL',
 'Yağız Ege Şalcı':'KL',
 'Abdou Aziz Fall':'OS',
-'Ahmet Emin Akbudak':'DF',
+'Ahmet Emin Akbudak':'OS',
 'Ahmet Eymen Sert':'DF',
 'Aras Utku Binbaş':'DF',
 'Aras Yuztemur':'DF',
