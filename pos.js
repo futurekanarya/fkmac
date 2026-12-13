@@ -125,7 +125,7 @@ const POS={
 'Salih Küçükosmanoğlu':'FV',
 'Sefa Çetinkaya':'FV',
 'Selahattin Sevim':'FV',
-'Süleyman Aren Ercanlar':'FV',
+'Süleyman Aren Ercanlar':'DF',
 'Toprak Kök':'FV',
 'Uras Gacemer':'FV',
 'Yiğit Gülen':'FV',
