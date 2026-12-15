@@ -1,4 +1,5 @@
-"""Telefon bildirimleri: maç sonucu, maç günü hatırlatması, ilk 11 ve canlı gol.
+"""Telefon bildirimleri: canlı gol, kırmızı kart, ilk 11, maç başladı, devre arası, maç sonucu, maç hatırlatması.
+canli.js: g (goller), k (kartlar), bas:1 (maç başladı), iy:[fb,op] (devre arası skoru).
 
 Aboneler sitenin /api/bildirim/liste adresinden (BILDIRIM_ANAHTAR ile) okunur, bildirim
 pywebpush + VAPID (VAPID_OZEL) ile gönderilir. Geçersiz abonelikler (404/410) silinir.
@@ -41,13 +42,13 @@ def maclar():
     L = []
     for m in D['M']:
         L.append(dict(id=m['id'], c=m['c'], d=m['d'], t=m.get('t', ''), h=m.get('h'), o=m['o'], fb=m.get('fb'), op=m.get('op'), v=m.get('v', ''),
-                      g=[f"{p} {mi}'".strip() if mi else p for _, p, mi in sorted(gol.get(m['id'], []))]))
+                      g=[p for _, p, _ in sorted(gol.get(m['id'], []))]))
     bilinen = {m['id'] for m in L}
     for m in UP:
         if m.get('id') and m['id'] not in bilinen:
             L.append(dict(id=m['id'], c=m['c'], d=m['d'], t=m.get('t', ''), h=m.get('h'), o=m['o'], fb=None, op=None, v=m.get('v', ''), g=[]))
     for m in U.get('M', []):
-        gl = [f"{x[1]} {x[0]}'" for x in m.get('g', []) if len(x) > 2 and x[2] == 1]
+        gl = [x[1] for x in m.get('g', []) if len(x) > 2 and x[2] == 1]
         L.append(dict(id=m['id'], c='UYL', d=m['d'], t=m.get('t', ''), h=m.get('h'), o=m['o'], fb=m.get('fb'), op=m.get('op'), v=m.get('v', ''), g=gl))
     return L
 
@@ -74,27 +75,52 @@ def _eslesme(m):
     return f"Fenerbahçe – {m['o']}" if m['h'] else f"{m['o']} – Fenerbahçe"
 
 
+def _dk(dk):
+    return f"{dk}' " if dk not in (None, '') else ''
+
+
+def _m(m, tur, t, b):
+    return dict(t=t, b=b, u=f"/mac/{m['id']}" if m['c'] != 'UYL' else '/', g=f"{tur}{m['id']}")
+
+
+def _isimler(L):
+    say = {}
+    for n in L:
+        say[n] = say.get(n, 0) + 1
+    return ', '.join(n + (f" ×{k}" if k > 1 else '') for n, k in say.items())
+
+
 def sonuc_mesaji(m):
-    return dict(t=f"{_ad(m)} · {_skor(m, m['fb'], m['op'])}", b=('Gol: ' + ', '.join(m['g'][:5])) if m['g'] else 'Maç sona erdi',
-                u=f"/mac/{m['id']}", g=f"s{m['id']}")
+    return _m(m, 's', f"🏁 {_skor(m, m['fb'], m['op'])}", f"{_ad(m)} · " + (_isimler(m['g']) if m['g'] else 'Maç sona erdi'))
 
 
 def gun_mesaji(m, Y, bugun=None):
-    ne = 'bugün' if bugun is None or tarih(m['d']) == bugun else m['d'][:5]
     y = Y.get(f"{m['d']} {m['o']}")
-    return dict(t=f"{_ad(m)} maçı {ne}" + (f" {m['t']}" if m['t'] else ''), b=_eslesme(m) + (f" · {y[0]}" if y else ''),
-                u=f"/mac/{m['id']}" if m['c'] != 'UYL' else '/', g=f"g{m['id']}")
+    ne = 'yaklaşıyor' if bugun is None or tarih(m['d']) == bugun else m['d'][:5]
+    return _m(m, 'h', f"⏰ {_ad(m)} maçı {ne}" + (f" · {m['t']}" if m['t'] else ''), _eslesme(m) + (f" · {y[0]}" if y else ''))
 
 
 def ilk11_mesaji(m):
-    return dict(t=f"{_ad(m)} · İlk 11 belli oldu", b=_eslesme(m), u=f"/mac/{m['id']}", g=f"i{m['id']}")
+    return _m(m, 'i', f"📋 {_ad(m)} ilk 11 belli oldu", _eslesme(m))
+
+
+def basla_mesaji(m):
+    return _m(m, 'b', f"▶️ {_ad(m)} maçı başladı", _eslesme(m))
+
+
+def devre_mesaji(m, fb, op):
+    return _m(m, 'd', f"⏸️ Devre arası · {_skor(m, fb, op)}", _ad(m))
 
 
 def gol_mesaji(m, dk, golcu, asist, fb, op):
-    dk = f" {dk}'" if dk else ''
     if str(golcu).lower() == 'rakip':
-        return dict(t=f"{_ad(m)} · {_skor(m, fb, op)}", b=f"{m['o']} golü{dk}", u=f"/mac/{m['id']}", g=f"c{m['id']}")
-    return dict(t=f"GOL! {_ad(m)} · {_skor(m, fb, op)}", b=f"{golcu}{dk}" + (f" · Asist: {asist}" if asist else ''), u=f"/mac/{m['id']}", g=f"c{m['id']}")
+        return _m(m, 'c', _skor(m, fb, op), f"{_dk(dk)}{m['o']} golü · {_ad(m)}")
+    return _m(m, 'c', f"⚽ GOL! {_skor(m, fb, op)}", f"{_dk(dk)}{golcu}" + (f" ({asist})" if asist else '') + f" · {_ad(m)}")
+
+
+def kart_mesaji(m, dk, oyuncu, fb, op):
+    kim = m['o'] if str(oyuncu).lower() == 'rakip' else oyuncu
+    return _m(m, 'k', f"🟥 Kırmızı kart: {kim}", f"{_dk(dk)}{_skor(m, fb, op)} · {_ad(m)}")
 
 
 def canli_goller(cn):
@@ -157,8 +183,10 @@ def main():
             gl = [g for g in G if g['m'] == m['id'] and g.get('fb') and not g.get('own')]
             if m['c'] != 'UYL' and gl and any(g.get('as') for g in gl):
                 g = sorted(gl, key=lambda g: g.get('n') or 0)[0]
-                gonder.insert(0, ('ilk11', m['c'], ilk11_mesaji(m)))
-                gonder.insert(1, ('gol', m['c'], gol_mesaji(m, g.get('mi'), g['p'], g.get('as', ''), 1, 0)))
+                gonder[0:0] = [('ilk11', m['c'], ilk11_mesaji(m)), ('basla', m['c'], basla_mesaji(m)),
+                               ('gol', m['c'], gol_mesaji(m, g.get('mi'), g['p'], g.get('as', ''), 1, 0)), ('devre', m['c'], devre_mesaji(m, 1, 0)),
+                               ('gol', m['c'], gol_mesaji(m, 63, 'rakip', '', 1, 1)),
+                               ('kart', m['c'], kart_mesaji(m, 71, 'rakip', 1, 1))]
                 break
     else:
         if durum is None:
@@ -180,7 +208,8 @@ def main():
     if not a.test and not a.ornek and durum is not None:
         IK, CN = js('ilk11.js', 'IK'), js('canli.js', 'CN')
         mac = {m['id']: m for m in L}
-        durum.setdefault('ilk11', []); durum.setdefault('gol', {})
+        for k in ('ilk11', 'basla', 'devre'): durum.setdefault(k, [])
+        durum.setdefault('gol', {}); durum.setdefault('kart', {})
         for mid in IK:
             if mid in mac and mid not in durum['ilk11']:
                 durum['ilk11'].append(mid)
@@ -194,6 +223,20 @@ def main():
                 for dk, golcu, asist, fb, op in gl[once:]:
                     gonder.append(('gol', mac[mid]['c'], gol_mesaji(mac[mid], dk, golcu, asist, fb, op)))
             durum['gol'][mid] = len(gl)
+            bugunku = not ilk_kez and tarih(mac[mid]['d']) == bugun
+            fb, op = (gl[-1][3], gl[-1][4]) if gl else (0, 0)
+            if cn.get('bas') and mid not in durum['basla']:
+                durum['basla'].append(mid)
+                if bugunku and not gl: gonder.append(('basla', mac[mid]['c'], basla_mesaji(mac[mid])))
+            if cn.get('iy') and mid not in durum['devre']:
+                durum['devre'].append(mid)
+                if bugunku: gonder.append(('devre', mac[mid]['c'], devre_mesaji(mac[mid], *cn['iy'])))
+            kl = [x for x in cn.get('k', []) if len(x) > 2 and 'kırmızı' in str(x[2]).lower()]
+            once = durum['kart'].get(mid, 0)
+            if bugunku:
+                for x in kl[once:]:
+                    gonder.append(('kart', mac[mid]['c'], kart_mesaji(mac[mid], x[0], x[1], fb, op)))
+            durum['kart'][mid] = len(kl)
 
     for tur, c, msj in gonder:
         print(f"[{tur}] {c or '-'} | {msj['t']} | {msj['b']}")
@@ -227,6 +270,7 @@ def main():
         print(f'{n} bildirim gönderildi, {len(olu)} geçersiz abonelik silindi')
     if durum is not None and not a.test and not a.ornek and not a.kuru:
         durum['sonuc'] = durum['sonuc'][-400:]; durum['gun'] = durum['gun'][-400:]; durum['ilk11'] = durum.get('ilk11', [])[-400:]
+        for k in ('basla', 'devre'): durum[k] = durum.get(k, [])[-400:]
         json.dump(durum, open(DURUM, 'w', encoding='utf-8'), ensure_ascii=False)
 
 

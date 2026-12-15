@@ -100,3 +100,17 @@ Gol olunca skor, golcü ve asist	Score, scorer and assist as it happens	∅	∅	
 Maç öncesi kadro açıklanınca	When the starting XI is announced	∅	∅	∅
 Takip ettiğin oyuncular için bildirimler sırada. Canlı gol ve ilk 11, maç sırasında bilgiler bize ulaştıkça gönderilir.	Followed-player notifications are coming next. Live goals and line-ups are sent as the information reaches us.	∅	∅	∅
 Seçtiğin takımların canlı golleri, ilk 11'i, maç sonucu ve maç günü hatırlatması telefonuna gelsin.	Get live goals, line-ups, results and match-day reminders for the teams you pick.	∅	∅	∅
+⚽ Gol	⚽ Goal	∅	∅	∅
+Skor, golcü ve asist	Score, scorer and assist	∅	∅	∅
+🟥 Kırmızı kart	🟥 Red card	∅	∅	∅
+📋 İlk 11	📋 Line-up	∅	∅	∅
+Kadro açıklanınca	When the starting XI is out	∅	∅	∅
+▶️ Maç başladı	▶️ Kick-off	∅	∅	∅
+⏸️ Devre arası	⏸️ Half-time	∅	∅	∅
+İlk yarı skoru	First-half score	∅	∅	∅
+🏁 Maç sonucu	🏁 Full time	∅	∅	∅
+Skor ve golcüler	Score and scorers	∅	∅	∅
+⏰ Maç hatırlatması	⏰ Match reminder	∅	∅	∅
+Maçtan yaklaşık 1 saat önce	About 1 hour before kick-off	∅	∅	∅
+Maç anındaki bildirimler bilgiler bize ulaştıkça gönderilir. Takip ettiğin oyuncular için bildirimler sırada.	In-match alerts are sent as the information reaches us. Followed-player alerts are coming next.	∅	∅	∅
+Seçtiğin takımların golleri, ilk 11'i, skorları ve maç hatırlatmaları telefonuna gelsin.	Get goals, line-ups, scores and match reminders for the teams you pick.	∅	∅	∅
