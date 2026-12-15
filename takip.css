@@ -405,8 +405,8 @@ h2:has(.saatc){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cng .op{color:var(--mute)}
 .cng .cnd{color:var(--mute)}.cng .yc,.cng .rcd{display:inline-block;width:9px;height:12px;border-radius:2px;vertical-align:-1px}
 /* yenilikler */
-.yph{padding-top:0!important}
-.yhd{margin:-2px -2px 16px;padding:22px 20px 18px;border-radius:20px;background:linear-gradient(135deg,#ffd23f,#f5a300);color:#0a1356;text-align:center;animation:ypop .5s cubic-bezier(.2,1.4,.4,1)}
+.yph{padding-top:18px!important}
+.yhd{margin:0 0 16px;padding:22px 20px 18px;border-radius:20px;background:linear-gradient(135deg,#ffd23f,#f5a300);color:#0a1356;text-align:center;animation:ypop .5s cubic-bezier(.2,1.4,.4,1)}
 .yhd h3{margin:10px 0 4px;font-size:23px;line-height:1.15;font-weight:800}
 .yph .yhd p{margin:0;font-size:14px;font-weight:600;color:#0a1356;opacity:.8}
 .yph .yhd h3{color:#0a1356}
