@@ -10,3 +10,4 @@ jd=lambda x:json.dumps(x,ensure_ascii=False,separators=(',',':'))
 head=s[:s.index('const MIL={')]
 open('milli.js','w',encoding='utf-8').write(head+'const MIL={\n'+',\n'.join(f'{jd(n)}:{jd(L[n])}' for n in sorted(L))+'\n};\n')
 # 2
+# 3

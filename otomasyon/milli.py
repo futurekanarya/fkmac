@@ -59,9 +59,15 @@ def _tum(op, url, s, grid):
         m = re.search(r'(\d+) / (\d+), Toplam', t)
         nx = re.search(r'__doPostBack\(&#39;([^&]*' + grid + r'[^&]*)&#39;,&#39;&#39;\)">\) Sonraki', t)
         if not m or not nx or int(m.group(1)) >= int(m.group(2)): break
+        seen = {(tuple(c), m_) for c, m_ in rows}
         f = _gizli(s); f['__EVENTTARGET'] = html.unescape(nx.group(1)); f['__EVENTARGUMENT'] = ''
-        s = _oku(op, url, urllib.parse.urlencode(f, encoding='windows-1254').encode())
-        rows += _satirlar(s, grid)
+        yeni = []
+        for _deneme in range(3):
+            s2 = _oku(op, url, urllib.parse.urlencode(f, encoding='windows-1254').encode())
+            yeni = [r for r in _satirlar(s2, grid) if (tuple(r[0]), r[1]) not in seen]
+            if yeni: break
+        if not yeni: raise RuntimeError(grid + ' sonraki sayfa okunamadı')
+        s = s2; rows += yeni
     return rows, s
 
 def oyuncu(kid):
