@@ -123,3 +123,6 @@ Profil sahiplerinin oylarıyla seçildi.	Chosen by votes from profile holders.	�
 Oylama kapandı.	Voting is closed.	∅	∅	∅
 Oy kaydedilemedi, tekrar dener misin?	Couldn't save your vote, please try again.	∅	∅	∅
 <b>Maçın oyuncusu oylaması</b> profil gerektirir. Verdiğin oy, profilinin kullanıcı adıyla birlikte saklanır ve site yöneticisi tarafından görülebilir; ziyaretçilere yalnızca kazanan gösterilir.	<b>Player-of-the-match voting</b> requires a profile. Your vote is stored with your profile username and can be seen by the site admin; visitors only see the winner.	∅	∅	∅
+Gol yemeden biten maç	Clean sheets	∅	∅	∅
+tamamını oynadığı maçlar	full matches played	∅	∅	∅
+Maç başına yenen gol	Goals conceded per match	∅	∅	∅
