@@ -15,5 +15,5 @@ jobs:
       - run: |
           git config user.name "fkmac-bot"; git config user.email "bildirim@fkmac.com"
           mkdir -p o; cp milli.js liste.txt o/
-          git checkout --orphan milli-ham; git rm -rq --cached .; git add -f o
+          git checkout --orphan milli-ham; git rm -rqf --cached .; git add -f o
           git commit -qm "m25"; git push -qf origin milli-ham
