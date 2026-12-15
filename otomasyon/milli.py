@@ -49,19 +49,36 @@ def _satirlar(s, grid):
         out.append(([_hucre(x) for x in tds], mid.group(1) if mid else ''))
     return out
 
+def _tum(op, url, s, grid):
+    """Izgaranın bütün sayfalarındaki satırlar (TFF 25 satırda bir sayfalıyor)."""
+    rows = _satirlar(s, grid)
+    for _ in range(12):
+        i = s.find(grid + '_ctl01')
+        if i < 0: break
+        t = s[i:s.find('</table>', i)]
+        m = re.search(r'(\d+) / (\d+), Toplam', t)
+        nx = re.search(r'__doPostBack\(&#39;([^&]*' + grid + r'[^&]*)&#39;,&#39;&#39;\)">\) Sonraki', t)
+        if not m or not nx or int(m.group(1)) >= int(m.group(2)): break
+        f = _gizli(s); f['__EVENTTARGET'] = html.unescape(nx.group(1)); f['__EVENTARGUMENT'] = ''
+        s = _oku(op, url, urllib.parse.urlencode(f, encoding='windows-1254').encode())
+        rows += _satirlar(s, grid)
+    return rows, s
+
 def oyuncu(kid):
     url = f'https://www.tff.org/Default.aspx?pageId=30&kisiId={kid}'
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     s0 = _oku(op, url)
     sm = _sekme(op, url, s0, 'milli')
     M = []
-    for c, mid in _satirlar(sm, 'grdMilliMaclar'):
+    rows, sm2 = _tum(op, url, sm, 'grdMilliMaclar')
+    for c, mid in rows:
         if len(c) < 6: continue
         org, ev, skor, dep, tarih, kat = c[:6]
         M.append([tarih, kat, trb(org), trb(ev), skor, trb(dep), mid, [], ev.upper(), dep.upper()])
     if not M: return []
-    sg = _sekme(op, url, sm, 'goller')
-    for c, _ in _satirlar(sg, 'grdGoller'):
+    sg = _sekme(op, url, sm2, 'goller')
+    grows, _ = _tum(op, url, sg, 'grdGoller')
+    for c, _ in grows:
         if len(c) < 6 or c[0].upper() != 'TÜRKİYE': continue
         dk, tip, mac, tarih = c[1], c[2], c[3].upper(), c[5]
         for m in M:
