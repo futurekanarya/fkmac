@@ -475,3 +475,14 @@ section.card{scroll-margin-top:78px}
 #tabs{position:relative}
 #tabs .tbar{position:absolute;left:0;bottom:0;height:3px;border-radius:3px;background:#FDB91E;pointer-events:none;transition:transform .32s cubic-bezier(.3,.9,.3,1),width .32s cubic-bezier(.3,.9,.3,1)}
 #tabs.hb .tab.on{border-color:transparent}
+/* Maçın oyuncusu */
+.motm h2 .motk{font-size:12px;font-weight:600;color:var(--mute);margin-left:8px}
+.motg,.motw{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.motc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:600 12.5px Inter,sans-serif;cursor:pointer;text-align:center}
+.motc .av{width:48px;height:48px;font-size:15px}
+.motc.on{border-color:var(--yel);background:rgba(253,185,30,.14)}
+.motc.on span{color:var(--yel)}
+.motw .motc{max-width:140px}
+.oyr{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.oyr.k small{color:var(--mute);font-size:12px;flex:none}.oyr.k span{flex:1;color:var(--mute)}
+details summary{cursor:pointer;color:var(--yel);font-weight:700;font-size:14px;padding:6px 0}
