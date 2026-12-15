@@ -95,3 +95,8 @@ Bildirimler kapatıldı.	Notifications turned off.	∅	∅	∅
 Bildirim ayarları	Notification settings	∅	∅	∅
 Seçtiğin takımların maç sonucu ve maç günü hatırlatması telefonuna gelsin.	Get match results and match-day reminders for the teams you pick.	∅	∅	∅
 <b>Telefon bildirimleri</b> isteğe bağlıdır ve hesap gerektirmez. Açarsan sadece tarayıcının verdiği <b>bildirim adresi</b> ve seçimlerin (takımlar, bildirim türleri, sessiz saatler) saklanır; adın ya da hesabınla bağlantısı yoktur. "Bildirimleri kapat" dediğin anda silinir.	<b>Phone notifications</b> are optional and need no account. If you turn them on, only the <b>notification address</b> your browser gives and your choices (teams, types, quiet hours) are stored, with no link to your name or account. They are deleted the moment you turn notifications off.	∅	∅	∅
+Canlı gol	Live goals	∅	∅	∅
+Gol olunca skor, golcü ve asist	Score, scorer and assist as it happens	∅	∅	∅
+Maç öncesi kadro açıklanınca	When the starting XI is announced	∅	∅	∅
+Takip ettiğin oyuncular için bildirimler sırada. Canlı gol ve ilk 11, maç sırasında bilgiler bize ulaştıkça gönderilir.	Followed-player notifications are coming next. Live goals and line-ups are sent as the information reaches us.	∅	∅	∅
+Seçtiğin takımların canlı golleri, ilk 11'i, maç sonucu ve maç günü hatırlatması telefonuna gelsin.	Get live goals, line-ups, results and match-day reminders for the teams you pick.	∅	∅	∅

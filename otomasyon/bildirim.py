@@ -1,4 +1,4 @@
-"""Telefon bildirimleri (1. aşama): maç sonucu + maç günü hatırlatması.
+"""Telefon bildirimleri: maç sonucu, maç günü hatırlatması, ilk 11 ve canlı gol.
 
 Aboneler sitenin /api/bildirim/liste adresinden (BILDIRIM_ANAHTAR ile) okunur, bildirim
 pywebpush + VAPID (VAPID_OZEL) ile gönderilir. Geçersiz abonelikler (404/410) silinir.
@@ -87,6 +87,34 @@ def gun_mesaji(m, Y, bugun=None):
     return dict(t=f"{TAKIM_AD.get(m['c'], m['c'])} · {ne}", b=' · '.join(parca), u=f"/mac/{m['id']}" if m['c'] != 'UYL' else '/', g=f"g{m['id']}")
 
 
+def ilk11_mesaji(m):
+    ev, dep = ('Fenerbahçe', m['o']) if m['h'] else (m['o'], 'Fenerbahçe')
+    b = f"{ev} – {dep}" + (f" · {m['t']}" if m['t'] else '') + " · Kadroyu gör"
+    return dict(t=f"{TAKIM_AD.get(m['c'], m['c'])} · İlk 11 belli oldu", b=b, u=f"/mac/{m['id']}", g=f"i{m['id']}")
+
+
+def gol_mesaji(m, dk, golcu, asist, fb, op):
+    ev, dep = ('Fenerbahçe', m['o']) if m['h'] else (m['o'], 'Fenerbahçe')
+    se, sd = (fb, op) if m['h'] else (op, fb)
+    skor = f"{ev} {se}–{sd} {dep}"
+    dk = f"{dk}' " if dk else ''
+    if golcu.lower() == 'rakip':
+        return dict(t=f"{TAKIM_AD.get(m['c'], m['c'])} · {m['o']} golü", b=f"{dk}{skor}".strip(), u=f"/mac/{m['id']}", g=f"c{m['id']}")
+    return dict(t=f"GOL! {TAKIM_AD.get(m['c'], m['c'])} · {skor}", b=f"{dk}{golcu}" + (f" · Asist: {asist}" if asist else ''), u=f"/mac/{m['id']}", g=f"c{m['id']}")
+
+
+def canli_goller(cn):
+    """canli.js gol listesinden sırayla (dk, golcü, asist, fb, op) — skor gol anındaki skor"""
+    fb = op = 0; L = []
+    for x in cn.get('g', []):
+        dk, golcu = (x[0] if len(x) > 0 else ''), (x[1] if len(x) > 1 else '')
+        asist = x[2] if len(x) > 2 else ''
+        if str(golcu).lower() == 'rakip': op += 1
+        else: fb += 1
+        L.append((dk, golcu, asist, fb, op))
+    return L
+
+
 def sessiz(p, saat):
     s = p.get('s')
     if not s:
@@ -118,6 +146,7 @@ def main():
     L = maclar()
     Y = yayin()
     durum = json.load(open(DURUM, encoding='utf-8')) if os.path.exists(DURUM) else None
+    ilk_kez = durum is None
     gonder = []  # (tür, takım, mesaj)
     if a.test:
         gonder.append(('test', None, dict(t='FK Maç Merkezi', b='Test bildirimi: bildirimler bu telefonda çalışıyor ✓', u='/', g='test')))
@@ -128,6 +157,15 @@ def main():
             m = bitti[-1]; gonder.append(('sonuc', m['c'], sonuc_mesaji(m)))
         if gelen:
             m = gelen[0]; gonder.append(('gun', m['c'], gun_mesaji(m, Y, bugun)))
+        # ilk 11 ve canlı gol örneği: ilk 11'i ve asistli golü olan son maç
+        G = js('data.js', 'DATA').get('G', [])
+        for m in reversed(bitti):
+            gl = [g for g in G if g['m'] == m['id'] and g.get('fb') and not g.get('own')]
+            if m['c'] != 'UYL' and gl and any(g.get('as') for g in gl):
+                g = sorted(gl, key=lambda g: g.get('n') or 0)[0]
+                gonder.insert(0, ('ilk11', m['c'], ilk11_mesaji(m)))
+                gonder.insert(1, ('gol', m['c'], gol_mesaji(m, g.get('mi'), g['p'], g.get('as', ''), 1, 0)))
+                break
     else:
         if durum is None:
             durum = dict(sonuc=[m['id'] for m in L if m['fb'] is not None], gun=[m['id'] for m in L if tarih(m['d']) <= bugun])
@@ -144,6 +182,24 @@ def main():
                     if not bas or bas > saat * 60 + simdi.minute + 30:
                         gonder.append(('gun', m['c'], gun_mesaji(m, Y)))
                     durum['gun'].append(m['id'])
+
+    if not a.test and not a.ornek and durum is not None:
+        IK, CN = js('ilk11.js', 'IK'), js('canli.js', 'CN')
+        mac = {m['id']: m for m in L}
+        durum.setdefault('ilk11', []); durum.setdefault('gol', {})
+        for mid in IK:
+            if mid in mac and mid not in durum['ilk11']:
+                durum['ilk11'].append(mid)
+                if not ilk_kez and (tarih(mac[mid]['d']) - bugun).days in (0, 1):
+                    gonder.append(('ilk11', mac[mid]['c'], ilk11_mesaji(mac[mid])))
+        for mid, cn in CN.items():
+            if mid not in mac:
+                continue
+            gl = canli_goller(cn); once = durum['gol'].get(mid, 0)
+            if not ilk_kez and tarih(mac[mid]['d']) == bugun:
+                for dk, golcu, asist, fb, op in gl[once:]:
+                    gonder.append(('gol', mac[mid]['c'], gol_mesaji(mac[mid], dk, golcu, asist, fb, op)))
+            durum['gol'][mid] = len(gl)
 
     for tur, c, msj in gonder:
         print(f"[{tur}] {c or '-'} | {msj['t']} | {msj['b']}")
@@ -176,7 +232,7 @@ def main():
             istek(a.api, 'sil', anahtar, {'ids': sorted(olu)})
         print(f'{n} bildirim gönderildi, {len(olu)} geçersiz abonelik silindi')
     if durum is not None and not a.test and not a.ornek and not a.kuru:
-        durum['sonuc'] = durum['sonuc'][-400:]; durum['gun'] = durum['gun'][-400:]
+        durum['sonuc'] = durum['sonuc'][-400:]; durum['gun'] = durum['gun'][-400:]; durum['ilk11'] = durum.get('ilk11', [])[-400:]
         json.dump(durum, open(DURUM, 'w', encoding='utf-8'), ensure_ascii=False)
 
 
