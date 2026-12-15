@@ -418,3 +418,4 @@ ul.yeni span{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 .pmt .mvs.ml{display:inline-grid;grid-template-columns:20px 112px 58px;align-items:center;column-gap:8px;justify-items:start}
 .pmt .mvs.ml .mop{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:112px}
 .pmt .mvs.ml .sc{justify-self:stretch;text-align:center}
+.pmt .mvs.mh>span:last-child{justify-self:stretch;text-align:center}
