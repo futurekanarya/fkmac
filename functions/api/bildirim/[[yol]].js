@@ -1,7 +1,7 @@
 // FK Maç Merkezi · bildirim aboneliği (Cloudflare Pages Functions + D1)
 // Saklanan: tarayıcının bildirim adresi (endpoint + şifreleme anahtarları) ve seçimler
 // (takımlar, bildirim türleri, sessiz saatler). Ad, e-posta, hesap bağlantısı YOK.
-// Bağlama: D1 "DB". Değişken: BILDIRIM_ANAHTAR (yalnızca otomasyonun liste/silme istekleri için).
+// Bağlama: D1 "DB". Otomasyonun liste/silme istekleri x-anahtar başlığıyla (özeti aşağıda).
 
 const json = (o, s = 200) => new Response(JSON.stringify(o), {
   status: s,
@@ -46,7 +46,13 @@ const ayniKaynak = (req) => {
   if (!o) return false;
   try { return new URL(o).host === new URL(req.url).host; } catch { return false; }
 };
-const anahtarOk = (req, env) => !!env.BILDIRIM_ANAHTAR && req.headers.get("x-anahtar") === env.BILDIRIM_ANAHTAR;
+// Otomasyon anahtarının SHA-256 özeti (anahtarın kendisi yalnızca GitHub'ın gizli değerlerinde durur).
+const ANAHTAR_OZET = "130dff65c54c0f0aca3b7346ceafdf08d82aa8e15cf74b6964327b455c108703";
+const anahtarOk = async (req, env) => {
+  const a = req.headers.get("x-anahtar") || "";
+  if (a.length < 20) return false;
+  return (env.BILDIRIM_ANAHTAR && a === env.BILDIRIM_ANAHTAR) || (await sha(a)) === ANAHTAR_OZET;
+};
 
 export async function onRequest({ request: req, env, params }) {
   if (!env.DB) return hata("veritabani-yok", 503);
@@ -57,12 +63,12 @@ export async function onRequest({ request: req, env, params }) {
 
   // Otomasyon: aboneleri listele / geçersizleri sil
   if (yol === "liste" && m === "GET") {
-    if (!anahtarOk(req, env)) return hata("yetki", 403);
+    if (!(await anahtarOk(req, env))) return hata("yetki", 403);
     const r = await db.prepare("SELECT id, sub, prefs FROM bildirim").all();
     return json({ ok: true, aboneler: (r.results || []).map((x) => ({ id: x.id, sub: JSON.parse(x.sub), p: JSON.parse(x.prefs) })) });
   }
   if (yol === "sil" && m === "POST") {
-    if (!anahtarOk(req, env)) return hata("yetki", 403);
+    if (!(await anahtarOk(req, env))) return hata("yetki", 403);
     const b = await req.json().catch(() => ({}));
     const ids = Array.isArray(b.ids) ? b.ids.filter((x) => typeof x === "string").slice(0, 500) : [];
     if (ids.length) await db.batch(ids.map((id) => db.prepare("DELETE FROM bildirim WHERE id=?").bind(id)));
