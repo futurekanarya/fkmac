@@ -12,7 +12,7 @@ Kullanım:
   --api https://tema-deneme.fkmac.pages.dev     # hangi sitenin abonelerine (varsayılan fkmac.com)
   --kuru                                        # göndermeden ne gideceğini yazdır
 """
-import argparse, datetime as dt, json, os, subprocess, sys, urllib.request
+import argparse, datetime as dt, json, os, subprocess, sys, urllib.error, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DURUM = os.path.join(ROOT, 'otomasyon', 'bildirim-durum.json')
@@ -98,7 +98,10 @@ def sessiz(p, saat):
 def istek(api, yol, anahtar, veri=None):
     r = urllib.request.Request(api + '/api/bildirim/' + yol, data=json.dumps(veri).encode() if veri is not None else None,
                                headers={'x-anahtar': anahtar, 'content-type': 'application/json', 'User-Agent': 'fkmac-bot'})
-    return json.loads(urllib.request.urlopen(r, timeout=30).read().decode())
+    try:
+        return json.loads(urllib.request.urlopen(r, timeout=30).read().decode())
+    except urllib.error.HTTPError as e:
+        sys.exit(f'Site isteği reddetti: {e.code} {e.read()[:200].decode(errors="replace")}')
 
 
 def main():
