@@ -283,7 +283,7 @@ function report(ctx){
     }catch(err){sb.disabled=false;sb.innerHTML='<span aria-hidden="true">↑</span> Tekrar dene';msg.className='rpst err';msg.innerHTML=`Gönderilemedi. <a class="lnk" href="mailto:${MAILTO}?subject=${encodeURIComponent('FK Maç Merkezi · '+data.tur)}&body=${encodeURIComponent(mesaj+'\n\nSayfa: '+location.href)}">E-posta ile gönder</a>`}
   }
 }
-function render(){if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&render.ready){const vt=document.startViewTransition(()=>_render());vt.ready.catch(()=>{});vt.finished.catch(()=>{});vt.updateCallbackDone.catch(()=>{});return vt}_render()}
+function render(){if(document.startViewTransition&&!render.noVT&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&render.ready){const vt=document.startViewTransition(()=>_render());vt.ready.catch(()=>{});vt.finished.catch(()=>{});vt.updateCallbackDone.catch(()=>{});return vt}_render()}
 
 /* ===== Takip: oyuncu / takım / lig (bu cihazda saklanır) ===== */
 const FKEY='fk_takip_v1';
@@ -955,8 +955,17 @@ function yeniAc(){try{localStorage.setItem('fk_yeni',YSUR)}catch(e){}
 function yeniGoster(d){let ys=null;try{ys=localStorage.getItem('fk_yeni')}catch(e){return}if(ys===YSUR)return;setTimeout(()=>{if(document.querySelector('dialog[open]')||document.getElementById('tur'))return;yeniAc()},d||700)}
 /* Hareket: sekme işareti, kayma yönü, büyüyen maç kartı, sayı sayacı, canlı skor, yükleme iskeleti. Hareketi azalt açıksa hepsi kapalı. */
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches,HT=document.documentElement;
-function yonRender(d,k){if(RM()||!document.startViewTransition)return render();HT.dataset.yon=d>0?'ileri':'geri';HT.dataset.yk=k;const vt=render(),c=()=>{delete HT.dataset.yon;delete HT.dataset.yk};if(vt&&vt.finished)vt.finished.then(c,c);else c()}
-function kartAc(el){if(RM()||!document.startViewTransition)return;el.style.viewTransitionName='mkart';HT.dataset.mk='1';setTimeout(()=>{delete HT.dataset.mk;el.style.viewTransitionName=''},900)}
+function giris(el,d){if(!el||RM()||!el.animate)return;el.animate([{opacity:0,transform:`translateX(${d*22}px)`},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'})}
+function yonRender(d,k){render.noVT=1;try{render()}finally{render.noVT=0}giris(k==='hafta'?document.querySelector('.hwk'):document.getElementById('view'),d)}
+function sayfaYon(d){if(RM())return;render.noVT=1;requestAnimationFrame(()=>{render.noVT=0;giris(document.getElementById('view'),d)})}
+const kartAc=()=>sayfaYon(1);
+document.addEventListener('click',e=>{if(e.target.closest('[data-pback],#bk'))sayfaYon(-1);else if(e.target.closest('#view [data-p],#res [data-p]'))sayfaYon(1)},true);
+let tbX=null,tbW=null;
+function tabBar(){const T=document.getElementById('tabs');if(!T)return;const on=T.querySelector('.tab.on');if(!on||!on.offsetWidth){tbX=null;return}
+  let b=T.querySelector('.tbar');if(!b){b=document.createElement('span');b.className='tbar';b.setAttribute('aria-hidden','true');T.appendChild(b)}T.classList.add('hb');
+  const x=on.offsetLeft,w=on.offsetWidth;if(tbX!=null&&!RM()&&(tbX!==x||tbW!==w)){b.style.transition='none';b.style.transform=`translateX(${tbX}px)`;b.style.width=tbW+'px';void b.offsetWidth;b.style.transition=''}
+  b.style.transform=`translateX(${x}px)`;b.style.width=w+'px';tbX=x;tbW=w}
+{const T=document.getElementById('tabs');if(T){new MutationObserver(m=>{if(m.some(r=>[...r.addedNodes].some(n=>n.classList&&n.classList.contains('tab'))))tabBar()}).observe(T,{childList:true});tabBar();addEventListener('resize',tabBar)}}
 function segPill(sg){const on=sg.querySelector('.on');if(!on||!on.offsetWidth)return;sg.style.setProperty('--px',on.offsetLeft+'px');sg.style.setProperty('--pw',on.offsetWidth+'px');sg.classList.add('hz')}
 const sayIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;sayIO.unobserve(e.target);const el=e.target,son=+el.dataset.say,t0=performance.now(),D=Math.min(900,350+son*12);
   const f=t=>{const p=Math.min(1,(t-t0)/D),v=Math.round(son*(1-Math.pow(1-p,3)));el.textContent=String(v);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}),{threshold:.4}):null;
