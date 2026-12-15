@@ -454,3 +454,34 @@ section.card{scroll-margin-top:78px}
 .bkap{margin-top:10px;color:var(--mute)}
 .bsa[hidden]{display:none}
 .hsc .steps{margin:0 0 14px}
+/* Hareket */
+@media (prefers-reduced-motion:no-preference){
+ button,a.cat,.tab,.hm,.pc,a.btn,.btn{transition:scale .14s cubic-bezier(.2,.8,.2,1)}
+ button:active:not(:disabled),a.cat:active,.tab:active,a.btn:active{scale:.96}
+ .hm:active,.pc:active{scale:.98}
+ .pseg{position:relative;isolation:isolate}
+ .pseg.hz::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:var(--px);width:var(--pw);border-radius:999px;background:var(--yel);transition:left .28s cubic-bezier(.3,.9,.3,1),width .28s cubic-bezier(.3,.9,.3,1)}
+ .pseg.hz button.on{background:transparent}
+ .pseg button{transition:color .2s,scale .14s}
+ .tab.on{view-transition-name:sekmeon}
+ #cats .cat.on{view-transition-name:katon}
+ ::view-transition-group(sekmeon),::view-transition-group(katon){animation-duration:.3s;animation-timing-function:cubic-bezier(.3,.9,.3,1)}
+ html[data-yon=ileri]{--yd:1}html[data-yon=geri]{--yd:-1}
+ html[data-yk=hafta] .hwk{view-transition-name:hafta}
+ html[data-yk=sekme] #view{view-transition-name:icerik}
+ ::view-transition-old(hafta),::view-transition-old(icerik){animation:.24s cubic-bezier(.4,0,.2,1) both fkvtOut}
+ ::view-transition-new(hafta),::view-transition-new(icerik){animation:.28s cubic-bezier(.2,.8,.2,1) both fkvtIn}
+ html[data-mk] .uph{view-transition-name:mkart}
+ ::view-transition-group(mkart){animation-duration:.38s;animation-timing-function:cubic-bezier(.3,.9,.25,1)}
+ ::view-transition-old(mkart),::view-transition-new(mkart){height:100%;object-fit:cover;object-position:top}
+ .lvflip{display:inline-block;animation:fkflip .7s cubic-bezier(.3,1.4,.4,1)}
+ .ph img:not(.yk),.isk i{background:linear-gradient(100deg,rgba(255,255,255,.05) 30%,rgba(255,255,255,.14) 50%,rgba(255,255,255,.05) 70%) 0 0/300% 100%;animation:fkisk 1.3s linear infinite}
+}
+@keyframes fkvtOut{to{transform:translateX(calc(var(--yd,1)*-36px));opacity:0}}
+@keyframes fkvtIn{from{transform:translateX(calc(var(--yd,1)*36px));opacity:0}}
+@keyframes fkflip{0%{transform:rotateX(90deg) scale(.8);color:var(--yel)}60%{transform:rotateX(0) scale(1.18);color:var(--yel)}100%{transform:none}}
+@keyframes fkisk{to{background-position:-300% 0}}
+.isk{display:grid;gap:12px;padding:4px 0}
+.isk>div{background:var(--card,#0d1a5c);border:1px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:10px}
+.isk i{display:block;height:14px;border-radius:8px;background:rgba(255,255,255,.07)}
+.isk i.b{height:22px;width:55%}.isk i.k{width:70%}.isk i.s{width:40%}
