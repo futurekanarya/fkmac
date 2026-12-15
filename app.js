@@ -1,5 +1,6 @@
 /*FKDIL*/if(window.FKDIL===undefined){try{window.FKDIL=localStorage.getItem('fk_dil')||'tr'}catch(e){window.FKDIL='tr'}}if(!window.FKCEVIRI&&['en'].includes(window.FKDIL)){const s=document.createElement('script');s.src='app.'+window.FKDIL+'.js'+((document.currentScript&&document.currentScript.src.match(/\?v=\w+/))||[''])[0];document.head.append(s)}else
-{
+{if(typeof MIL!=='undefined'&&typeof MILEK!=='undefined')for(const n in MILEK)(MIL[n]||[]).forEach(r=>{const g=MILEK[n][r[6]];if(g)r[7]=[...new Set([...(r[7]||[]),...g])]});
+
 const CATS=['U19','U17','U16','U15','U14'];
 const LIG={U19:'U19 PAF Ligi',U17:'U17 Gelişim Ligi · 1. Grup',U16:'U16 Gelişim Ligi · 1. Grup',U15:'U15 Gelişim Ligi · 1. Grup',U14:'U14 Gelişim Ligi · 1. Grup'};
 const TD0={U19:'Mustafa Ertem',U17:'Cengiz Aydın',U16:'Tayfun Seven',U15:'Oğuz Mataracı',U14:'Hakan Tecimer'};

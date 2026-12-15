@@ -8,3 +8,9 @@
 const KEK={
 };
 if(typeof TFFG!=='undefined')for(const n in KEK){const e=KEK[n];if(e===null){delete TFFG[n];continue}const t=TFFG[n]||(TFFG[n]={y:null,L:[]});if(e.y)t.y=e.y;if(Array.isArray(e.L))t.L=e.L}
+
+// Milli takım gol düzeltmeleri. TFF'nin oyuncu sayfasında eksik kalan milli golleri buraya yaz; otomasyon bu dosyaya dokunmaz.
+//   'Ad Soyad':{'TFF maç no':['dakika', ...]},   (maç no: sitede milli maçın TFF bağlantısındaki macId)
+const MILEK={
+'Utku Efe Özkan':{'376891':['13']}, // 31.10.2026 Türkiye 2-3 Ukrayna, kaynak: TFF TamSaha Aralık 2026
+};
