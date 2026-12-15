@@ -415,4 +415,6 @@ ul.yeni span{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 .pseg button{font:600 13.5px Inter,sans-serif;color:var(--mute);background:none;border:0;border-radius:999px;padding:8px 16px;cursor:pointer;min-height:36px}
 .pseg button.on{background:var(--yel);color:#0a1356}
 .ppn[hidden]{display:none}
-.pmt .mop{font-weight:600;margin-right:8px;white-space:nowrap}
+.pmt .mvs.ml{display:inline-grid;grid-template-columns:20px 112px 58px;align-items:center;column-gap:8px;justify-items:start}
+.pmt .mvs.ml .mop{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:112px}
+.pmt .mvs.ml .sc{justify-self:stretch;text-align:center}
