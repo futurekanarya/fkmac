@@ -4,7 +4,7 @@ on:
     branches: [tema-deneme]
     paths: ['.github/workflows/gecici-dg.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   al:
     runs-on: ubuntu-latest
@@ -57,8 +57,10 @@ jobs:
           os.makedirs('/tmp/o', exist_ok=True)
           open('/tmp/o/dg.bin', 'wb').write(len(ek).to_bytes(2, 'big') + ek + iv + AESGCM(k).encrypt(iv, veri, None))
           P
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dg
-          path: /tmp/o/dg.bin
-          retention-days: 1
+      - name: Şifreli çıktıyı geçici dala yaz
+        run: |
+          git config user.name fkmac-bot; git config user.email bot@fkmac.com
+          git checkout -q --orphan dg-ham; git rm -rqf --cached .
+          cp /tmp/o/dg.bin dg.bin; git add dg.bin; git commit -q -m dg
+          git push -q -f origin HEAD:dg-ham
+# 2
