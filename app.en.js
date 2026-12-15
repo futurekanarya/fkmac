@@ -28,6 +28,7 @@ if(document.body)basla();else document.addEventListener('DOMContentLoaded',basla
 let _t=document.title;setInterval(()=>{if(document.title!==_t){const w=fx(document.title);if(w!==document.title)document.title=w;_t=document.title}},400);
 })();
 
+if(typeof MIL!=='undefined'&&typeof MILEK!=='undefined')for(const n in MILEK)(MIL[n]||[]).forEach(r=>{const g=MILEK[n][r[6]];if(g)r[7]=[...new Set([...(r[7]||[]),...g])]});
 
 const CATS=['U19','U17','U16','U15','U14'];
 const LIG={U19:'U19 PAF League',U17:'U17 Development League · Group 1',U16:'U16 Development League · Group 1',U15:'U15 Development League · Group 1',U14:'U14 Development League · Group 1'};
