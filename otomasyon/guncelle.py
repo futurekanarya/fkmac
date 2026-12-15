@@ -459,6 +459,14 @@ def main():
         kar_changed = kariyer_guncelle(DATA, rapor)
     except Exception as e:
         rapor['uyari'].append(f'Kariyer yolu güncellenemedi ({e})')
+    try:
+        sys.path.insert(0, os.path.dirname(__file__)); import milli
+        K = json.load(open(KISI_PATH, encoding='utf-8'))
+        if milli.guncelle({a[1] for a in DATA['A']}, K, rapor, os.path.join(ROOT, 'milli.js'), TODAY.strftime('%Y-%m-%d')):
+            json.dump(K, open(KISI_PATH, 'w', encoding='utf-8'), ensure_ascii=False, indent=0, sort_keys=True); kar_changed = True
+        else: json.dump(K, open(KISI_PATH, 'w', encoding='utf-8'), ensure_ascii=False, indent=0, sort_keys=True)
+    except Exception as e:
+        rapor['uyari'].append(f'Milli maçlar güncellenemedi ({e})')
     if rapor.get('ad_duzeltme'): changed = True
     if changed:
         tarih = TODAY.strftime('%d.%m.%Y %H:%M')
