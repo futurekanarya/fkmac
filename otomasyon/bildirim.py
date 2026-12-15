@@ -62,45 +62,39 @@ def yayin():
 TAKIM_AD = {'UYL': 'UEFA Gençlik Ligi'}
 
 
+def _ad(m):
+    return TAKIM_AD.get(m['c'], m['c'])
+
+
+def _skor(m, fb, op):
+    return f"Fenerbahçe {fb}–{op} {m['o']}" if m['h'] else f"{m['o']} {op}–{fb} Fenerbahçe"
+
+
+def _eslesme(m):
+    return f"Fenerbahçe – {m['o']}" if m['h'] else f"{m['o']} – Fenerbahçe"
+
+
 def sonuc_mesaji(m):
-    ev, dep = ('Fenerbahçe', m['o']) if m['h'] else (m['o'], 'Fenerbahçe')
-    se, sd = (m['fb'], m['op']) if m['h'] else (m['op'], m['fb'])
-    sonuc = 'kazandık' if m['fb'] > m['op'] else 'berabere' if m['fb'] == m['op'] else 'maç bitti'
-    govde = f"{ev} {se}–{sd} {dep}"
-    if m['g']:
-        govde += ' · Gol: ' + ', '.join(m['g'][:6])
-    bas = f"{TAKIM_AD.get(m['c'], m['c'])} · " + ('Kazandık!' if sonuc == 'kazandık' else 'Berabere' if sonuc == 'berabere' else 'Maç sona erdi')
-    return dict(t=bas, b=govde, u=f"/mac/{m['id']}", g=f"s{m['id']}")
+    return dict(t=f"{_ad(m)} · {_skor(m, m['fb'], m['op'])}", b=('Gol: ' + ', '.join(m['g'][:5])) if m['g'] else 'Maç sona erdi',
+                u=f"/mac/{m['id']}", g=f"s{m['id']}")
 
 
 def gun_mesaji(m, Y, bugun=None):
-    ev, dep = ('Fenerbahçe', m['o']) if m['h'] else (m['o'], 'Fenerbahçe')
-    parca = [f"{ev} – {dep}"]
-    if m['t']:
-        parca.append(m['t'])
-    if m['v']:
-        parca.append(m['v'])
+    ne = 'bugün' if bugun is None or tarih(m['d']) == bugun else m['d'][:5]
     y = Y.get(f"{m['d']} {m['o']}")
-    if y:
-        parca.append('Yayın: ' + y[0])
-    ne = 'Bugün maç var' if bugun is None or tarih(m['d']) == bugun else f"{m['d'][:5]} maç günü"
-    return dict(t=f"{TAKIM_AD.get(m['c'], m['c'])} · {ne}", b=' · '.join(parca), u=f"/mac/{m['id']}" if m['c'] != 'UYL' else '/', g=f"g{m['id']}")
+    return dict(t=f"{_ad(m)} maçı {ne}" + (f" {m['t']}" if m['t'] else ''), b=_eslesme(m) + (f" · {y[0]}" if y else ''),
+                u=f"/mac/{m['id']}" if m['c'] != 'UYL' else '/', g=f"g{m['id']}")
 
 
 def ilk11_mesaji(m):
-    ev, dep = ('Fenerbahçe', m['o']) if m['h'] else (m['o'], 'Fenerbahçe')
-    b = f"{ev} – {dep}" + (f" · {m['t']}" if m['t'] else '') + " · Kadroyu gör"
-    return dict(t=f"{TAKIM_AD.get(m['c'], m['c'])} · İlk 11 belli oldu", b=b, u=f"/mac/{m['id']}", g=f"i{m['id']}")
+    return dict(t=f"{_ad(m)} · İlk 11 belli oldu", b=_eslesme(m), u=f"/mac/{m['id']}", g=f"i{m['id']}")
 
 
 def gol_mesaji(m, dk, golcu, asist, fb, op):
-    ev, dep = ('Fenerbahçe', m['o']) if m['h'] else (m['o'], 'Fenerbahçe')
-    se, sd = (fb, op) if m['h'] else (op, fb)
-    skor = f"{ev} {se}–{sd} {dep}"
-    dk = f"{dk}' " if dk else ''
-    if golcu.lower() == 'rakip':
-        return dict(t=f"{TAKIM_AD.get(m['c'], m['c'])} · {m['o']} golü", b=f"{dk}{skor}".strip(), u=f"/mac/{m['id']}", g=f"c{m['id']}")
-    return dict(t=f"GOL! {TAKIM_AD.get(m['c'], m['c'])} · {skor}", b=f"{dk}{golcu}" + (f" · Asist: {asist}" if asist else ''), u=f"/mac/{m['id']}", g=f"c{m['id']}")
+    dk = f" {dk}'" if dk else ''
+    if str(golcu).lower() == 'rakip':
+        return dict(t=f"{_ad(m)} · {_skor(m, fb, op)}", b=f"{m['o']} golü{dk}", u=f"/mac/{m['id']}", g=f"c{m['id']}")
+    return dict(t=f"GOL! {_ad(m)} · {_skor(m, fb, op)}", b=f"{golcu}{dk}" + (f" · Asist: {asist}" if asist else ''), u=f"/mac/{m['id']}", g=f"c{m['id']}")
 
 
 def canli_goller(cn):
