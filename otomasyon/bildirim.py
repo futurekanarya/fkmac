@@ -1,0 +1,181 @@
+"""Telefon bildirimleri (1. aşama): maç sonucu + maç günü hatırlatması.
+
+Aboneler sitenin /api/bildirim/liste adresinden (BILDIRIM_ANAHTAR ile) okunur, bildirim
+pywebpush + VAPID (VAPID_OZEL) ile gönderilir. Geçersiz abonelikler (404/410) silinir.
+Ne gönderildiği otomasyon/bildirim-durum.json'da tutulur; dosya yoksa ilk çalıştırmada
+mevcut maçlar "gönderildi" sayılır, kimseye eski maç bildirimi gitmez.
+
+Kullanım:
+  python3 otomasyon/bildirim.py                 # gerçek: yeni sonuçlar + bugünün hatırlatmaları
+  python3 otomasyon/bildirim.py --test          # herkese "test bildirimi"
+  python3 otomasyon/bildirim.py --ornek         # son sonuç + sıradaki maç örneği (durum dosyasına dokunmaz)
+  --api https://tema-deneme.fkmac.pages.dev     # hangi sitenin abonelerine (varsayılan fkmac.com)
+  --kuru                                        # göndermeden ne gideceğini yazdır
+"""
+import argparse, datetime as dt, json, os, subprocess, sys, urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DURUM = os.path.join(ROOT, 'otomasyon', 'bildirim-durum.json')
+TR = dt.timezone(dt.timedelta(hours=3))
+
+
+def js(dosya, ad):
+    kod = open(os.path.join(ROOT, dosya), encoding='utf-8').read() + f'\nprocess.stdout.write(JSON.stringify({ad}));'
+    return json.loads(subprocess.run(['node', '-e', kod], capture_output=True, text=True, check=True).stdout)
+
+
+def tarih(d):
+    g, a, y = d.split('.')
+    return dt.date(int(y), int(a), int(g))
+
+
+def maclar():
+    """Bütün maçlar tek biçimde: id, c (takım), d, t, h, o, fb, op, v, goller"""
+    D = js('data.js', 'DATA')
+    UP = js('data.js', 'UP')
+    U = js('uyl.js', 'UYL')
+    gol = {}
+    for g in D.get('G', []):
+        if g.get('fb') and not g.get('own'):
+            gol.setdefault(g['m'], []).append((g.get('n') or 0, g['p'], g.get('mi') or ''))
+    L = []
+    for m in D['M']:
+        L.append(dict(id=m['id'], c=m['c'], d=m['d'], t=m.get('t', ''), h=m.get('h'), o=m['o'], fb=m.get('fb'), op=m.get('op'), v=m.get('v', ''),
+                      g=[f"{p} {mi}'".strip() if mi else p for _, p, mi in sorted(gol.get(m['id'], []))]))
+    bilinen = {m['id'] for m in L}
+    for m in UP:
+        if m.get('id') and m['id'] not in bilinen:
+            L.append(dict(id=m['id'], c=m['c'], d=m['d'], t=m.get('t', ''), h=m.get('h'), o=m['o'], fb=None, op=None, v=m.get('v', ''), g=[]))
+    for m in U.get('M', []):
+        gl = [f"{x[1]} {x[0]}'" for x in m.get('g', []) if len(x) > 2 and x[2] == 1]
+        L.append(dict(id=m['id'], c='UYL', d=m['d'], t=m.get('t', ''), h=m.get('h'), o=m['o'], fb=m.get('fb'), op=m.get('op'), v=m.get('v', ''), g=gl))
+    return L
+
+
+def yayin():
+    try:
+        return js('yayin.js', 'YAY')
+    except Exception:
+        return {}
+
+
+TAKIM_AD = {'UYL': 'UEFA Gençlik Ligi'}
+
+
+def sonuc_mesaji(m):
+    ev, dep = ('Fenerbahçe', m['o']) if m['h'] else (m['o'], 'Fenerbahçe')
+    se, sd = (m['fb'], m['op']) if m['h'] else (m['op'], m['fb'])
+    sonuc = 'kazandık' if m['fb'] > m['op'] else 'berabere' if m['fb'] == m['op'] else 'maç bitti'
+    govde = f"{ev} {se}–{sd} {dep}"
+    if m['g']:
+        govde += ' · Gol: ' + ', '.join(m['g'][:6])
+    bas = f"{TAKIM_AD.get(m['c'], m['c'])} · " + ('Kazandık!' if sonuc == 'kazandık' else 'Berabere' if sonuc == 'berabere' else 'Maç sona erdi')
+    return dict(t=bas, b=govde, u=f"/mac/{m['id']}", g=f"s{m['id']}")
+
+
+def gun_mesaji(m, Y, bugun=None):
+    ev, dep = ('Fenerbahçe', m['o']) if m['h'] else (m['o'], 'Fenerbahçe')
+    parca = [f"{ev} – {dep}"]
+    if m['t']:
+        parca.append(m['t'])
+    if m['v']:
+        parca.append(m['v'])
+    y = Y.get(f"{m['d']} {m['o']}")
+    if y:
+        parca.append('Yayın: ' + y[0])
+    ne = 'Bugün maç var' if bugun is None or tarih(m['d']) == bugun else f"{m['d'][:5]} maç günü"
+    return dict(t=f"{TAKIM_AD.get(m['c'], m['c'])} · {ne}", b=' · '.join(parca), u=f"/mac/{m['id']}" if m['c'] != 'UYL' else '/', g=f"g{m['id']}")
+
+
+def sessiz(p, saat):
+    s = p.get('s')
+    if not s:
+        return False
+    a, b = s
+    return a <= saat < b if a < b else (saat >= a or saat < b)
+
+
+def istek(api, yol, anahtar, veri=None):
+    r = urllib.request.Request(api + '/api/bildirim/' + yol, data=json.dumps(veri).encode() if veri is not None else None,
+                               headers={'x-anahtar': anahtar, 'content-type': 'application/json', 'User-Agent': 'fkmac-bot'})
+    return json.loads(urllib.request.urlopen(r, timeout=30).read().decode())
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--api', default='https://fkmac.com')
+    ap.add_argument('--test', action='store_true')
+    ap.add_argument('--ornek', action='store_true')
+    ap.add_argument('--kuru', action='store_true')
+    a = ap.parse_args()
+    anahtar, ozel = os.environ.get('BILDIRIM_ANAHTAR', ''), os.environ.get('VAPID_OZEL', '')
+    simdi = dt.datetime.now(TR)
+    bugun, saat = simdi.date(), simdi.hour
+
+    L = maclar()
+    Y = yayin()
+    durum = json.load(open(DURUM, encoding='utf-8')) if os.path.exists(DURUM) else None
+    gonder = []  # (tür, takım, mesaj)
+    if a.test:
+        gonder.append(('test', None, dict(t='FK Maç Merkezi', b='Test bildirimi: bildirimler bu telefonda çalışıyor ✓', u='/', g='test')))
+    elif a.ornek:
+        bitti = sorted([m for m in L if m['fb'] is not None], key=lambda m: tarih(m['d']))
+        gelen = sorted([m for m in L if m['fb'] is None and tarih(m['d']) >= bugun], key=lambda m: (tarih(m['d']), m['t']))
+        if bitti:
+            m = bitti[-1]; gonder.append(('sonuc', m['c'], sonuc_mesaji(m)))
+        if gelen:
+            m = gelen[0]; gonder.append(('gun', m['c'], gun_mesaji(m, Y, bugun)))
+    else:
+        if durum is None:
+            durum = dict(sonuc=[m['id'] for m in L if m['fb'] is not None], gun=[m['id'] for m in L if tarih(m['d']) <= bugun])
+            print('Durum dosyası ilk kez oluşturuldu; bu çalıştırmada bildirim yok.')
+        else:
+            for m in L:
+                if m['fb'] is not None and m['id'] not in durum['sonuc'] and (bugun - tarih(m['d'])).days <= 3:
+                    gonder.append(('sonuc', m['c'], sonuc_mesaji(m)))
+                    durum['sonuc'].append(m['id'])
+                elif m['fb'] is not None and m['id'] not in durum['sonuc']:
+                    durum['sonuc'].append(m['id'])  # eski maç geç girildi: bildirim yok
+                if m['fb'] is None and tarih(m['d']) == bugun and m['id'] not in durum['gun'] and saat >= 8:
+                    bas = m['t'] and int(m['t'][:2]) * 60 + int(m['t'][3:5])
+                    if not bas or bas > saat * 60 + simdi.minute + 30:
+                        gonder.append(('gun', m['c'], gun_mesaji(m, Y)))
+                    durum['gun'].append(m['id'])
+
+    for tur, c, msj in gonder:
+        print(f"[{tur}] {c or '-'} | {msj['t']} | {msj['b']}")
+    if gonder and not a.kuru:
+        if not anahtar or not ozel:
+            sys.exit('BILDIRIM_ANAHTAR ya da VAPID_OZEL eksik')
+        from pywebpush import webpush, WebPushException
+        aboneler = istek(a.api, 'liste', anahtar)['aboneler']
+        print(f'{len(aboneler)} abone')
+        olu, n = set(), 0
+        for ab in aboneler:
+            p = ab['p']
+            if sessiz(p, saat) and not a.test:
+                continue
+            for tur, c, msj in gonder:
+                if tur != 'test' and (c not in p.get('t', []) or tur not in p.get('k', [])):
+                    continue
+                try:
+                    webpush(subscription_info=ab['sub'], data=json.dumps(msj, ensure_ascii=False), vapid_private_key=ozel,
+                            vapid_claims={'sub': 'mailto:futurekanarya@gmail.com'}, ttl=6 * 3600, timeout=20)
+                    n += 1
+                except WebPushException as e:
+                    kod = getattr(e.response, 'status_code', None)
+                    if kod in (404, 410):
+                        olu.add(ab['id']); break
+                    print('gönderilemedi', kod, str(e)[:120])
+                except Exception as e:
+                    print('gönderilemedi', str(e)[:120])
+        if olu:
+            istek(a.api, 'sil', anahtar, {'ids': sorted(olu)})
+        print(f'{n} bildirim gönderildi, {len(olu)} geçersiz abonelik silindi')
+    if durum is not None and not a.test and not a.ornek and not a.kuru:
+        durum['sonuc'] = durum['sonuc'][-400:]; durum['gun'] = durum['gun'][-400:]
+        json.dump(durum, open(DURUM, 'w', encoding='utf-8'), ensure_ascii=False)
+
+
+if __name__ == '__main__':
+    main()

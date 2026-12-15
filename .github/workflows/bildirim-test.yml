@@ -1,0 +1,25 @@
+name: Bildirim testi (test sürümü)
+# Yalnızca tema-deneme dalında, otomasyon/bildirim-test.txt değişince çalışır.
+# Dosyanın ilk satırı: "test" (herkese test bildirimi) ya da "ornek" (son sonuç + sıradaki maç örneği).
+# Abonelerin listesi test sitesinden (tema-deneme.fkmac.pages.dev) alınır; canlı siteye dokunmaz.
+on:
+  push:
+    branches: [tema-deneme]
+    paths: ['otomasyon/bildirim-test.txt']
+permissions:
+  contents: read
+jobs:
+  gonder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install -q pywebpush
+      - name: Gönder
+        env:
+          BILDIRIM_ANAHTAR: ${{ secrets.BILDIRIM_ANAHTAR }}
+          VAPID_OZEL: ${{ secrets.VAPID_OZEL }}
+        run: |
+          MOD=$(head -1 otomasyon/bildirim-test.txt | tr -d '[:space:]')
+          case "$MOD" in test|ornek) ;; *) echo "geçersiz mod: $MOD"; exit 1;; esac
+          python3 otomasyon/bildirim.py --api https://tema-deneme.fkmac.pages.dev --$MOD
