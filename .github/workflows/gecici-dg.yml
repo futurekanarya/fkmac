@@ -1,0 +1,64 @@
+name: Geçici - doğum tarihleri (şifreli)
+on:
+  push:
+    branches: [tema-deneme]
+    paths: ['.github/workflows/gecici-dg.yml']
+permissions:
+  contents: read
+jobs:
+  al:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install -q cryptography
+      - name: Oku ve şifrele
+        run: |
+          cat > /tmp/pub.pem <<'K'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAu/goBB+mDtpg7EgGxdJT
+          8DH5aAZMMUukeAiK60jpujm7QX+oRl0X8dbWzP4X2avw7WLRwyQopZKsdIynrU6J
+          Z8ffavK3gDB81Rb9ijILCtYJlEU9wE5p+uMRgvlmUIVHohzjxiBVYz/Xpv007lXl
+          zrO9ufnoMVnfmK6wbHUBN0eT7FUSOx5jfC3Tyru8qkafdNkurma9cFvWE7cFeJS6
+          sLJGKJa7Nu+kCLzbFStPGlS33tC8yM4n6Qkf6iA3TIkaXE75UkGRRzVCv1d1KAnk
+          XitmCKV5wdIzoUcDWJzQOFXpaCv6vXdD3U+/0+6yJdzMeuj88MghkHhtNjsq0hc9
+          9p+itgYGdSwEMee1bGK6szzGwieiyfVK/1XE/RQl8MWwueoAdVx6MEIooXZgRWag
+          K0F+3ihP6SPsPi0Lex7ToS9ninoD5tunMMTDtcgoIp7Al8dMxbcg5G8fazl4ubm+
+          b/fopEWnlSd43FRIEpa3SidCaeuYZWiQ55jyTVwnA+4vAgMBAAE=
+          -----END PUBLIC KEY-----
+          K
+          sed -i 's/^          //' /tmp/pub.pem
+          python3 - <<'P'
+          import sys, json, re, os, base64, time
+          sys.path.insert(0, 'otomasyon')
+          import guncelle as g
+          from cryptography.hazmat.primitives import serialization, hashes
+          from cryptography.hazmat.primitives.asymmetric import padding
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+          AY = {'Ocak':1,'Şubat':2,'Mart':3,'Nisan':4,'Mayıs':5,'Haziran':6,'Temmuz':7,'Ağustos':8,'Eylül':9,'Ekim':10,'Kasım':11,'Aralık':12}
+          K = json.load(open('otomasyon/kisi.json', encoding='utf-8'))
+          out, hata = {}, []
+          for n, v in K.items():
+              try:
+                  t = g.txt(g.fetch(f'https://www.tff.org/Default.aspx?pageId=30&kisiId={v["id"]}'))
+                  m = re.search(r'Doğum\s*Tarihi\s*:?\s*(\d{1,2})\s+(\S+)\s+(\d{4})', t)
+                  m2 = re.search(r'Doğum\s*Tarihi\s*:?\s*(\d{2})\.(\d{2})\.(\d{4})', t)
+                  if m and m.group(2) in AY: out[n] = [int(m.group(3)), AY[m.group(2)], int(m.group(1))]
+                  elif m2: out[n] = [int(m2.group(3)), int(m2.group(2)), int(m2.group(1))]
+                  else: hata.append(n)
+              except Exception as e:
+                  hata.append(n)
+              time.sleep(0.5)
+          print(len(out), 'tarih,', len(hata), 'eksik')
+          veri = json.dumps({'d': out, 'h': hata}, ensure_ascii=False).encode()
+          k = AESGCM.generate_key(256); iv = os.urandom(12)
+          pub = serialization.load_pem_public_key(open('/tmp/pub.pem', 'rb').read())
+          ek = pub.encrypt(k, padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
+          os.makedirs('/tmp/o', exist_ok=True)
+          open('/tmp/o/dg.bin', 'wb').write(len(ek).to_bytes(2, 'big') + ek + iv + AESGCM(k).encrypt(iv, veri, None))
+          P
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dg
+          path: /tmp/o/dg.bin
+          retention-days: 1
