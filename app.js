@@ -503,7 +503,7 @@ function playedHTML(kind,id){
       out+=row(s.n,String(s.n),side(true),`<span class="txb" aria-label="oyuncu değişikliği">${body}</span>`,'s')}});
   if(ev.length)out+=ht();
   const untimed=G.filter(g=>g.n==null);
-  const evHTML=ev.length?`<div class="tx">${out}<div class="txs"><span>Maç sonu · ${hs} - ${as}</span></div></div>${untimed.length?`<p class="note">Dakikası bilinmeyen gol: ${untimed.map(g=>esc(g.p)+(g.fb?'':' ('+esc(m.o)+')')).join(', ')}</p>`:''}`:'<p class="note" style="margin:0">Bu maçın olayları yayımlanmadı.</p>';
+  const evHTML=ev.length?`<div class="tx">${out}<div class="txs"><span>Maç sonu · ${hs} - ${as}</span></div></div>${untimed.length?`<p class="note">Dakikası bilinmeyen gol: ${untimed.map(g=>esc(g.p)+(g.fb?'':' ('+esc(m.o)+')')+(g.as?' · asist: '+esc(g.as):'')).join(', ')}</p>`:''}`:untimed.length?`<div class="ugl">${untimed.map(g=>`<div class="ugr"><span class="ugi" aria-hidden="true">⚽</span><span><b>${esc(g.fb?g.p:m.o)}</b>${g.own?' <small>kendi kalesine</small>':''}${g.as?`<small>asist: ${esc(g.as)}</small>`:''}</span></div>`).join('')}</div><p class="note" style="margin:10px 0 0">Dakikalar TFF verisi gelince eklenecek.</p>`:'<p class="note" style="margin:0">Bu maçın olayları yayımlanmadı.</p>';
   const miss=m.fb!=null&&G.filter(g=>!g.fb).length<m.op?'<p class="note">Rakip golcülerinin bir kısmı kaynakta yok.</p>':'';
   // kadro
   const gOf=n=>G.filter(g=>g.fb&&!g.own&&(g.pid||g.p)===n).length,cOf=n=>C.filter(c=>c.fb&&c.p===n);
