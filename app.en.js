@@ -517,18 +517,18 @@ function playedHTML(kind,id){
   const sIn={},sOut={};S.forEach(s=>{if(s.pairs)s.pairs.forEach(([o,i])=>{sIn[i]={n:s.n,w:o};sOut[o]={n:s.n,w:i}});else{s.grp.i.forEach(i=>sIn[i]={n:s.n,g:s.grp.o});s.grp.o.forEach(o=>sOut[o]={n:s.n,g:s.grp.i})}});
   // başlık golcüleri
   const kisaAd=n=>{const w=String(n).trim().split(/\s+/);return w.length<2?n:w.slice(0,-1).map(x=>x[0].toLocaleUpperCase('tr')+'.').join('')+' '+w[w.length-1]};
-  const scl=fb=>{const k=[];G.filter(g=>g.fb===fb).forEach(g=>{const nm=g.p+(g.own?' (k.k.)':'');let e=k.find(x=>x.p===nm);if(!e)k.push(e={p:nm,d:kisaAd(g.p)+(g.own?' (k.k.)':''),t:[],c:0,a:[]});e.c++;if(g.mi)e.t.push(g.mi+"'"+(g.pen?' P':''));if(g.as&&!e.a.includes(g.as))e.a.push(g.as)});return k.map(e=>`<li title="${esc(e.p)}">${esc(e.d)}${e.t.length?` <span>${e.t.join(', ')}</span>`:e.c>1?` <span>×${e.c}</span>`:''}${e.a.length?` <span class="upas" title="asist: ${esc(e.a.join(', '))}">${e.a.map(x=>esc(kisaAd(x))).join(', ')}</span>`:''}</li>`).join('')};
+  const scl=fb=>{const k=[];G.filter(g=>g.fb===fb).forEach(g=>{const nm=g.p+(g.own?' (k.k.)':'');let e=k.find(x=>x.p===nm);if(!e)k.push(e={p:nm,d:kisaAd(g.p)+(g.own?' (k.k.)':''),t:[],c:0,a:[]});e.c++;if(g.mi)e.t.push(g.mi+"'"+(g.pen?' P':''));if(g.as&&!e.a.includes(g.as))e.a.push(g.as)});return k.map(e=>`<li title="${esc(e.p)}">${esc(e.d)}${e.t.length?` <span>${e.t.join(', ')}</span>`:e.c>1?` <span>×${e.c}</span>`:''}</li>`).join('')};
   const gL=scl(hm),gR=scl(!hm);
   // olay akışı
   const allT=G.every(g=>g.n!=null)&&m.fb!=null&&G.filter(g=>g.fb).length===m.fb&&G.filter(g=>!g.fb).length===m.op;let hh=0,aa=0;
   const ev=[];G.filter(g=>g.n!=null).forEach(g=>ev.push({n:g.n,t:'g',g}));C.filter(c=>c.n!=null).forEach(c=>ev.push({n:c.n,t:'c',c}));S.forEach(s=>ev.push({n:s.n+.001,t:'s',s}));
   ev.sort((a,b)=>a.n-b.n||(a.t==='g'?-1:1));
-  const nm=(p,fb)=>fb?`<button class="txp" data-p="${esc(p)}">${esc(p)}</button>`:`<span class="txp">${esc(p)}</span>`;
+  const nm=(p,fb)=>{const t=String(p).trim().split(/\s+/).length>=3?kisaAd(p):p;return fb?`<button class="txp" data-p="${esc(p)}" title="${esc(p)}">${esc(t)}</button>`:`<span class="txp" title="${esc(p)}">${esc(t)}</span>`};
   const row=(n,mi,sd,body,cls='')=>`<div class="txr ${cls}">${sd==='L'?`<div class="txl">${body}</div>`:'<div></div>'}<span class="txm">${esc(mi)}'</span>${sd==='R'?`<div class="txv">${body}</div>`:'<div></div>'}</div>`;
   let htDone=false,out='';const ht=()=>{if(htDone)return'';htDone=true;const gh=G.filter(g=>g.n!=null&&g.n<=half+.5);const a=gh.filter(g=>g.fb===hm).length,b=gh.length-a;return`<div class="txs"><span>Half time${allT?` · ${a} - ${b}`:''}</span></div>`};
   ev.forEach(e=>{if(e.n>=half+1)out+=ht();
     if(e.t==='g'){const g=e.g;g.fb===hm?hh++:aa++;const tags=[g.pen?'penaltı':'',g.own?'own goal':'',g.note||''].filter(Boolean).join(' · '),sc=allT?`<b class="txsc">${hh} - ${aa}</b>`:'';
-      out+=row(e.n,g.mi,side(g.fb),`<span class="txi gl" aria-label="gol"></span><span class="txb"><span class="txgl">${nm(g.pid||g.p,g.fb&&!g.own)}${g.as?`<span class="txas" title="asist: ${esc(g.as)}">${esc(kisaAd(g.as))}</span>`:''}</span>${sc||tags?`<small>${sc}${sc&&tags?' · ':''}${esc(tags)}</small>`:''}</span>`,'g')}
+      out+=row(e.n,g.mi,side(g.fb),`<span class="txi gl" aria-label="gol"></span><span class="txb">${nm(g.pid||g.p,g.fb&&!g.own)}${sc||tags||g.as?`<small class="txsl">${sc}${g.as?`<span class="txas" title="asist: ${esc(g.as)}">${esc(kisaAd(g.as))}</span>`:''}${tags?`<span>${esc(tags)}</span>`:''}</small>`:''}</span>`,'g')}
     else if(e.t==='c'){const c=e.c,red=c.k!=='sarı';out+=row(e.n,c.mi,side(c.fb),`<span class="${red?'rcd':'yc'}" aria-label="${esc(c.k)} kart"></span><span class="txb">${nm(c.p,c.fb)}<small>${red?(/ikinci|2/.test(c.k)?'second yellow, red':'red card'):'yellow card'}</small></span>`)}
     else{const s=e.s;const body=s.pairs?s.pairs.map(([o,i])=>`<span class="txsub"><span class="in">${nm(i,1)}</span><span class="out">${nm(o,1)}</span></span>`).join(''):`<span class="txsub"><span class="in">${s.grp.i.map(i=>nm(i,1)).join('')}</span><span class="out">${s.grp.o.map(o=>nm(o,1)).join('')}</span><small>at once: ${s.grp.i.length} substitutions</small></span>`;
       out+=row(s.n,String(s.n),side(true),`<span class="txb" aria-label="oyuncu değişikliği">${body}</span>`,'s')}});
@@ -555,7 +555,7 @@ function playedHTML(kind,id){
   return(`<div class="ph"><button class="back" id="bk">← Back</button>
    <div class="uph"><span class="upm"><span class="hcat">${D.c}</span>${CL(m.uyl!=null?m:{uyl:D.uyl},'cl sm')}<span>${esc(D.lig)}${m.w?' · '+m.w+'. matchday':''}</span></span>
    <div class="upt"><div class="tm">${tb(H)}<b>${esc(H)}</b></div><div class="upc"><span class="upk ups">${m.fb==null?'–':hs+' - '+as}</span><span class="rsb ${r}">${m.fb==null?'No results':{W:'Wins',D:'Draw',L:'Loss'}[r]}</span><span>${GUNU[dt.getDay()]}, ${dt.getDate()} ${AYK[dt.getMonth()]}</span>${m.t?`<span>${esc(TT(m.d,m.t))}</span>`:''}</div><div class="tm">${tb(AW)}<b>${esc(AW)}</b></div></div>
-   ${gL||gR?`<div class="upg${gL&&gR?'':' one'}"><ul>${gL}</ul><span class="upgi" aria-hidden="true"></span><ul>${gR}</ul></div>`:''}</div></div>
+   ${gL||gR?`<div class="upg"><ul>${gL}</ul><span class="upgi" aria-hidden="true"></span><ul>${gR}</ul></div>`:''}</div></div>
    <div class="pb">
    ${yayinCard(D.uyl?id:id,D.uyl,m.h,true,m.d,m.o)}
    ${ev.length?`<section class="card"><h2>Match events<span>${hm?'Fenerbahçe on the left':'Fenerbahçe on the right'}</span></h2>${evHTML}${miss}</section>`:''}
