@@ -516,3 +516,13 @@ html:root{--ball:url("img/gol.webp")}
 .upg .upgi{visibility:hidden}
 .txgl{display:block}
 .txgl .txas{margin-left:6px}
+/* İsimler tek satırda */
+.upg.one{display:flex;justify-content:center}
+.upg.one .upgi,.upg.one ul:empty{display:none}
+.upg.one ul{text-align:left!important}
+.upg ul li{white-space:nowrap}
+.txgl .txp,.txgl .txas{white-space:nowrap}
+.txgl .txas{font-size:.86em}
+.txgl{display:flex;flex-wrap:wrap;column-gap:6px;align-items:baseline}
+.txgl .txas{margin-left:0}
+.txl .txgl{justify-content:flex-end}

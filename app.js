@@ -513,7 +513,7 @@ function playedHTML(kind,id){
   let htDone=false,out='';const ht=()=>{if(htDone)return'';htDone=true;const gh=G.filter(g=>g.n!=null&&g.n<=half+.5);const a=gh.filter(g=>g.fb===hm).length,b=gh.length-a;return`<div class="txs"><span>Devre arası${allT?` · ${a} - ${b}`:''}</span></div>`};
   ev.forEach(e=>{if(e.n>=half+1)out+=ht();
     if(e.t==='g'){const g=e.g;g.fb===hm?hh++:aa++;const tags=[g.pen?'penaltı':'',g.own?'kendi kalesine':'',g.note||''].filter(Boolean).join(' · '),sc=allT?`<b class="txsc">${hh} - ${aa}</b>`:'';
-      out+=row(e.n,g.mi,side(g.fb),`<span class="txi gl" aria-label="gol"></span><span class="txb"><span class="txgl">${nm(g.pid||g.p,g.fb&&!g.own)}${g.as?`<span class="txas" title="asist">${esc(g.as)}</span>`:''}</span>${sc||tags?`<small>${sc}${sc&&tags?' · ':''}${esc(tags)}</small>`:''}</span>`,'g')}
+      out+=row(e.n,g.mi,side(g.fb),`<span class="txi gl" aria-label="gol"></span><span class="txb"><span class="txgl">${nm(g.pid||g.p,g.fb&&!g.own)}${g.as?`<span class="txas" title="asist: ${esc(g.as)}">${esc(kisaAd(g.as))}</span>`:''}</span>${sc||tags?`<small>${sc}${sc&&tags?' · ':''}${esc(tags)}</small>`:''}</span>`,'g')}
     else if(e.t==='c'){const c=e.c,red=c.k!=='sarı';out+=row(e.n,c.mi,side(c.fb),`<span class="${red?'rcd':'yc'}" aria-label="${esc(c.k)} kart"></span><span class="txb">${nm(c.p,c.fb)}<small>${red?(/ikinci|2/.test(c.k)?'ikinci sarıdan kırmızı':'kırmızı kart'):'sarı kart'}</small></span>`)}
     else{const s=e.s;const body=s.pairs?s.pairs.map(([o,i])=>`<span class="txsub"><span class="in">${nm(i,1)}</span><span class="out">${nm(o,1)}</span></span>`).join(''):`<span class="txsub"><span class="in">${s.grp.i.map(i=>nm(i,1)).join('')}</span><span class="out">${s.grp.o.map(o=>nm(o,1)).join('')}</span><small>aynı anda ${s.grp.i.length} değişiklik</small></span>`;
       out+=row(s.n,String(s.n),side(true),`<span class="txb" aria-label="oyuncu değişikliği">${body}</span>`,'s')}});
@@ -540,7 +540,7 @@ function playedHTML(kind,id){
   return(`<div class="ph"><button class="back" id="bk">← Geri</button>
    <div class="uph"><span class="upm"><span class="hcat">${D.c}</span>${CL(m.uyl!=null?m:{uyl:D.uyl},'cl sm')}<span>${esc(D.lig)}${m.w?' · '+m.w+'. hafta':''}</span></span>
    <div class="upt"><div class="tm">${tb(H)}<b>${esc(H)}</b></div><div class="upc"><span class="upk ups">${m.fb==null?'–':hs+' - '+as}</span><span class="rsb ${r}">${m.fb==null?'Sonuç yok':{W:'Galibiyet',D:'Beraberlik',L:'Mağlubiyet'}[r]}</span><span>${GUNU[dt.getDay()]}, ${dt.getDate()} ${AYK[dt.getMonth()]}</span>${m.t?`<span>${esc(TT(m.d,m.t))}</span>`:''}</div><div class="tm">${tb(AW)}<b>${esc(AW)}</b></div></div>
-   ${gL||gR?`<div class="upg"><ul>${gL}</ul><span class="upgi" aria-hidden="true"></span><ul>${gR}</ul></div>`:''}</div></div>
+   ${gL||gR?`<div class="upg${gL&&gR?'':' one'}"><ul>${gL}</ul><span class="upgi" aria-hidden="true"></span><ul>${gR}</ul></div>`:''}</div></div>
    <div class="pb">
    ${yayinCard(D.uyl?id:id,D.uyl,m.h,true,m.d,m.o)}
    ${ev.length?`<section class="card"><h2>Maç olayları<span>${hm?'Fenerbahçe solda':'Fenerbahçe sağda'}</span></h2>${evHTML}${miss}</section>`:''}
