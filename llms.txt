@@ -1,0 +1,21 @@
+# FK Maç Merkezi
+
+> Fenerbahçe futbol akademisinin (altyapı) bağımsız maç merkezi: U19, U17, U16, U15, U14 ve UEFA Gençlik Ligi maçları, sonuçlar, golcüler, puan durumu, kadrolar ve oyuncu istatistikleri. Bir FutureKanarya (@futurekanarya) taraftar projesidir; Fenerbahçe Spor Kulübü'nün resmî sitesi değildir.
+
+Site Türkçe ve İngilizce kullanılabilir. Veriler TFF maç sayfalarından ve kulübün akademi hesaplarının resmî paylaşımlarından derlenir; Instagram ile TFF çelişirse kulübün kendi paylaşımı esas alınır. 18 yaşından küçük oyuncular için yalnızca sportif bilgiler ve doğum yılı yayımlanır.
+
+## Sayfalar
+
+- [Ana sayfa](https://fkmac.com/): haftanın maçları, son sonuçlar, gol krallığı, rekorlar
+- [U19](https://fkmac.com/u19/): U19 PAF Ligi ve UEFA Gençlik Ligi
+- [U17](https://fkmac.com/u17/): U17 Gelişim Ligi
+- [U16](https://fkmac.com/u16/): U16 Gelişim Ligi
+- [U15](https://fkmac.com/u15/): U15 Gelişim Ligi
+- [U14](https://fkmac.com/u14/): U14 Gelişim Ligi
+- [Sık sorulan sorular](https://fkmac.com/sss/)
+
+## Adres yapısı
+
+- Maç: https://fkmac.com/mac/<TFF maç numarası>/ (skor, golcüler, ilk 11, değişiklikler, kartlar)
+- Oyuncu: https://fkmac.com/oyuncu/<ad-soyad>/ (maç, dakika, gol ve kariyer)
+- Bütün adresler: https://fkmac.com/sitemap.xml
