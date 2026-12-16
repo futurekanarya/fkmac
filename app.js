@@ -165,7 +165,7 @@ function coach(c){
 function venue(){return`<section class="card"><h2>Tesis</h2><div class="kv"><span>İç saha</span><b>Dereağzı Lefter Küçükandonyadis Tesisleri</b></div><div class="kv"><span>Şehir</span><b>İstanbul</b></div></section>`}
 function genel(){
   if(cat==='ALL'){
-    const tc=todayCard();return introCard()+jumpNav(!!tc)+tc+followCard()+home(!!tc)+venue();
+    const tc=todayCard();return introCard()+skorSerit()+hfChips()+`<div id="hfx" data-f="${HF}">`+hg(tc+fikListe()+takimKart()+followCard()+anilar()+home(!!tc))+venue().replace('<section class="card"','<section class="card" data-g="fik"')+'</div>';
   }
   return`<div class="grid"><div>${nextCard(cat)}${recent(cat)}${difficulty(cat)}${lineupCard(cat)}</div>
   <div>${board(cat,'g','Golcüler'+(GC(cat)==='all'?' <small style="font-size:12px;color:var(--mute);font-weight:500">lig + UEFA</small>':''),p=>p.g,p=>p.g>0,'',3,GC(cat))}${board(cat,'min','En çok dakika',p=>p.min,p=>p.min>0,'',3,GC(cat))}${board(cat,'xi','En çok ilk 11',p=>p.xi,p=>p.xi>0,'',3,GC(cat))}${coach(cat)}${venue()}</div></div>`;
@@ -322,10 +322,63 @@ function fTeam(c){const u=UPS.find(x=>x.c===c),l=allM(c).filter(m=>m.fb!=null).p
   return`<div class="fi ft"><span class="fth"><span class="hcat">${c}</span><b>Fenerbahçe ${c}</b><button class="lnk" data-go="${c}">Takım sayfası ›</button></span><span class="ftr">${nx}${ls}</span></div>`}
 function fLeague(id){const R=id==='UYL'?UYL.ST:(ST[id]||{}).r||[];const i=R.findIndex(r=>r[0]==='Fenerbahçe');if(i<0)return'';const r=R[i];
   return`<button class="fi flg" data-fgo="${id==='UYL'?'U19':id}"><span class="fpos"><b>${i+1}</b><small>sıra</small></span><span class="fin"><b>${esc(LNAME(id))}</b><small>${r[1]} maç · <b>${r[7]}</b> puan · ${r[5]-r[6]>0?'+':''}${r[5]-r[6]} averaj</small><small class="fil">${R.length} takım içinde · tabloyu aç ›</small></span></button>`}
-function followCard(){const n=FOL.p.length+FOL.t.length+FOL.l.length;
+function followCard(){const n=FOL.p.length+FOL.l.length;
   if(!n)return'';
-  const items=[...FOL.t.filter(c=>CATS.includes(c)).sort((a,b)=>CATS.indexOf(a)-CATS.indexOf(b)).map(fTeam),...FOL.p.map(fPlayer),...FOL.l.map(fLeague)].join('');
-  return`<section class="card fcard"><h2>Takip ettiklerin<span>${n} · ${TOK?'her cihazda':'bu cihazda'}</span></h2><div class="fgrid">${items}</div></section>`}
+  const items=[...FOL.p.map(fPlayer),...FOL.l.map(fLeague)].join('');
+  return`<section class="card fcard" data-g="tak"><h2>Takip ettiklerin<span>${n} · ${TOK?'her cihazda':'bu cihazda'}</span></h2><div class="fgrid">${items}</div></section>`}
+
+/* ===== Ana sayfa yenilikleri (test): skor şeridi, takım kartı, filtre çipleri, son anlar ===== */
+const KAD=n=>{const w=String(n).trim().split(/\s+/);return w.length<2?n:w.slice(0,-1).map(x=>x[0].toLocaleUpperCase('tr')+'.').join('')+' '+w[w.length-1]};
+const SKR=m=>m.h?m.fb+' - '+m.op:m.op+' - '+m.fb;
+function golL(m){if(m.uyl){const u=UYL.M.find(x=>x.id===m.id);return u?u.g.filter(g=>g[2]).map(g=>({n:g[1],mi:String(g[0])})):[]}
+  return DATA.G.filter(g=>g.m===m.id&&g.fb&&g.pid).map(g=>({n:g.pid,mi:g.mi||'',own:g.own}))}
+function skorSerit(){
+  const CS=['U19','U17','U16','U15','U14'],lv=UPS.filter(u=>CNB(u)),son=CS.map(c=>allM(c).filter(m=>m.fb!=null).pop()).filter(Boolean).sort((a,b)=>dk(b.d).localeCompare(dk(a.d)));
+  const at=m=>m.uyl?'data-u':'data-m';
+  const pill=m=>{const hm=m.h?'Fenerbahçe':m.o,aw=m.h?m.o:'Fenerbahçe';return`<button class="ssi" ${at(m)}="${m.id}" aria-label="${m.c} · ${esc(hm)} ${SKR(m)} ${esc(aw)}"><span class="ssc">${m.c}</span>${tb(hm,'mini')}<b class="sc ${res(m)}">${SKR(m).replace(/ /g,'')}</b>${tb(aw,'mini')}</button>`};
+  const lpill=u=>{const v=CNB(u),hm=u.h?'Fenerbahçe':u.o,aw=u.h?u.o:'Fenerbahçe';return`<button class="ssi lv" data-up="${UPS.indexOf(u)}"><span class="ssc"><i class="ssd"></i>${u.c}</span>${tb(hm,'mini')}<b class="sc lv" data-lv="${u.id}">${CNS(u,v).replace(/ /g,'')}</b>${tb(aw,'mini')}</button>`};
+  const kart=m=>{const hm=m.h?'Fenerbahçe':m.o,aw=m.h?m.o:'Fenerbahçe',G=golL(m),dt=pd(m.d);
+    return`<button class="ssk" ${at(m)}="${m.id}"><span class="ssh"><span class="hcat">${m.c}</span>${CL(m,'cl xs')}<small>${dt.getDate()} ${AYK[dt.getMonth()].slice(0,3)} · Maç sonu</small></span><span class="ssm">${tb(hm,'mini')}<b class="sc ${res(m)}">${SKR(m)}</b>${tb(aw,'mini')}</span><span class="ssn"><span>${TN(hm)}</span><span>${TN(aw)}</span></span>${G.length?`<span class="ssg">${G.map(g=>`<span><img src="img/gol.webp" alt="" width="12" height="12">${esc(KAD(g.n))}${g.mi?` <small>${esc(g.mi)}'</small>`:''}</span>`).join('')}</span>`:''}</button>`};
+  if(!son.length&&!lv.length)return'';
+  return`<div class="ssr" data-g="son"><div class="ssb"><span class="ssl">Skorlar</span><div class="ssx">${lv.map(lpill).join('')}${son.map(pill).join('')}</div><button class="ssa" data-ssa aria-expanded="${SSA}" aria-label="Skorları aç">⌄</button></div><div class="ssp"${SSA?'':' hidden'}><div class="ssks">${son.map(kart).join('')}</div><button class="ssall" data-t="maclar">Tüm maçlar ›</button></div></div>`}
+let SSA=false,HF='all';
+function hfChips(){const L=[['all','Tümü'],['tak','Takip ettiklerim'],['son','Sonuçlar'],['fik','Fikstür'],['ist','İstatistikler']];
+  return`<nav class="hfc" aria-label="Filtre">${L.map(([k,l])=>`<button data-hf="${k}" aria-pressed="${HF===k}"${HF===k?' class="on"':''}>${l}</button>`).join('')}</nav>`}
+const HG={'s-bugun':'fik','s-hafta':'fik','s-sonuc':'son','s-gol':'ist','s-yaris':'ist','s-yeni':'ist','s-rekor':'ist','s-sor':'ist'};
+const hg=h=>h.replace(/id="(s-[a-z]+)"/g,(x,id)=>HG[id]?`${x} data-g="${HG[id]}"`:x);
+function cdBox(ts){const d=Math.max(0,ts-istNow()),g=Math.floor(d/864e5),h=Math.floor(d%864e5/36e5),mi=Math.floor(d%36e5/6e4),p=n=>String(n).padStart(2,'0');
+  const L='Gün|Saat|Dk'.split('|');return[g,h,mi].map((v,i)=>`<i><b>${p(v)}</b>${L[i]}</i>`).join('')}
+setInterval(()=>document.querySelectorAll('[data-cdb]').forEach(e=>e.innerHTML=cdBox(+e.dataset.cdb)),30000);
+function fikListe(){const L=UPS.filter(u=>ist(u.d,u.t).getTime()+150*60000>Date.now()).slice(0,12);if(!L.length)return'';const D={};L.forEach(u=>(D[u.d]=D[u.d]||[]).push(u));
+  return`<section class="card fkl" data-g="fik" data-yalniz><h2>Gelecek maçlar</h2>${Object.keys(D).map(d=>{const x=pd(d);return`<div class="fkd">${GUNU[x.getDay()]} ${x.getDate()} ${AYK[x.getMonth()]}</div>${D[d].map(u=>{const h=u.h?'Fenerbahçe':u.o,a=u.h?u.o:'Fenerbahçe';return`<button class="fkr" data-up="${UPS.indexOf(u)}"><span class="hcat">${u.c}</span><span class="fkt h">${TN(h)}</span>${tb(h,'mini')}<b class="tim">${esc(TT(u.d,u.t))||'–'}</b>${tb(a,'mini')}<span class="fkt">${TN(a)}</span></button>`}).join('')}`}).join('')}</section>`}
+function takimKart(){const T=FOL.t.filter(c=>CATS.includes(c)).sort((a,b)=>CATS.indexOf(a)-CATS.indexOf(b));
+  if(!T.length)return`<section class="card tkb" data-g="tak"><h2>Takımını seç<span>form, sıralama ve maça geri sayım burada görünür</span></h2><div class="tkbs">${CATS.map(c=>`<button class="fol" data-fol="t|${c}" aria-pressed="false">${STAR}<span>${c}</span></button>`).join('')}</div></section>`;
+  const one=c=>{const u=UPS.find(x=>x.c===c),F=allM(c).filter(m=>m.fb!=null).slice(-5),R=(ST[c]||{}).r||[],i=R.findIndex(r=>r[0]==='Fenerbahçe'),r=R[i];
+    const nx=u?(()=>{const h=u.h?'Fenerbahçe':u.o,a=u.h?u.o:'Fenerbahçe',ts=ist(u.d,u.t).getTime(),lv=CNB(u);return`<button class="tkn" data-up="${UPS.indexOf(u)}"><small>Sıradaki maç · ${day(u.d)} ${u.d.slice(0,5)}${u.t?' · '+esc(TT(u.d,u.t)):''}</small><span class="tkv">${tb(h,'mini')}<b>${TN(h)}</b><i>–</i><b>${TN(a)}</b>${tb(a,'mini')}</span>${lv?`<span class="tkcd"><b class="sc lv" data-lv="${u.id}">${CNS(u,lv)}</b></span>`:ts>istNow()?`<span class="tkcd" data-cdb="${ts}">${cdBox(ts)}</span>`:''}</button>`})():'<p class="note" style="margin:8px 0 0">Yeni maç yok.</p>';
+    return`<div class="tkc"><div class="tkt"><span class="tkl">${tb('Fenerbahçe','mini')}<b>Fenerbahçe ${c}</b><button class="lnk" data-go="${c}">Takım ›</button></span>${r?`<button class="tkp" data-fgo="${c}"><b>${i+1}.</b><small>${r[7]} puan</small></button>`:''}</div><div class="tkf"><small>Son 5 maç</small><span>${F.map(m=>`<button class="tkr ${res(m)}" ${m.uyl?'data-u':'data-m'}="${m.id}" title="${esc(m.o)} ${SKR(m)}">${'GBM'['WDL'.indexOf(res(m))]}</button>`).join('')}</span></div>${nx}</div>`};
+  return`<section class="tks" data-g="tak"><div class="tkx${T.length>1?' cok':''}">${T.map(one).join('')}</div></section>`}
+function anilar(){const now=Date.now(),D=40*864e5,K=[];
+  const yakin=m=>m&&m.fb!=null&&now-pd(m.d)<D;
+  const gm={};DATA.G.filter(g=>g.fb&&!g.own&&g.pid).forEach(g=>{const k=g.m+'|'+g.pid;(gm[k]=gm[k]||[]).push(g.mi)});
+  Object.entries(gm).forEach(([k,v])=>{const[id,n]=k.split('|'),m=MID[id];if(yakin(m))K.push({t:'g',n,g:v.length,m,d:dk(m.d)})});
+  UYL.M.forEach(x=>{const m=UM.find(y=>y.id===x.id);if(!yakin(m))return;const k={};x.g.filter(g=>g[2]).forEach(g=>k[g[1]]=(k[g[1]]||0)+1);Object.entries(k).forEach(([n,v])=>K.push({t:'g',n,g:v,m,d:dk(m.d)}))});
+  M.filter(m=>yakin(m)&&m.dz).forEach(m=>K.push({t:'x',m,d:dk(m.d)}));
+  K.sort((a,b)=>b.d.localeCompare(a.d)||((b.t==="x")-(a.t==="x"))||((b.g||0)-(a.g||0)));
+  const L=K.slice(0,14);if(!L.length)return'';
+  return`<section class="card ani" data-g="son"><h2>Son anlar<span>goller · ilk 11'ler · maçın oyuncusu</span></h2><div class="anx" id="anx">${L.map(aniKart).join('')}</div></section>`}
+function aniKart(x){const m=x.m,hm=m.h?'Fenerbahçe':m.o,aw=m.h?m.o:'Fenerbahçe',alt=`<span class="ana"><span class="hcat">${m.c}</span>${tb(hm,'mini')}<b>${SKR(m)}</b>${tb(aw,'mini')}</span>`,at=m.uyl?'data-u':'data-m';
+  if(x.t==='x'){const rows=m.dz.map(r=>`<span class="anr">${r.map(n=>`<i title="${esc(n)}">${PH[n]?`<img src="${FOTO(n)}" alt="" loading="lazy">`:esc(ini(n))}</i>`).join('')}</span>`).join('');
+    return`<button class="ank anp" ${at}="${m.id}"><span class="anl">İlk 11</span><span class="anpi">${rows}</span>${alt}<small class="ano">${esc(TN(m.o))}</small></button>`}
+  const n=x.n,bg=PH[n]?`<img class="anb" src="${FOTO(n)}" alt="" loading="lazy">`:`<span class="anb anbi">${esc(ini(n))}</span>`;
+  return`<button class="ank" ${at}="${m.id}">${bg}<span class="anl${x.t==='o'?' mo':''}">${x.t==='o'?'⭐ Maçın oyuncusu':`<img src="img/gol.webp" alt="" width="13" height="13">${x.g>1?x.g+' gol':'Gol'}`}</span><span class="ann"><b>${esc(KAD(n))}</b>${alt}</span></button>`}
+async function aniMotm(){const ax=document.getElementById('anx');if(!ax||ax.dataset.mo)return;ax.dataset.mo=1;let O;try{O=await (await fetch('/oylama.json',{cache:'no-store'})).json()}catch(e){return}
+  const ids=Object.entries((O&&O.m)||{}).filter(([id,o])=>o.b*1000<Date.now()).map(([id])=>id).slice(-6);
+  for(const id of ids){const m=MID[id];if(!m||m.fb==null)continue;let r;try{r=await oapi(encodeURIComponent(id))}catch(e){continue}
+    if(!r.ok||!r.kazanan||!r.kazanan.length)continue;const a=document.getElementById('anx');if(!a)return;
+    const h=r.kazanan.map(n=>aniKart({t:'o',n,m})).join(''),key=dk(m.d);const prev=[...a.children].find(c=>{const mm=MID[c.dataset.m];return mm&&dk(mm.d)<=key});
+    if(prev)prev.insertAdjacentHTML('beforebegin',h);else a.insertAdjacentHTML('beforeend',h)}}
+document.addEventListener('click',e=>{const f=e.target.closest('[data-hf]');if(f){HF=f.dataset.hf;const x=document.getElementById('hfx');if(x)x.dataset.f=HF;document.querySelectorAll('[data-hf]').forEach(b=>{const on=b.dataset.hf===HF;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});return}
+  const s=e.target.closest('[data-ssa]');if(s){SSA=!SSA;s.setAttribute('aria-expanded',SSA);const p=s.closest('.ssr').querySelector('.ssp');p.hidden=!SSA;if(SSA&&p.animate)p.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'})}});
 
 /* ===== Hesap: sadece Google ile giriş. Google'dan e-posta/ad/fotoğraf saklanmaz; profil fotoğrafını kullanıcı kendisi yükler. ===== */
 const GCID='1097890867763-78n1u5369ebec9u1b543g4pq75jptet4.apps.googleusercontent.com';
@@ -1008,7 +1061,7 @@ async function motmKur(zorla){if(!(pg&&pg.k==='m'&&pg.kind==='m'))return;const m
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-oyver]');if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.oyver,mid=document.getElementById('motm')?.dataset.mid;if(!mid)return;
   b.disabled=true;const r=await oapi(encodeURIComponent(mid),'POST',{oyuncu:n}).catch(()=>({}));b.disabled=false;
   if(r.ok){fkToast(`Oyun kaydedildi: ${n}`);motmKur(1)}else if(r.s===401){tokYaz('');UYE=null;hBtn();motmKur(1)}else fkToast(r.hata==='kapali'?'Oylama kapandı.':'Oy kaydedilemedi, tekrar dener misin?')},true);
-{const v=document.getElementById('view');if(v)new MutationObserver(()=>motmKur()).observe(v,{childList:true})}
+{const v=document.getElementById('view');if(v)new MutationObserver(()=>{motmKur();aniMotm()}).observe(v,{childList:true})}
 sheet.addEventListener('close',()=>{if(document.getElementById('motm'))motmKur(1)});
 async function oyYonetim(){let k='';try{k=localStorage.getItem('fk_oyk')||''}catch(e){}
   const sor=()=>openSheet(`<div class="ph"><button class="back" data-hkapat>✕ Kapat</button><h3 style="margin:14px 0 4px">Oylama · yönetici</h3><p>Yönetici anahtarını gir.</p></div><div class="pb"><section class="card hsc"><input id="oyk" type="password" autocomplete="off" style="width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink)"><button class="btn pri wide" data-oykgir>Gir</button><p class="rpst" id="oyst"></p></section></div>`);
