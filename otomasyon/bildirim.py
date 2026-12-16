@@ -158,6 +158,7 @@ def main():
     ap.add_argument('--test', action='store_true')
     ap.add_argument('--ornek', action='store_true')
     ap.add_argument('--kuru', action='store_true')
+    ap.add_argument('--golcu', default='')
     a = ap.parse_args()
     anahtar, ozel = os.environ.get('BILDIRIM_ANAHTAR', ''), os.environ.get('VAPID_OZEL', '')
     simdi = dt.datetime.now(TR)
@@ -170,6 +171,27 @@ def main():
     gonder = []  # (tür, takım, mesaj)
     if a.test:
         gonder.append(('test', None, dict(t='FK Maç Merkezi', b='Test bildirimi: bildirimler bu telefonda çalışıyor ✓', u='/', g='test')))
+    elif a.ornek and a.golcu:
+        # kişiye özel örnek: bu oyuncunun gol attığı son maçın akışı (dakikasız, devre arası yok)
+        G = js('data.js', 'DATA').get('G', [])
+        try:
+            ASEK = js('kariyer-ek.js', 'ASEK')
+        except Exception:
+            ASEK = {}
+        bitti = sorted([m for m in L if m['fb'] is not None and m['c'] != 'UYL'], key=lambda m: tarih(m['d']))
+        for m in reversed(bitti):
+            gl = sorted([g for g in G if g['m'] == m['id']], key=lambda g: g.get('n') or 0)
+            k = [g for g in gl if g.get('fb') and not g.get('own') and g['p'] == a.golcu]
+            if not k:
+                continue
+            g = k[0]; once = gl[:gl.index(g) + 1]
+            fb = sum(1 for x in once if x.get('fb')); op = len(once) - fb
+            asist = (ASEK.get(m['id'], {}) or {}).get(a.golcu) or g.get('as', '')
+            gonder += [('ilk11', m['c'], ilk11_mesaji(m)), ('basla', m['c'], basla_mesaji(m)),
+                       ('gol', m['c'], gol_mesaji(m, '', a.golcu, asist, fb, op)), ('sonuc', m['c'], sonuc_mesaji(m))]
+            break
+        if not gonder:
+            sys.exit(f'{a.golcu} için gol bulunamadı')
     elif a.ornek:
         bitti = sorted([m for m in L if m['fb'] is not None], key=lambda m: tarih(m['d']))
         gelen = sorted([m for m in L if m['fb'] is None and tarih(m['d']) >= bugun], key=lambda m: (tarih(m['d']), m['t']))

@@ -1,6 +1,6 @@
 name: Bildirim testi (test sürümü)
 # Yalnızca tema-deneme dalında, otomasyon/bildirim-test.txt değişince çalışır.
-# Dosyanın ilk satırı: "test" ya da "ornek"; ikinci satırı (isteğe bağlı) hangi sitenin abonelerine: https://fkmac.com ya da test sitesi.
+# Dosyanın ilk satırı: "test" ya da "ornek"; ikinci satırı (isteğe bağlı) hangi sitenin abonelerine: https://fkmac.com ya da test sitesi. Üçüncü satır (isteğe bağlı, ornek ile): oyuncu adı → o oyuncunun golüyle kişiye özel örnek.
 # Abonelerin listesi test sitesinden (tema-deneme.fkmac.pages.dev) alınır; canlı siteye dokunmaz.
 on:
   push:
@@ -24,4 +24,5 @@ jobs:
           case "$MOD" in test|ornek) ;; *) echo "geçersiz mod: $MOD"; exit 1;; esac
           API=$(sed -n 2p otomasyon/bildirim-test.txt | tr -d '[:space:]')
           case "$API" in https://fkmac.com|https://tema-deneme.fkmac.pages.dev) ;; *) API=https://tema-deneme.fkmac.pages.dev;; esac
-          python3 otomasyon/bildirim.py --api $API --$MOD
+          GOLCU=$(sed -n 3p otomasyon/bildirim-test.txt | tr -cd '[:alpha:] çğıöşüÇĞİÖŞÜ' | sed 's/^ *//;s/ *$//')
+          if [ "$MOD" = ornek ] && [ -n "$GOLCU" ]; then python3 otomasyon/bildirim.py --api $API --ornek --golcu "$GOLCU"; else python3 otomasyon/bildirim.py --api $API --$MOD; fi
