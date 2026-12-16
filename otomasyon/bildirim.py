@@ -159,6 +159,7 @@ def main():
     ap.add_argument('--ornek', action='store_true')
     ap.add_argument('--kuru', action='store_true')
     ap.add_argument('--golcu', default='')
+    ap.add_argument('--mesaj', default='')
     a = ap.parse_args()
     anahtar, ozel = os.environ.get('BILDIRIM_ANAHTAR', ''), os.environ.get('VAPID_OZEL', '')
     simdi = dt.datetime.now(TR)
@@ -170,7 +171,7 @@ def main():
     ilk_kez = durum is None
     gonder = []  # (tür, takım, mesaj)
     if a.test:
-        gonder.append(('test', None, dict(t='FK Maç Merkezi', b='Test bildirimi: bildirimler bu telefonda çalışıyor ✓', u='/', g='test')))
+        gonder.append(('test', None, dict(t='FK Maç Merkezi', b=a.mesaj.strip()[:200] or 'Test bildirimi: bildirimler bu telefonda çalışıyor ✓', u='/', g='mesaj' if a.mesaj.strip() else 'test')))
     elif a.ornek and a.golcu:
         # kişiye özel örnek: bu oyuncunun gol attığı son maçın akışı (dakikasız, devre arası yok)
         G = js('data.js', 'DATA').get('G', [])
