@@ -215,6 +215,21 @@ def mac_karti(C, k, LOGO, yol):
 
 
 # ---------------------------------------------------------------- ana iş
+def iso(d, t=None):
+    g, a, y = d.split('.'); s = f'{y}-{a}-{g}'
+    if t and re.fullmatch(r'\d{1,2}[:.]\d{2}', str(t)):
+        sa, dk_ = re.split('[:.]', str(t)); s += f'T{int(sa):02d}:{dk_}:00+03:00'
+    return s
+
+
+def mac_j(mid, ev, dep, c, d, t, aciklama, resim):
+    """schema.org SportsEvent: Google ve yapay zekâ maçı doğru tanısın (saha yazılmaz)."""
+    tk = lambda ad: {'@type': 'SportsTeam', 'name': f'{ad} {c}'}
+    return {'@context': 'https://schema.org', '@type': 'SportsEvent', 'name': f'{ev} - {dep} · {c}', 'sport': 'Soccer',
+            'startDate': iso(d, t), 'homeTeam': tk(ev), 'awayTeam': tk(dep), 'url': f'{SITE}/mac/{mid}/',
+            'image': SITE + resim, 'description': aciklama, 'inLanguage': 'tr'}
+
+
 def main():
     V = yukle()
     D, U, LOGO, PH = V['DATA'], V['UYL'], V['LOGO'], V['PH']
@@ -224,6 +239,7 @@ def main():
         try: eski = json.load(open(OGJ, encoding='utf-8'))
         except Exception: eski = {}
     yeni_oz, meta = {}, {'p': {}, 'm': {}}
+    Mtar = {m['id']: m['d'] for m in D['M']}; lm = {}  # site haritası tarihleri (yalnızca veriden: veri değişmezse değişmez)
     isler = []  # (tür, anahtar, özet, çizim fonksiyonu)
 
     # oyuncular
@@ -247,6 +263,11 @@ def main():
             t=f"{n} · {' · '.join(kats)} | FK Maç Merkezi",
             d=f"{bilgi}. 2026-27: {', '.join(parca)}. Fenerbahçe altyapısı maçları, dakikaları ve golleri.",
             i=f"/img/og/p/{sl}.jpg?v={oz}")
+        meta['p'][sl]['j'] = {'@context': 'https://schema.org', '@type': 'ProfilePage', 'url': f'{SITE}/oyuncu/{sl}/', 'inLanguage': 'tr',
+            'mainEntity': {'@type': 'Person', 'name': n, 'url': f'{SITE}/oyuncu/{sl}/', 'image': SITE + meta['p'][sl]['i'],
+                           'memberOf': [{'@type': 'SportsTeam', 'name': f'Fenerbahçe {k}'} for k in kats]}}
+        ld = [iso(Mtar[x]) for x in p['ms'] if x in Mtar]
+        if ld: lm[f'/oyuncu/{sl}/'] = max(ld)
         isler.append(('p', sl, oz, lambda C, p=p, foto=foto, sl=sl: oyuncu_karti(C, p, foto, os.path.join(OGDIR, 'p', sl + '.jpg'))))
 
     # oynanmış lig maçları
@@ -263,6 +284,8 @@ def main():
             t=f"{ev} {skor} {dep} · {m['c']} | FK Maç Merkezi",
             d=f"{LIG.get(m['c'], m['c'])}, {m['w']}. hafta · {m['d']}." + (f" Fenerbahçe golleri: {golt}." if golt else '') + " Kadro, dakikalar, kartlar ve oyuncu değişiklikleri.",
             i=f"/img/og/m/{m['id']}.jpg?v={oz}")
+        x = meta['m'][m['id']]; x['j'] = mac_j(m['id'], ev, dep, m['c'], m['d'], m.get('t'), f"Sonuç: {ev} {skor} {dep}. " + x['d'], x['i'])
+        lm[f"/mac/{m['id']}/"] = iso(m['d'])
         isler.append(('m', m['id'], oz, lambda C, k=k, i=m['id']: mac_karti(C, k, LOGO, os.path.join(OGDIR, 'm', i + '.jpg'))))
 
     # UEFA Gençlik Ligi
@@ -277,6 +300,8 @@ def main():
             t=f"{ev} {skor} {dep} · UEFA Gençlik Ligi | FK Maç Merkezi",
             d=f"UEFA Gençlik Ligi, {m['w']}. hafta · {m['d']}." + (f" Fenerbahçe golleri: {golt}." if golt else '') + " Kadro, dakikalar, kartlar ve oyuncu değişiklikleri.",
             i=f"/img/og/m/{m['id']}.jpg?v={oz}")
+        x = meta['m'][m['id']]; x['j'] = mac_j(m['id'], ev, dep, 'U19', m['d'], m.get('t'), f"Sonuç: {ev} {skor} {dep}. " + x['d'], x['i'])
+        lm[f"/mac/{m['id']}/"] = iso(m['d'])
         isler.append(('m', m['id'], oz, lambda C, k=k, i=m['id']: mac_karti(C, k, LOGO, os.path.join(OGDIR, 'm', i + '.jpg'))))
 
     # gelecek lig maçları (sayfası olanlar: TFF kimliği var). Saha bilgisi önizlemeye yazılmaz: değişebilir, sayfada güncel hâli var.
@@ -289,6 +314,7 @@ def main():
             t=f"{ev} - {dep} · {u['c']} · {u['d']} {u['t']} | FK Maç Merkezi",
             d=f"{LIG.get(u['c'], u['c'])} · {u['d']}, saat {u['t']} (Türkiye saati). Saha, yol tarifi, takvime ekle ve rakibin son maçları.",
             i=f"/img/og/m/{u['id']}.jpg?v={oz}")
+        x = meta['m'][u['id']]; x['j'] = mac_j(u['id'], ev, dep, u['c'], u['d'], u.get('t'), x['d'], x['i'])
         isler.append(('m', u['id'], oz, lambda C, k=k, i=u['id']: mac_karti(C, k, LOGO, os.path.join(OGDIR, 'm', i + '.jpg'))))
 
     # görseller
@@ -309,13 +335,16 @@ def main():
     open(os.path.join(ROOT, 'paylas.json'), 'w', encoding='utf-8').write(jd(meta) + '\n')
     open(OGJ, 'w', encoding='utf-8').write(json.dumps(yeni_oz, indent=0, sort_keys=True) + '\n')
 
-    # site haritası (tarih yok: her güncellemede gereksiz değişiklik olmasın)
+    # site haritası: tarih yalnızca veriden (son oynanan maç), her güncellemede gereksiz değişiklik olmasın
+    son = max(lm.values()) if lm else None
+    for u in ['/', '/u19/', '/u17/', '/u16/', '/u15/', '/u14/']:
+        if son: lm[u] = son
     U_ = ['/', '/u19/', '/u17/', '/u16/', '/u15/', '/u14/', '/sss/', '/gizlilik/']
     U_ += [f'/oyuncu/{s}/' for s in sorted(meta['p'])]
     mlar = sorted(meta['m'], key=lambda i: (not i.startswith('uyl'), i))
     U_ += [f'/mac/{i}/' for i in mlar]
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(
-        f'<url><loc>{SITE}{u}</loc>' + ('<changefreq>daily</changefreq>' if u.count('/') <= 2 and not u.startswith(('/sss', '/gizlilik')) else '') + '</url>\n' for u in U_) + '</urlset>\n'
+        f'<url><loc>{SITE}{u}</loc>' + (f'<lastmod>{lm[u]}</lastmod>' if lm.get(u) else '') + ('<changefreq>daily</changefreq>' if u.count('/') <= 2 and not u.startswith(('/sss', '/gizlilik')) else '') + '</url>\n' for u in U_) + '</urlset>\n'
     open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write(xml)
     print(f"paylaşım: {len(meta['p'])} oyuncu, {len(meta['m'])} maç · {ciz} görsel çizildi · site haritası {len(U_)} adres")
 

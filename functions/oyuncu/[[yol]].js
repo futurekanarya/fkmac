@@ -29,6 +29,7 @@ export async function onRequest({ request, env, params }) {
       .on('meta[property="og:title"]', set(meta.t.replace(/ \| FK Maç Merkezi$/, "")))
       .on('meta[property="og:description"]', set(meta.d))
       .on('meta[property="og:image"]', set(SITE + meta.i));
+    if (meta.j) res.on("script[type=\"application/ld+json\"]", { element(e) { e.after('<script type="application/ld+json">' + JSON.stringify(meta.j).replace(/</g, "\\u003c") + "</script>", { html: true }); } });
   }
   const out = res.transform(page);
   const h = new Headers(out.headers);
