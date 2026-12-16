@@ -526,3 +526,10 @@ html:root{--ball:url("img/gol.webp")}
 .txgl{display:flex;flex-wrap:wrap;column-gap:6px;align-items:baseline}
 .txgl .txas{margin-left:0}
 .txl .txgl{justify-content:flex-end}
+
+/* Maç olayları: iki satır (isim / skor + asist) */
+.txb .txp{white-space:nowrap}
+.txb small.txsl{display:flex;gap:6px;align-items:baseline;white-space:nowrap;font-size:12px}
+.txl small.txsl{justify-content:flex-end}
+.txsl .txas{color:var(--mute);font-weight:500;font-size:12px;margin:0}
+.txb .txp,.txsub .txp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
