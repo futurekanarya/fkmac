@@ -486,3 +486,9 @@ section.card{scroll-margin-top:78px}
 .oyr{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
 .oyr.k small{color:var(--mute);font-size:12px;flex:none}.oyr.k span{flex:1;color:var(--mute)}
 details summary{cursor:pointer;color:var(--yel);font-weight:700;font-size:14px;padding:6px 0}
+.ugl{display:grid;gap:2px}
+.ugr{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.ugr:first-child{border-top:0}
+.ugr .ugi{font-size:18px;flex:none}
+.ugr span{display:flex;flex-direction:column}
+.ugr small{color:var(--mute);font-size:13px}
