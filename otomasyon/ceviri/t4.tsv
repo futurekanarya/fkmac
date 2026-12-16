@@ -71,3 +71,67 @@ Milli takım maçları	National team matches	∅	∅	∅
 Oyuncu sayfasında "Lig | Milli takım" seçimiyle milli maçlar, skorlar ve goller.	On the player page, use "League | National team" to see national team matches, scores and goals.	∅	∅	∅
 Mümkün olduğu sürece maç öncesi ilk 11, maç sırasında canlı skor ve gollerin asistlerini de eklemeye çalışıyoruz.	Whenever possible we add the starting XI before the match, the live score during it and the assists for the goals.	∅	∅	∅
 YENİ	NEW	∅	∅	∅
+Maç sonucu	Match result	∅	∅	∅
+Maç bitince skor ve golcüler	Score and scorers at full time	∅	∅	∅
+Maç günü hatırlatması	Match-day reminder	∅	∅	∅
+Maç sabahı saat, yer ve yayın	Kick-off time, venue and stream on the morning	∅	∅	∅
+Saat	Time	∅	∅	∅
+Seçtiğin takımların maçları için telefonuna bildirim gelsin.	Get notifications on your phone for the teams you pick.	∅	∅	∅
+iPhone'da önce ana ekrana ekle	On iPhone, add to Home Screen first	∅	∅	∅
+iPhone'da bildirimler, site ana ekrana eklenip oradan açılınca çalışır (iOS 16.4 ve sonrası).	On iPhone, notifications work once the site is added to the Home Screen and opened from there (iOS 16.4 or later).	∅	∅	∅
+Siteyi ana ekrana ekle.	Add the site to your Home Screen.	∅	∅	∅
+Ana ekrandaki <b>FK Maç</b> simgesinden aç.	Open it from the <b>FK Maç</b> icon.	∅	∅	∅
+Sayfanın en altındaki <b>Bildirimler</b>'e dokun.	Tap <b>Notifications</b> at the bottom of the page.	∅	∅	∅
+Ana ekrana nasıl eklerim?	How do I add it?	∅	∅	∅
+Bu tarayıcı bildirimleri desteklemiyor. Chrome, Edge, Firefox ya da Safari'nin güncel sürümüyle dene.	This browser does not support notifications. Try an up-to-date Chrome, Edge, Firefox or Safari.	∅	∅	∅
+<b>Bildirim izni kapalı.</b> Telefonunun ya da tarayıcının ayarlarından bu site için bildirimlere izin ver, sonra tekrar dene.	<b>Notifications are blocked.</b> Allow notifications for this site in your phone or browser settings, then try again.	∅	∅	∅
+Ne zaman?	When?	∅	∅	∅
+İlk 11, canlı gol ve takip ettiğin oyuncular için bildirimler sırada.	Line-ups, live goals and followed players are coming next.	∅	∅	∅
+Sessiz saatler	Quiet hours	∅	∅	∅
+<b>Bu saatlerde bildirim gönderme</b>	<b>No notifications during these hours</b>	∅	∅	∅
+Bildirimleri aç	Turn on notifications	∅	∅	∅
+Bildirimleri kapat	Turn off notifications	∅	∅	∅
+En az bir takım seç.	Pick at least one team.	∅	∅	∅
+En az bir bildirim türü seç.	Pick at least one notification type.	∅	∅	∅
+Başlangıç ve bitiş saati aynı olamaz.	Start and end time can't be the same.	∅	∅	∅
+Açılıyor…	Turning on…	∅	∅	∅
+Bildirim izni verilmedi. Ayarlardan bu site için bildirimlere izin verip tekrar dene.	Permission was not given. Allow notifications for this site in settings and try again.	∅	∅	∅
+Bildirimler açık. Seçimlerini sayfanın en altındaki “Bildirimler”den değiştirebilirsin.	Notifications are on. You can change them under “Notifications” at the bottom of the page.	∅	∅	∅
+Bildirim seçimlerin kaydedildi.	Your notification settings are saved.	∅	∅	∅
+Açılamadı, biraz sonra tekrar dener misin?	Couldn't turn on, please try again in a bit.	∅	∅	∅
+Bildirimler kapatıldı.	Notifications turned off.	∅	∅	∅
+Bildirim ayarları	Notification settings	∅	∅	∅
+Seçtiğin takımların maç sonucu ve maç günü hatırlatması telefonuna gelsin.	Get match results and match-day reminders for the teams you pick.	∅	∅	∅
+<b>Telefon bildirimleri</b> isteğe bağlıdır ve hesap gerektirmez. Açarsan sadece tarayıcının verdiği <b>bildirim adresi</b> ve seçimlerin (takımlar, bildirim türleri, sessiz saatler) saklanır; adın ya da hesabınla bağlantısı yoktur. "Bildirimleri kapat" dediğin anda silinir.	<b>Phone notifications</b> are optional and need no account. If you turn them on, only the <b>notification address</b> your browser gives and your choices (teams, types, quiet hours) are stored, with no link to your name or account. They are deleted the moment you turn notifications off.	∅	∅	∅
+Canlı gol	Live goals	∅	∅	∅
+Gol olunca skor, golcü ve asist	Score, scorer and assist as it happens	∅	∅	∅
+Maç öncesi kadro açıklanınca	When the starting XI is announced	∅	∅	∅
+Takip ettiğin oyuncular için bildirimler sırada. Canlı gol ve ilk 11, maç sırasında bilgiler bize ulaştıkça gönderilir.	Followed-player notifications are coming next. Live goals and line-ups are sent as the information reaches us.	∅	∅	∅
+Seçtiğin takımların canlı golleri, ilk 11'i, maç sonucu ve maç günü hatırlatması telefonuna gelsin.	Get live goals, line-ups, results and match-day reminders for the teams you pick.	∅	∅	∅
+⚽ Gol	⚽ Goal	∅	∅	∅
+Skor, golcü ve asist	Score, scorer and assist	∅	∅	∅
+🟥 Kırmızı kart	🟥 Red card	∅	∅	∅
+📋 İlk 11	📋 Line-up	∅	∅	∅
+Kadro açıklanınca	When the starting XI is out	∅	∅	∅
+▶️ Maç başladı	▶️ Kick-off	∅	∅	∅
+⏸️ Devre arası	⏸️ Half-time	∅	∅	∅
+İlk yarı skoru	First-half score	∅	∅	∅
+🏁 Maç sonucu	🏁 Full time	∅	∅	∅
+Skor ve golcüler	Score and scorers	∅	∅	∅
+⏰ Maç hatırlatması	⏰ Match reminder	∅	∅	∅
+Maçtan yaklaşık 1 saat önce	About 1 hour before kick-off	∅	∅	∅
+Maç anındaki bildirimler bilgiler bize ulaştıkça gönderilir. Takip ettiğin oyuncular için bildirimler sırada.	In-match alerts are sent as the information reaches us. Followed-player alerts are coming next.	∅	∅	∅
+Seçtiğin takımların golleri, ilk 11'i, skorları ve maç hatırlatmaları telefonuna gelsin.	Get goals, line-ups, scores and match reminders for the teams you pick.	∅	∅	∅
+⭐ Maçın oyuncusu	⭐ Player of the match	∅	∅	∅
+Oy vermek için profil açman yeterli. Oylama kapanınca kazananı burada açıklayacağız.	Open a profile to vote. We'll announce the winner here when voting closes.	∅	∅	∅
+Profil aç ve oy ver	Open a profile and vote	∅	∅	∅
+Bu maçta en iyi oynayan kimdi? Bir oyuncuya dokun.	Who was the best player in this match? Tap a player.	∅	∅	∅
+Oylama kapanana kadar değiştirebilirsin.	You can change it until voting closes.	∅	∅	∅
+Profil sahiplerinin oylarıyla seçildi.	Chosen by votes from profile holders.	∅	∅	∅
+Oylama kapandı.	Voting is closed.	∅	∅	∅
+Oy kaydedilemedi, tekrar dener misin?	Couldn't save your vote, please try again.	∅	∅	∅
+<b>Maçın oyuncusu oylaması</b> profil gerektirir. Verdiğin oy, profilinin kullanıcı adıyla birlikte saklanır ve site yöneticisi tarafından görülebilir; ziyaretçilere yalnızca kazanan gösterilir.	<b>Player-of-the-match voting</b> requires a profile. Your vote is stored with your profile username and can be seen by the site admin; visitors only see the winner.	∅	∅	∅
+Gol yemeden biten maç	Clean sheets	∅	∅	∅
+tamamını oynadığı maçlar	full matches played	∅	∅	∅
+Maç başına en az gol yeme	Fewest goals conceded per match	∅	∅	∅
+Gol yemedi	Clean sheets	∅	∅	∅

@@ -481,3 +481,23 @@ html:root{--ball:url("img/gol.webp")}
 .txl small.txsl{justify-content:flex-end}
 .txsl .txas{color:var(--mute);font-weight:500;font-size:12px;margin:0}
 .txb .txp,.txsub .txp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* Bildirim ayarları */
+.bch{display:flex;flex-wrap:wrap;gap:8px}
+.bck{position:relative;cursor:pointer}
+.bck input{position:absolute;opacity:0;pointer-events:none}
+.bck span{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid var(--line,rgba(255,255,255,.18));font-weight:700;font-size:14px;color:var(--mute)}
+.bck input:checked+span{background:var(--yel);border-color:var(--yel);color:#06103f}
+.bck input:focus-visible+span{outline:2px solid var(--yel);outline-offset:2px}
+.brw{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;border-top:1px solid var(--line,rgba(255,255,255,.1))}
+.brw:first-of-type{border-top:0;padding-top:2px}
+.brw input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--yel);flex:none}
+.brw span{display:flex;flex-direction:column;gap:2px}
+.brw small{color:var(--mute);font-size:13px}
+.bsa{display:flex;gap:10px;align-items:center;margin-top:6px}
+.bsa select{flex:1;font:inherit;font-weight:700;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line,rgba(255,255,255,.18))}
+.hsc .bny{margin:8px 0 0}
+.bred{border-color:#e5484d}
+.pb>.btn.wide{margin-top:4px}
+.bkap{margin-top:10px;color:var(--mute)}
+.bsa[hidden]{display:none}
+.hsc .steps{margin:0 0 14px}
