@@ -516,7 +516,7 @@ function playedHTML(kind,id){
   // değişiklik eşleşmeleri
   const sIn={},sOut={};S.forEach(s=>{if(s.pairs)s.pairs.forEach(([o,i])=>{sIn[i]={n:s.n,w:o};sOut[o]={n:s.n,w:i}});else{s.grp.i.forEach(i=>sIn[i]={n:s.n,g:s.grp.o});s.grp.o.forEach(o=>sOut[o]={n:s.n,g:s.grp.i})}});
   // başlık golcüleri
-  const scl=fb=>{const k=[];G.filter(g=>g.fb===fb).forEach(g=>{const nm=g.p+(g.own?' (k.k.)':'');let e=k.find(x=>x.p===nm);if(!e)k.push(e={p:nm,t:[],c:0});e.c++;if(g.mi)e.t.push(g.mi+"'"+(g.pen?' P':''))});return k.map(e=>`<li>${esc(e.p)}${e.t.length?` <span>${e.t.join(', ')}</span>`:e.c>1?` <span>×${e.c}</span>`:''}</li>`).join('')};
+  const scl=fb=>{const k=[];G.filter(g=>g.fb===fb).forEach(g=>{const nm=g.p+(g.own?' (k.k.)':'');let e=k.find(x=>x.p===nm);if(!e)k.push(e={p:nm,t:[],c:0,a:[]});e.c++;if(g.mi)e.t.push(g.mi+"'"+(g.pen?' P':''));if(g.as&&!e.a.includes(g.as))e.a.push(g.as)});return k.map(e=>`<li>${esc(e.p)}${e.t.length?` <span>${e.t.join(', ')}</span>`:e.c>1?` <span>×${e.c}</span>`:''}${e.a.length?`<small class="upas" title="asist">${e.a.map(esc).join(', ')}</small>`:''}</li>`).join('')};
   const gL=scl(hm),gR=scl(!hm);
   // olay akışı
   const allT=G.every(g=>g.n!=null)&&m.fb!=null&&G.filter(g=>g.fb).length===m.fb&&G.filter(g=>!g.fb).length===m.op;let hh=0,aa=0;
@@ -557,7 +557,7 @@ function playedHTML(kind,id){
    ${gL||gR?`<div class="upg"><ul>${gL}</ul><span class="upgi" aria-hidden="true"></span><ul>${gR}</ul></div>`:''}</div></div>
    <div class="pb">
    ${yayinCard(D.uyl?id:id,D.uyl,m.h,true,m.d,m.o)}
-   <section class="card"><h2>Match events<span>${hm?'Fenerbahçe on the left':'Fenerbahçe on the right'}</span></h2>${evHTML}${miss}</section>
+   ${ev.length?`<section class="card"><h2>Match events<span>${hm?'Fenerbahçe on the left':'Fenerbahçe on the right'}</span></h2>${evHTML}${miss}</section>`:''}
    ${kad}${(()=>{const before=allM(D.c).filter(x=>x.fb!=null&&dk(x.d)<dk(m.d)).slice(-5);return formCard(before,m.o,oppForm(D.c,D.uyl,m.o,m.w),'last 5 before the match')})()}${tab}${vsHTML}
    <section class="card"><h2>Match info</h2><div class="kv"><span>Venue</span><b>${esc(m.v)||'–'}</b></div>${D.ref?`<div class="kv"><span>Referee</span><b>${esc(D.ref)}</b></div>`:''}<div class="kv"><span>Head coach</span><b>${esc(D.td)||'–'}</b></div><div class="kv"><span>Source</span><b><a class="lnk" href="${D.src[1]}" target="_blank" rel="noopener">${D.src[0]} ↗</a></b></div></section><button class="btn wide" data-rep="${D.rep}">⚑ Error in this match? Report it</button></div>`);
 }
