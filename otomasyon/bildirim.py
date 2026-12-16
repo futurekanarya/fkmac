@@ -1,7 +1,7 @@
 """Telefon bildirimleri: canlı gol, kırmızı kart, ilk 11, maç başladı, devre arası, maç sonucu, maç hatırlatması.
 canli.js: g (goller), k (kartlar), bas:1 (maç başladı), iy:[fb,op] (devre arası skoru).
 
-Aboneler sitenin /api/bildirim/liste adresinden (BILDIRIM_ANAHTAR ile) okunur, bildirim
+Aboneler sitenin /api/abone/liste adresinden (BILDIRIM_ANAHTAR ile) okunur, bildirim
 pywebpush + VAPID (VAPID_OZEL) ile gönderilir. Geçersiz abonelikler (404/410) silinir.
 Ne gönderildiği otomasyon/bildirim-durum.json'da tutulur; dosya yoksa ilk çalıştırmada
 mevcut maçlar "gönderildi" sayılır, kimseye eski maç bildirimi gitmez.
@@ -144,7 +144,7 @@ def sessiz(p, saat):
 
 
 def istek(api, yol, anahtar, veri=None):
-    r = urllib.request.Request(api + '/api/bildirim/' + yol, data=json.dumps(veri).encode() if veri is not None else None,
+    r = urllib.request.Request(api + '/api/abone/' + yol, data=json.dumps(veri).encode() if veri is not None else None,
                                headers={'x-anahtar': anahtar, 'content-type': 'application/json', 'User-Agent': 'fkmac-bot'})
     try:
         return json.loads(urllib.request.urlopen(r, timeout=30).read().decode())

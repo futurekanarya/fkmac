@@ -1124,11 +1124,11 @@ async function bilKaydet(b){const st=document.getElementById('bst'),err=m=>{st.c
   try{if(await Notification.requestPermission()!=='granted')return err('Permission was not given. Allow notifications for this site in settings and try again.');
     const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;
     const sub=(await reg.pushManager.getSubscription())||(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uB(VAPID)}));
-    const r=await fetch('/api/bildirim',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),p:{t,k,s}})}).then(x=>x.json());
+    const r=await fetch('/api/abone',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),p:{t,k,s}})}).then(x=>x.json());
     if(!r.ok)throw 0;const ilk=!bilD();lsS('fk_bil',JSON.stringify({p:{t,k,s}}));shut();fkToast(ilk?'Notifications are on. You can change them under “Notifications” at the bottom of the page.':'Your notification settings are saved.')}
   catch(e){err('Couldn\'t turn on, please try again in a bit.')}}
 async function bilKapat(b){b.disabled=true;try{const reg=await navigator.serviceWorker.getRegistration('/'),sub=reg&&await reg.pushManager.getSubscription();
-  if(sub){await fetch('/api/bildirim',{method:'DELETE',headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint})});await sub.unsubscribe()}}catch(e){}
+  if(sub){await fetch('/api/abone',{method:'DELETE',headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint})});await sub.unsubscribe()}}catch(e){}
   try{localStorage.removeItem('fk_bil')}catch(e){}shut();fkToast('Notifications turned off.')}
 document.addEventListener('click',e=>{const x=e.target.closest('[data-bilac],[data-bilk],[data-bilx]');if(!x)return;e.preventDefault();e.stopPropagation();
   if(x.hasAttribute('data-bilac'))return bilAc();if(x.hasAttribute('data-bilk'))return bilKaydet(x);bilKapat(x)});
