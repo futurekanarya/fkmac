@@ -28,6 +28,7 @@ if(document.body)basla();else document.addEventListener('DOMContentLoaded',basla
 let _t=document.title;setInterval(()=>{if(document.title!==_t){const w=fx(document.title);if(w!==document.title)document.title=w;_t=document.title}},400);
 })();
 
+if(typeof ASEK!=='undefined')for(const g of DATA.G){const k=ASEK[g.m];if(!k||g.as||!g.fb||g.own)continue;const v=k[g.pid||g.p];if(!v)continue;if(Array.isArray(v)){const L=DATA.G.filter(x=>x.m===g.m&&(x.pid||x.p)===(g.pid||g.p)).sort((a,b)=>(a.n??999)-(b.n??999));g.as=v[L.indexOf(g)]||''}else g.as=v}
 if(typeof MIL!=='undefined'&&typeof MILEK!=='undefined')for(const n in MILEK)(MIL[n]||[]).forEach(r=>{const g=MILEK[n][r[6]];if(g)r[7]=[...new Set([...(r[7]||[]),...g])]});
 
 const CATS=['U19','U17','U16','U15','U14'];
@@ -539,14 +540,14 @@ function playedHTML(kind,id){
   const row=(n,mi,sd,body,cls='')=>`<div class="txr ${cls}">${sd==='L'?`<div class="txl">${body}</div>`:'<div></div>'}<span class="txm">${esc(mi)}'</span>${sd==='R'?`<div class="txv">${body}</div>`:'<div></div>'}</div>`;
   let htDone=false,out='';const ht=()=>{if(htDone)return'';htDone=true;const gh=G.filter(g=>g.n!=null&&g.n<=half+.5);const a=gh.filter(g=>g.fb===hm).length,b=gh.length-a;return`<div class="txs"><span>Half time${allT?` · ${a} - ${b}`:''}</span></div>`};
   ev.forEach(e=>{if(e.n>=half+1)out+=ht();
-    if(e.t==='g'){const g=e.g;g.fb===hm?hh++:aa++;const tags=[g.pen?'penaltı':'',g.own?'own goal':'',g.as?'asist: '+g.as:'',g.note||''].filter(Boolean).join(' · '),sc=allT?`<b class="txsc">${hh} - ${aa}</b>`:'';
-      out+=row(e.n,g.mi,side(g.fb),`<span class="txi gl" aria-label="gol"></span><span class="txb">${nm(g.pid||g.p,g.fb&&!g.own)}${sc||tags?`<small>${sc}${sc&&tags?' · ':''}${esc(tags)}</small>`:''}</span>`,'g')}
+    if(e.t==='g'){const g=e.g;g.fb===hm?hh++:aa++;const tags=[g.pen?'penaltı':'',g.own?'own goal':'',g.note||''].filter(Boolean).join(' · '),sc=allT?`<b class="txsc">${hh} - ${aa}</b>`:'';
+      out+=row(e.n,g.mi,side(g.fb),`<span class="txi gl" aria-label="gol"></span><span class="txb"><span class="txgl">${nm(g.pid||g.p,g.fb&&!g.own)}${g.as?`<span class="txas" title="asist">${esc(g.as)}</span>`:''}</span>${sc||tags?`<small>${sc}${sc&&tags?' · ':''}${esc(tags)}</small>`:''}</span>`,'g')}
     else if(e.t==='c'){const c=e.c,red=c.k!=='sarı';out+=row(e.n,c.mi,side(c.fb),`<span class="${red?'rcd':'yc'}" aria-label="${esc(c.k)} kart"></span><span class="txb">${nm(c.p,c.fb)}<small>${red?(/ikinci|2/.test(c.k)?'second yellow, red':'red card'):'yellow card'}</small></span>`)}
     else{const s=e.s;const body=s.pairs?s.pairs.map(([o,i])=>`<span class="txsub"><span class="in">${nm(i,1)}</span><span class="out">${nm(o,1)}</span></span>`).join(''):`<span class="txsub"><span class="in">${s.grp.i.map(i=>nm(i,1)).join('')}</span><span class="out">${s.grp.o.map(o=>nm(o,1)).join('')}</span><small>at once: ${s.grp.i.length} substitutions</small></span>`;
       out+=row(s.n,String(s.n),side(true),`<span class="txb" aria-label="oyuncu değişikliği">${body}</span>`,'s')}});
   if(ev.length)out+=ht();
   const untimed=G.filter(g=>g.n==null);
-  const evHTML=ev.length?`<div class="tx">${out}<div class="txs"><span>Full time · ${hs} - ${as}</span></div></div>${untimed.length?`<p class="note">Goal with unknown minute: ${untimed.map(g=>esc(g.p)+(g.fb?'':' ('+esc(m.o)+')')+(g.as?' · asist: '+esc(g.as):'')).join(', ')}</p>`:''}`:untimed.length?`<div class="ugl">${untimed.map(g=>`<div class="ugr"><span class="ugi" aria-hidden="true">⚽</span><span><b>${esc(g.fb?g.p:m.o)}</b>${g.own?' <small>own goal</small>':''}${g.as?`<small>asist: ${esc(g.as)}</small>`:''}</span></div>`).join('')}</div><p class="note" style="margin:10px 0 0">Minutes will be added when TFF data arrives.</p>`:'<p class="note" style="margin:0">The events of this match weren\'t published.</p>';
+  const evHTML=ev.length?`<div class="tx">${out}<div class="txs"><span>Full time · ${hs} - ${as}</span></div></div>${untimed.length?`<p class="note">Goal with unknown minute: ${untimed.map(g=>esc(g.p)+(g.fb?'':' ('+esc(m.o)+')')+(g.as?' · asist: '+esc(g.as):'')).join(', ')}</p>`:''}`:untimed.length?`<div class="ugl">${untimed.map(g=>`<div class="ugr"><span class="ugi" aria-hidden="true">⚽</span><span><span class="txgl"><b>${esc(g.fb?g.p:m.o)}</b>${g.as?`<span class="txas" title="asist">${esc(g.as)}</span>`:''}</span>${g.own?'<small>own goal</small>':''}</span></div>`).join('')}</div><p class="note" style="margin:10px 0 0">Minutes will be added when TFF data arrives.</p>`:'<p class="note" style="margin:0">The events of this match weren\'t published.</p>';
   const miss=m.fb!=null&&G.filter(g=>!g.fb).length<m.op?'<p class="note">Some of the opponent\'s scorers are missing from the source.</p>':'';
   // kadro
   const gOf=n=>G.filter(g=>g.fb&&!g.own&&(g.pid||g.p)===n).length,cOf=n=>C.filter(c=>c.fb&&c.p===n);

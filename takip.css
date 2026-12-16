@@ -497,3 +497,7 @@ details summary{cursor:pointer;color:var(--yel);font-weight:700;font-size:14px;p
 .pas{position:absolute;right:-6px;bottom:-4px;width:19px;height:19px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230a1452' d='M3 15.5c0-1.1.4-2 1.2-2.7L6 11V6.5c0-.6.4-1 1-1h4c.6 0 1 .4 1 1v2.2l2.6 1.1 3.9.9c2 .5 3.5 2.2 3.5 4.3v.5c0 .8-.7 1.5-1.5 1.5H4.5c-.8 0-1.5-.7-1.5-1.5z'/%3E%3Ccircle fill='%230a1452' cx='6' cy='19' r='1.2'/%3E%3Ccircle fill='%230a1452' cx='11' cy='19' r='1.2'/%3E%3Ccircle fill='%230a1452' cx='17' cy='19' r='1.2'/%3E%3C/svg%3E") center/13px no-repeat;box-shadow:0 1px 3px rgba(0,0,0,.5);font-style:normal}
 .pas b{position:absolute;right:-9px;bottom:-5px;min-width:15px;height:15px;border-radius:999px;background:var(--yel);color:#06103f;font:800 10px/15px Inter,sans-serif;text-align:center;padding:0 3px}
 .pleg .pas{position:relative;display:inline-block;right:0;bottom:0;vertical-align:-4px}
+
+.txgl{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+.txas{color:var(--mute);font-weight:500;font-size:.92em}
+.ugr .txgl{flex-direction:row}

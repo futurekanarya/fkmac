@@ -14,3 +14,10 @@ if(typeof TFFG!=='undefined')for(const n in KEK){const e=KEK[n];if(e===null){del
 const MILEK={
 'Utku Efe Özkan':{'376891':['13']}, // 31.10.2026 Türkiye 2-3 Ukrayna, kaynak: TFF TamSaha Aralık 2026
 };
+
+// Asist kayıtları. TFF verisi gelince maçın golleri yenilenir ve asistler silinir; asistleri buraya yaz, kalıcı olsun.
+//   'TFF maç no':{'Golcü':'Asist yapan'}   (aynı oyuncunun birden çok golü varsa: 'Golcü':['1. golün asisti','2. golün asisti'])
+const ASEK={
+'359308':{'Kerem Güç':'Ayaz Özbuğutu','Ayaz Özbuğutu':'Ahmet Eymen Sert'}, // 12.12.2026 U16 Fenerbahçe 2-0 Başakşehir
+'359278':{'Enes Aker':'Umut Kaya','Utku Efe Özkan':'Umut Kaya','Osman Kurumahmut':'Mustafa Osman Saymaz'}, // 16.12.2026 U16 Esenler Erokspor 0-3 Fenerbahçe
+};
