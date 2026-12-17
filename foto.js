@@ -127,4 +127,5 @@ const PH={
 'Efkan Burak Çetinbakış':'efkan-burak-cetinbakis',
 'Mohamed Abbas Adam Ishag':'mohamed-abbas-adam-ishag',
 'Miran Ares Arslan':'miran-ares-arslan',
+'Ekrem Eren Kanağı':'ekrem-eren-kanagi',
 };
