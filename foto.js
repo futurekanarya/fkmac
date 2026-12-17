@@ -125,4 +125,5 @@ const PH={
 'Aytüberk Dinçyürek':'aytuberk-dincyurek.jpg',
 'Aras Yuztemur':'aras-yuztemur.jpg',
 'Efkan Burak Çetinbakış':'efkan-burak-cetinbakis',
+'Mohamed Abbas Adam Ishag':'mohamed-abbas-adam-ishag',
 };
