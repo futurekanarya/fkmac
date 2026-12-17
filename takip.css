@@ -630,3 +630,6 @@ p,.note{text-wrap:pretty}
 .tkk .ana small{color:var(--mute);margin-left:auto}
 .tkk:hover .tkpl,.tkk:focus-visible .tkpl{transform:scale(1.08)}
 .tkpl{transition:transform .2s}
+
+/* sahadaki isimler tek satır */
+.ptn{white-space:nowrap;display:block;overflow:visible;max-width:none;-webkit-line-clamp:none;letter-spacing:-.01em}
