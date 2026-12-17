@@ -6,5 +6,5 @@
 const YAY={
 '09.12.2026 LASK':['LASK ON','https://www.lask.at/de/m/lask-on/live'],
 '12.12.2026 Başakşehir':['FB TV'],
-'17.12.2026 Başakşehir':['FB TV']
+'17.12.2026 Başakşehir':['FB TV','https://www.youtube.com/live/IYt0oN08y-c']
 };
