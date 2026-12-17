@@ -165,7 +165,7 @@ function coach(c){
 function venue(){return`<section class="card"><h2>Tesis</h2><div class="kv"><span>İç saha</span><b>Dereağzı Lefter Küçükandonyadis Tesisleri</b></div><div class="kv"><span>Şehir</span><b>İstanbul</b></div></section>`}
 function genel(){
   if(cat==='ALL'){
-    const tc=todayCard();return introCard()+skorSerit()+hfChips()+`<div id="hfx" data-f="${HF}">`+hg(tc+fikListe()+takimKart()+followCard()+anilar()+home(!!tc))+venue().replace('<section class="card"','<section class="card" data-g="fik"')+'</div>';
+    const tc=todayCard();return introCard()+skorSerit()+hfChips()+`<div id="hfx" data-f="${HF}">`+hg(tc+fikListe()+takimKart()+followCard()+tekrarlar()+home(!!tc))+venue().replace('<section class="card"','<section class="card" data-g="fik"')+'</div>';
   }
   return`<div class="grid"><div>${nextCard(cat)}${recent(cat)}${difficulty(cat)}${lineupCard(cat)}</div>
   <div>${board(cat,'g','Golcüler'+(GC(cat)==='all'?' <small style="font-size:12px;color:var(--mute);font-weight:500">lig + UEFA</small>':''),p=>p.g,p=>p.g>0,'',3,GC(cat))}${board(cat,'min','En çok dakika',p=>p.min,p=>p.min>0,'',3,GC(cat))}${board(cat,'xi','En çok ilk 11',p=>p.xi,p=>p.xi>0,'',3,GC(cat))}${coach(cat)}${venue()}</div></div>`;
@@ -358,28 +358,14 @@ function takimKart(){const T=FOL.t.filter(c=>CATS.includes(c)).sort((a,b)=>CATS.
     const nx=u?(()=>{const h=u.h?'Fenerbahçe':u.o,a=u.h?u.o:'Fenerbahçe',ts=ist(u.d,u.t).getTime(),lv=CNB(u);return`<button class="tkn" data-up="${UPS.indexOf(u)}"><small>Sıradaki maç · ${day(u.d)} ${u.d.slice(0,5)}${u.t?' · '+esc(TT(u.d,u.t)):''}</small><span class="tkv">${tb(h,'mini')}<b>${TN(h)}</b><i>–</i><b>${TN(a)}</b>${tb(a,'mini')}</span>${lv?`<span class="tkcd"><em class="ssv">${CANLI}</em><b class="sc lv" data-lv="${u.id}">${CNS(u,lv)}</b></span>`:ts>istNow()?`<span class="tkcd" data-cdb="${ts}">${cdBox(ts)}</span>`:''}</button>`})():'<p class="note" style="margin:8px 0 0">Yeni maç yok.</p>';
     return`<div class="tkc"><div class="tkt"><span class="tkl">${tb('Fenerbahçe','mini')}<b>Fenerbahçe ${c}</b><button class="lnk" data-go="${c}">Takım ›</button></span>${r?`<button class="tkp" data-fgo="${c}"><b>${i+1}.</b><small>${r[7]} puan</small></button>`:''}</div><div class="tkf"><small>Son 5 maç</small><span>${F.map(m=>`<button class="tkr ${res(m)}" ${m.uyl?'data-u':'data-m'}="${m.id}" title="${esc(m.o)} ${SKR(m)}">${'GBM'['WDL'.indexOf(res(m))]}</button>`).join('')}</span></div>${nx}</div>`};
   return`<section class="tks" data-g="tak"><div class="tkx${T.length>1?' cok':''}">${T.map(one).join('')}</div></section>`}
-function anilar(){const now=Date.now(),D=40*864e5,K=[];
-  const yakin=m=>m&&m.fb!=null&&now-pd(m.d)<D;
-  const gm={};DATA.G.filter(g=>g.fb&&!g.own&&g.pid).forEach(g=>{const k=g.m+'|'+g.pid;(gm[k]=gm[k]||[]).push(g.mi)});
-  Object.entries(gm).forEach(([k,v])=>{const[id,n]=k.split('|'),m=MID[id];if(yakin(m))K.push({t:'g',n,g:v.length,m,d:dk(m.d)})});
-  UYL.M.forEach(x=>{const m=UM.find(y=>y.id===x.id);if(!yakin(m))return;const k={};x.g.filter(g=>g[2]).forEach(g=>k[g[1]]=(k[g[1]]||0)+1);Object.entries(k).forEach(([n,v])=>K.push({t:'g',n,g:v,m,d:dk(m.d)}))});
-  M.filter(m=>yakin(m)&&m.dz).forEach(m=>K.push({t:'x',m,d:dk(m.d)}));
-  K.sort((a,b)=>b.d.localeCompare(a.d)||((b.t==="x")-(a.t==="x"))||((b.g||0)-(a.g||0)));
-  const L=K.slice(0,14);if(!L.length)return'';
-  return`<section class="card ani" data-g="son"><h2>Son anlar<span>goller · ilk 11'ler · maçın oyuncusu</span></h2><div class="anx" id="anx">${L.map(aniKart).join('')}</div></section>`}
-function aniKart(x){const m=x.m,hm=m.h?'Fenerbahçe':m.o,aw=m.h?m.o:'Fenerbahçe',alt=`<span class="ana"><span class="hcat">${m.c}</span>${tb(hm,'mini')}<b>${SKR(m)}</b>${tb(aw,'mini')}</span>`,at=m.uyl?'data-u':'data-m';
-  if(x.t==='x'){const rows=m.dz.map(r=>`<span class="anr">${r.map(n=>`<i title="${esc(n)}">${PH[n]?`<img src="${FOTO(n)}" alt="" loading="lazy">`:esc(ini(n))}</i>`).join('')}</span>`).join('');
-    return`<button class="ank anp" ${at}="${m.id}"><span class="anl">İlk 11</span><span class="anpi">${rows}</span>${alt}<small class="ano">${esc(TN(m.o))}</small></button>`}
-  const n=x.n,bg=PH[n]?`<img class="anb" src="${FOTO(n)}" alt="" loading="lazy">`:`<span class="anb anbi">${esc(ini(n))}</span>`;
-  return`<button class="ank" ${at}="${m.id}">${bg}<span class="anl${x.t==='o'?' mo':''}">${x.t==='o'?'⭐ Maçın oyuncusu':`<img src="img/gol.webp" alt="" width="13" height="13">${x.g>1?x.g+' gol':'Gol'}`}</span><span class="ann"><b>${esc(KAD(n))}</b>${alt}</span></button>`}
-async function aniMotm(){const ax=document.getElementById('anx');if(!ax||ax.dataset.mo)return;ax.dataset.mo=1;let O;try{O=await (await fetch('/oylama.json',{cache:'no-store'})).json()}catch(e){return}
-  const ids=Object.entries((O&&O.m)||{}).filter(([id,o])=>o.b*1000<Date.now()).map(([id])=>id).slice(-6);
-  for(const id of ids){const m=MID[id];if(!m||m.fb==null)continue;let r;try{r=await oapi(encodeURIComponent(id))}catch(e){continue}
-    if(!r.ok||!r.kazanan||!r.kazanan.length)continue;const a=document.getElementById('anx');if(!a)return;
-    const h=r.kazanan.map(n=>aniKart({t:'o',n,m})).join(''),key=dk(m.d);const prev=[...a.children].find(c=>{const mm=MID[c.dataset.m];return mm&&dk(mm.d)<=key});
-    if(prev)prev.insertAdjacentHTML('beforebegin',h);else a.insertAdjacentHTML('beforeend',h)}}
+function tekrarlar(){if(typeof TEK==='undefined')return'';const L=[];
+  Object.entries(TEK).forEach(([k,v])=>{const d=k.slice(0,10),o=k.slice(11),m=[...M,...UM].find(x=>x.d===d&&x.o===o);if(m&&Array.isArray(v)&&/^https:\/\//.test(v[1]||''))L.push({m,kn:v[0]||'',u:v[1]})});
+  if(!L.length)return'';L.sort((a,b)=>dk(b.m.d).localeCompare(dk(a.m.d)));
+  return`<section class="card ani" data-g="son"><h2>Maç tekrarları<span>tam maç videoları</span></h2><div class="anx">${L.map(({m,kn,u})=>{const hm=m.h?'Fenerbahçe':m.o,aw=m.h?m.o:'Fenerbahçe',dt=pd(m.d);
+    return`<a class="tkk" href="${esc(u)}" target="_blank" rel="noopener"><span class="tki"><img src="img/og/m/${m.id}.jpg" alt="" loading="lazy"><i class="tkpl" aria-hidden="true"></i>${kn?`<span class="anl">${esc(kn)}</span>`:''}</span><span class="ana"><span class="hcat">${m.c}</span>${tb(hm,'mini')}<b>${m.fb==null?'':SKR(m)}</b>${tb(aw,'mini')}<small>${dt.getDate()} ${AYK[dt.getMonth()].slice(0,3)}</small></span></a>`}).join('')}</div></section>`}
 addEventListener('scroll',()=>{const h=document.querySelector('.hfc');if(h)h.classList.toggle('stuck',h.getBoundingClientRect().top<=parseFloat(getComputedStyle(h).top)+1)},{passive:true});
 document.addEventListener('click',e=>{const f=e.target.closest('[data-hf]');if(f){HF=f.dataset.hf;const x=document.getElementById('hfx');if(x)x.dataset.f=HF;document.querySelectorAll('[data-hf]').forEach(b=>{const on=b.dataset.hf===HF;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});return}
+  const rt=e.target.closest('[data-rtg]');if(rt){ROPEN=!ROPEN;rt.setAttribute('aria-expanded',ROPEN);const sp=rt.closest('section').querySelector('.rsp');sp.hidden=!ROPEN;if(ROPEN&&sp.animate)sp.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});return}
   const s=e.target.closest('[data-ssa]');if(s){SSA=!SSA;s.setAttribute('aria-expanded',SSA);const p=s.closest('.ssr').querySelector('.ssp');p.hidden=!SSA;if(SSA&&p.animate)p.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'})}});
 
 /* ===== Hesap: sadece Google ile giriş. Google'dan e-posta/ad/fotoğraf saklanmaz; profil fotoğrafını kullanıcı kendisi yükler. ===== */
@@ -810,8 +796,10 @@ function raceCard(){
   const E=[...ends].sort((a,b)=>a[0]-b[0]);let last=-99;const labs=E.map(e=>{const y=Math.max(e[0],last+12.5);last=y;return`<text class="rl${RSEL.has(e[1])?' sel':''}" data-rn="${esc(e[1])}" x="${X(x1)+7}" y="${y+4}" fill="${e[2]}" font-size="10.5" font-weight="700">${e[3]} ${esc(e[1].split(' ')[0])}</text>`}).join('');
   const sel=[...RSEL].some(n=>tot[n]&&top.some(t=>t[0]===n));
   return`<section class="card" id="s-yaris"><h2>Gol krallığı yarışı<span>lig + UEFA · tüm kategoriler</span></h2><svg class="race${sel?' has-sel':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gol krallığı yarışı">${s}${lines.join('')}${labs}</svg>
-  <p class="rhint">Oyuncunun kutusunu işaretle, çizgisi öne çıksın.${sel?' <button class="lnk" data-rsel="">Temizle</button>':''}</p>
-  <div class="rlg rsl">${top.map(([n,g],i)=>`<button class="rck${RSEL.has(n)?' on':''}" data-rsel="${esc(n)}" role="checkbox" aria-checked="${RSEL.has(n)}"><span class="cb" style="--c:${C[i]}"></span>${esc(n)} · ${g}</button>`).join('')}</div></section>`}
+  <div class="rtgw"><button class="rtg" data-rtg aria-expanded="${ROPEN}">Oyuncu seç<i aria-hidden="true">⌄</i></button>${sel?' <button class="lnk" data-rsel="">Temizle</button>':''}</div>
+  <div class="rsp"${ROPEN?'':' hidden'}><p class="rhint">Oyuncunun kutusunu işaretle, çizgisi öne çıksın.</p>
+  <div class="rlg rsl">${top.map(([n,g],i)=>`<button class="rck${RSEL.has(n)?' on':''}" data-rsel="${esc(n)}" role="checkbox" aria-checked="${RSEL.has(n)}"><span class="cb" style="--c:${C[i]}"></span>${esc(n)} · ${g}</button>`).join('')}</div></div></section>`}
+let ROPEN=false;
 function raceSel(n){if(!n)RSEL.clear();else if(RSEL.has(n))RSEL.delete(n);else RSEL.add(n);const c=document.getElementById('s-yaris');if(!c)return;const y=c.getBoundingClientRect().top;c.outerHTML=raceCard();const c2=document.getElementById('s-yaris');if(c2){const d=c2.getBoundingClientRect().top-y;if(Math.abs(d)>1)window.scrollBy(0,d);const sv=c2.querySelector('.race');sv.querySelectorAll('g.rl.sel').forEach(g=>sv.insertBefore(g,sv.querySelector('text.rl')))}}
 /* 9 + 11: maç sayfası, paylaş, eksik veri, son güncelleme */
 const MST=st=>!st||st==='Tam'?'':/Kadro yok/.test(st)?"Kadro TFF'de yayımlanmadı; bu maçın oyuncu dakikaları istatistiklere eklenemedi.":/ilk 11 Instagram/.test(st)?'Skor, golcüler ve ilk 11 kulübün Instagram paylaşımından alındı; yedekler ve dakikalar TFF verisi gelince eklenecek.':/Instagram/.test(st)?'Skor ve golcüler kulübün Instagram paylaşımından alındı; TFF verisi eksik.':st;
@@ -1063,7 +1051,7 @@ async function motmKur(zorla){if(!(pg&&pg.k==='m'&&pg.kind==='m'))return;const m
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-oyver]');if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.oyver,mid=document.getElementById('motm')?.dataset.mid;if(!mid)return;
   b.disabled=true;const r=await oapi(encodeURIComponent(mid),'POST',{oyuncu:n}).catch(()=>({}));b.disabled=false;
   if(r.ok){fkToast(`Oyun kaydedildi: ${n}`);motmKur(1)}else if(r.s===401){tokYaz('');UYE=null;hBtn();motmKur(1)}else fkToast(r.hata==='kapali'?'Oylama kapandı.':'Oy kaydedilemedi, tekrar dener misin?')},true);
-{const v=document.getElementById('view');if(v)new MutationObserver(()=>{motmKur();aniMotm()}).observe(v,{childList:true})}
+{const v=document.getElementById('view');if(v)new MutationObserver(()=>motmKur()).observe(v,{childList:true})}
 sheet.addEventListener('close',()=>{if(document.getElementById('motm'))motmKur(1)});
 async function oyYonetim(){let k='';try{k=localStorage.getItem('fk_oyk')||''}catch(e){}
   const sor=()=>openSheet(`<div class="ph"><button class="back" data-hkapat>✕ Kapat</button><h3 style="margin:14px 0 4px">Oylama · yönetici</h3><p>Yönetici anahtarını gir.</p></div><div class="pb"><section class="card hsc"><input id="oyk" type="password" autocomplete="off" style="width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink)"><button class="btn pri wide" data-oykgir>Gir</button><p class="rpst" id="oyst"></p></section></div>`);

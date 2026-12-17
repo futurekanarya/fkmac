@@ -33,7 +33,6 @@ PATCH = [
     ("`${k==='UEFA'?'UEFA Gençlik Ligi':k}'${k==='UEFA'?'nde':EK_[k]?EK_[k].slice(1):'da'} ilk gol`",
      {'en': "`First goal in ${k==='UEFA'?'the UEFA Youth League':k}`", 'de': "`Erstes Tor · ${k==='UEFA'?'UEFA Youth League':k}`",
       'nl': "`Eerste goal in ${k==='UEFA'?'de UEFA Youth League':k}`", 'fr': "`Premier but en ${k==='UEFA'?'UEFA Youth League':k}`"}),    ('`<i class="ms">MS</i>`', {'en': '`<i class="ms">FT</i>`', 'de': '`<i class="ms">Ende</i>`', 'nl': '`<i class="ms">Eind</i>`', 'fr': '`<i class="ms">Fin</i>`'}),
-    ("x.g>1?x.g+' gol':'Gol'", {'en': "x.g>1?x.g+' goals':'Goal'", 'de': "x.g>1?x.g+' Tore':'Tor'", 'nl': "x.g>1?x.g+' goals':'Goal'", 'fr': "x.g>1?x.g+' buts':'But'"}),
     ("'GBM'['WDL'", {'en': "'WDL'['WDL'", 'de': "'SUN'['WDL'", 'nl': "'WGV'['WDL'", 'fr': "'VNP'['WDL'"}),
     ("<small>${r[7]} puan</small>", {'en': "<small>${r[7]} pts</small>", 'de': "<small>${r[7]} Pkt.</small>", 'nl': "<small>${r[7]} ptn</small>", 'fr': "<small>${r[7]} pts</small>"}),
 ]
