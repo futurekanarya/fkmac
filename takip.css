@@ -612,3 +612,7 @@ p,.note{text-wrap:pretty}
 .ssv{font-style:normal;font-weight:800;color:#ff8a80;text-transform:uppercase;letter-spacing:.04em}
 .tkcd .ssv{align-self:center;font-size:11px;margin-right:2px}
 .sc,.tkcd i b,.big b{font-variant-numeric:tabular-nums}
+/* skor şeridi + fikstür: site lacivertine uygun (gri değil) */
+.ssr{background:rgba(10,19,78,.78)}
+.ssk,.fkr{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.11)}
+.hfc{margin-left:calc(-1*var(--gut,16px));margin-right:calc(-1*var(--gut,16px));padding:8px var(--gut,16px) 14px;background:linear-gradient(#050c33 72%,rgba(5,12,51,.74) 80%,rgba(5,12,51,.42) 88%,rgba(5,12,51,.15) 95%,rgba(5,12,51,0))}
