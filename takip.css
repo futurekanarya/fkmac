@@ -615,4 +615,5 @@ p,.note{text-wrap:pretty}
 /* skor şeridi + fikstür: site lacivertine uygun (gri değil) */
 .ssr{background:rgba(10,19,78,.78)}
 .ssk,.fkr{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.11)}
-.hfc{margin-left:calc(-1*var(--gut,16px));margin-right:calc(-1*var(--gut,16px));padding:8px var(--gut,16px) 14px;background:linear-gradient(#050c33 72%,rgba(5,12,51,.74) 80%,rgba(5,12,51,.42) 88%,rgba(5,12,51,.15) 95%,rgba(5,12,51,0))}
+.hfc{margin-left:calc(-1*var(--gut,16px));margin-right:calc(-1*var(--gut,16px));padding:8px var(--gut,16px);background:none;transition:background-color .2s}
+.hfc.stuck{background:rgba(5,12,51,.72);-webkit-backdrop-filter:saturate(1.2) blur(14px);backdrop-filter:saturate(1.2) blur(14px)}

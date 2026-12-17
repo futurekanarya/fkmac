@@ -378,6 +378,7 @@ async function aniMotm(){const ax=document.getElementById('anx');if(!ax||ax.data
     if(!r.ok||!r.kazanan||!r.kazanan.length)continue;const a=document.getElementById('anx');if(!a)return;
     const h=r.kazanan.map(n=>aniKart({t:'o',n,m})).join(''),key=dk(m.d);const prev=[...a.children].find(c=>{const mm=MID[c.dataset.m];return mm&&dk(mm.d)<=key});
     if(prev)prev.insertAdjacentHTML('beforebegin',h);else a.insertAdjacentHTML('beforeend',h)}}
+addEventListener('scroll',()=>{const h=document.querySelector('.hfc');if(h)h.classList.toggle('stuck',h.getBoundingClientRect().top<=parseFloat(getComputedStyle(h).top)+1)},{passive:true});
 document.addEventListener('click',e=>{const f=e.target.closest('[data-hf]');if(f){HF=f.dataset.hf;const x=document.getElementById('hfx');if(x)x.dataset.f=HF;document.querySelectorAll('[data-hf]').forEach(b=>{const on=b.dataset.hf===HF;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});return}
   const s=e.target.closest('[data-ssa]');if(s){SSA=!SSA;s.setAttribute('aria-expanded',SSA);const p=s.closest('.ssr').querySelector('.ssp');p.hidden=!SSA;if(SSA&&p.animate)p.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'})}});
 
