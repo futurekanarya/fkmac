@@ -103,7 +103,7 @@ const POS={
 'Cuma Selim':'FV',
 'Deniz Demirci':'FV',
 'Deniz Gündüz':'FV',
-'Efkan Burak Çetinbakış':'FV',
+'Efkan Burak Çetinbakış':'OS',
 'Emin Eren Sayar':'FV',
 'Emir Alp Kılıç':'FV',
 'Emir Tekin':'FV',
