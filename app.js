@@ -145,7 +145,7 @@ function seasonPlayers(c){
 function tableHTML(c,snip){
   const R=ST[c].r,i=R.findIndex(r=>r[0]==='Fenerbahçe');let rows=R.map((r,k)=>[k+1,...r]);
   if(snip){const s=Math.max(0,Math.min(i-2,R.length-5));rows=rows.slice(s,s+5)}
-  return`<div class="scroll"><table class="${snip?'snip':''}"><thead><tr><th>#</th><th>Takım</th><th>O</th><th class="hide-s">G</th><th class="hide-s">B</th><th class="hide-s">M</th><th${snip?' class="hide-s"':''}>+/-</th><th>Av</th><th>P</th></tr></thead><tbody>${rows.map(([p,t,o,g,b,m,a,y,pt])=>`<tr class="${t==='Fenerbahçe'?'us':''}"><td>${p}</td><td>${t==='Fenerbahçe'?`<span class="tnm">${tb(t,'mini')}${esc(t)}</span>`:`<button class="tnm tbtn" data-opp="${esc(t)}">${tb(t,'mini')}${esc(t)}</button>`}</td><td>${o}</td><td class="hide-s">${g}</td><td class="hide-s">${b}</td><td class="hide-s">${m}</td><td${snip?' class="hide-s"':''}>${a}-${y}</td><td>${a-y>0?'+':''}${a-y}</td><td><b>${pt}</b></td></tr>`).join('')}</tbody></table></div><p class="note">${esc(ST[c].n)}.</p>`;
+  return`<div class="scroll"><table class="${snip?'snip':''}"><thead><tr><th>#</th><th>Takım</th><th>O</th><th class="hide-s">G</th><th class="hide-s">B</th><th class="hide-s">M</th><th${snip?' class="hide-s"':''}>+/-</th><th>Av</th><th>P</th></tr></thead><tbody>${rows.map(([p,t,o,g,b,m,a,y,pt])=>`<tr class="${t==='Fenerbahçe'?'us':''}"><td>${p}</td><td>${t==='Fenerbahçe'?`<span class="tnm">${tb(t,'mini')}${esc(t)}</span>`:`<button class="tnm tbtn" data-opp="${esc(t)}">${tb(t,'mini')}${esc(t)}</button>`}</td><td>${o}</td><td class="hide-s">${g}</td><td class="hide-s">${b}</td><td class="hide-s">${m}</td><td${snip?' class="hide-s"':''}>${a}-${y}</td><td>${a-y>0?'+':''}${a-y}</td><td><b>${pt}</b></td></tr>`).join('')}</tbody></table></div><p class="note">${esc(ST[c].n)}${ST[c].ek?` · ${ST[c].ek} Fenerbahçe maçı sitedeki sonuçla eklendi, diğer maçlar TFF güncelleyince`:''}.</p>`;
 }
 function board(c,k,t,fmt,ok,cap,n,cp){
   const P=players(c,cp),L=P.filter(ok).sort((a,b)=>b[k]-a[k]||a.min-b.min),all=open[k+c];
@@ -680,6 +680,12 @@ if(!('closedBy' in HTMLDialogElement.prototype))sheet.addEventListener('click',e
 
 const q=document.getElementById('q'),rs=document.getElementById('res'),ALLP=players('ALL');
 const norm=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i');
+/* Puan durumu: TFF Fenerbahçe'nin son maçlarını henüz işlemediyse sitedeki sonuçları (FB ve rakip satırına) ekle */
+(function(){if(typeof ST==='undefined')return;for(const c in ST){const R=ST[c]&&ST[c].r;if(!R)continue;const F=R.find(r=>r[0]==='Fenerbahçe');if(!F)continue;
+  const L=DATA.M.filter(m=>m.c===c&&m.fb!=null).sort((a,b)=>dk(a.d).localeCompare(dk(b.d))),k=L.length-F[1];if(k<=0||k>3)continue;
+  const ad=(r,gf,ga)=>{r[1]++;r[5]+=gf;r[6]+=ga;if(gf>ga){r[2]++;r[7]+=3}else if(gf===ga){r[3]++;r[7]++}else r[4]++};
+  L.slice(-k).forEach(m=>{ad(F,m.fb,m.op);const n=norm(m.o),o=R.find(r=>norm(r[0])===n)||R.find(r=>r[0]!=='Fenerbahçe'&&(norm(r[0]).startsWith(n)||n.startsWith(norm(r[0]))));if(o)ad(o,m.op,m.fb)});
+  R.sort((a,b)=>b[7]-a[7]||(b[5]-b[6])-(a[5]-a[6])||b[5]-a[5]);ST[c].ek=k}})();
 q.addEventListener('input',()=>{const v=norm(q.value.trim());if(v.length<2){rs.hidden=true;return}
   const rk=n=>{const t=norm(n);if(t.startsWith(v))return 0;if(t.split(/\s+/).some(w=>w.startsWith(v)))return 1;return t.includes(v)?2:9};
   const L=ALLP.map(p=>[rk(p.n),p]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||b[1].min-a[1].min).map(x=>x[1]).slice(0,5);
