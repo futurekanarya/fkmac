@@ -504,3 +504,15 @@ html:root{--ball:url("img/gol.webp")}
 
 /* sahadaki isimler tek satır */
 .ptn{white-space:nowrap;display:block;overflow:visible;max-width:none;-webkit-line-clamp:none;letter-spacing:-.01em}
+
+/* maç sayfası: tek paylaş düğmesi + menü */
+.mpage .ph{position:relative}
+.shrw{position:absolute;top:17px;right:25px;z-index:20}
+.shr{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid var(--line);color:#fff;cursor:pointer}
+.shr svg{width:20px;height:20px}
+.shr[aria-expanded="true"]{background:var(--yel);color:#0b0a19;border-color:var(--yel)}
+.shm{position:absolute;right:0;top:48px;min-width:220px;padding:6px;border-radius:14px;background:#141c5c;border:1px solid var(--line);box-shadow:0 14px 36px rgba(2,4,32,.55);display:flex;flex-direction:column;gap:2px}
+.shm[hidden]{display:none}
+.shm button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;border-radius:10px;background:none;color:#fff;font:600 14px Inter,sans-serif;text-align:left;cursor:pointer;white-space:nowrap}
+.shm button:hover,.shm button:focus-visible{background:rgba(255,255,255,.08)}
+.shm svg{width:18px;height:18px;flex:none}

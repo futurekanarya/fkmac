@@ -780,7 +780,9 @@ function matchTitle(x){const m=matchObj(x);if(!m)return'Match not found | FK Ma�
 function matchPage(x){const m=matchObj(x);let h=m?(x.kind==='x'?upHTML(m):playedHTML(x.kind,x.id)):'';
   if(!h)return`<div class="pgnav"><button class="back" data-pback>← Back</button></div><section class="card"><h2>Match not found</h2><p class="note">We couldn't find the match at this link.</p></section>`;
   h=h.replace('<button class="back" id="bk">← Back</button>','<button class="back" data-pback>← Back</button>');
-  const ms=MST(m.st);const top=`<div class="mshare"><button class="btn sm" data-mlink>${SHRI}Share link</button>${x.kind!=='x'?`<button class="btn sm pri" data-gorsel="m">${IMGI}Share as image</button>`:''}</div>${ms?`<div class="miss">⚠ ${esc(ms)} <button class="lnk" data-rep="${x.kind==='u'?'uyl':'match'}|${x.id}">Do you know? Write to us</button></div>`:''}`;
+  const ms=/Instagram/.test(m.st||'')?'':MST(m.st);const top=ms?`<div class="miss">⚠ ${esc(ms)} <button class="lnk" data-rep="${x.kind==='u'?'uyl':'match'}|${x.id}">Do you know? Write to us</button></div>`:'';
+  const shr=`<div class="shrw"><button class="shr" data-shr aria-label="Paylaş" aria-expanded="false" aria-haspopup="menu">${SHRI}</button><div class="shm" role="menu" hidden><button role="menuitem" data-mlink>${SHRI}Share link</button>${x.kind!=='x'?`<button role="menuitem" data-gorsel="m">${IMGI}Share as image</button>`:''}</div></div>`;
+  h=h.replace('<button class="back" data-pback>← Back</button>','<button class="back" data-pback>← Back</button>'+shr);
   h=h.replace('<div class="pb">','<div class="pb">'+top);
   return`<div class="mpage">${h}<p class="upd">Last checked: ${esc(SONK)} · Source: TFF and UEFA</p></div>`}
 async function shareURL(url,title){try{if(navigator.share){await navigator.share({title,url});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);ftoast('Link copied')}catch(e){ftoast(url)}}
@@ -1037,6 +1039,7 @@ document.addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-catinfo]')){e.preventDefault();return catInfo()}
   if(t.closest('[data-pshare]'))return shareURL(pageURL(),(pg&&pg.n||'')+' · FK Maç Merkezi');
   if(t.closest('[data-mlink]'))return shareURL(pageURL(),document.title);
+  {const sb=t.closest('[data-shr]'),om=document.querySelector('.shm:not([hidden])');if(sb){const mm=sb.nextElementSibling,op=mm.hidden;mm.hidden=!op;sb.setAttribute('aria-expanded',op);if(op&&mm.animate)mm.animate([{opacity:0,transform:'translateY(-4px) scale(.97)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'});return}if(om){om.hidden=true;om.previousElementSibling.setAttribute('aria-expanded','false')}}
   const gv=t.closest('[data-gorsel]');if(gv)return gorsel(gv.dataset.gorsel);
   const fg=t.closest('[data-fgon]');if(fg)return fotoGonder(fg.dataset.fgon);
   const fs=t.closest('[data-fgsend]');if(fs)return fotoYolla(fs.dataset.fgsend,fs);
