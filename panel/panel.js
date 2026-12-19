@@ -280,7 +280,7 @@ function ilk11Sekme(u) {
   $('#ic').innerHTML = `<div class="diz">${Object.keys(DIZ).map((d) => `<button data-diz="${d}"${T.diz === d ? ' class="on"' : ''}>${d}</button>`).join('')}</div>
     <div class="saha">${T.dz.map(satir).join('')}</div>
     <p class="not">Kaleci üstte. Her sırada soldaki kutu takımın <b>sağ</b> tarafı (sağ bek, sağ kanat).</p>
-    <div class="kart"><b>Yedekler</b><div class="yd">${T.yd.map((n) => `<span>${esc(n)}</span>`).join('') || '<span style="opacity:.6">Yok</span>'}</div><button class="ikinci" data-yedek>Yedek seç</button></div>
+    <div class="kart"><b>Yedekler</b>${T.yd.length ? `<div class="ydk">${T.yd.map((n) => `<button class="slot dolu" data-yedek>${av(n)}<b>${esc(n.split(' ').slice(-1)[0])}</b></button>`).join('')}</div>` : '<p class="not">Yedek seçilmedi</p>'}<button class="ikinci" data-yedek>Yedek seç</button></div>
     <button class="ana-btn" data-ik-kaydet${tam < 11 ? ' disabled' : ''}>${tam < 11 ? `İlk 11'i tamamla (${tam}/11)` : "İlk 11'i siteye kaydet"}</button><div id="bek"></div>`;
   durumGoster();
 }
@@ -325,16 +325,20 @@ async function ilk11Kaydet(u) {
 function detaySekme(u) {
   const y = typeof YAY !== 'undefined' && YAY[u.d + ' ' + u.o];
   const [g, a, yl] = u.d.split('.');
-  const kn = y ? y[0] : '';
+  const KANAL = ['FB TV', 'YouTube', 'beIN', 'TFF TV'];
+  const secK = y && y[0] ? y[0].split(/\s*·\s*/).filter(Boolean) : [];
   $('#ic').innerHTML = `<div class="kart"><div class="gr2"><div><label class="al">Tarih</label><input class="gr" type="date" id="dt" value="${yl}-${a}-${g}"></div><div><label class="al">Saat</label><input class="gr" type="time" id="sa" value="${esc(u.t || '')}"></div></div>
-    <label class="al">Yayın</label><select class="gr" id="kn"><option value="">Yayın yok</option>${['FB TV', 'YouTube', 'beIN', 'TFF TV'].map((k) => `<option${k === kn ? ' selected' : ''}>${k}</option>`).join('')}${kn && !['FB TV', 'YouTube', 'beIN', 'TFF TV'].includes(kn) ? `<option selected>${esc(kn)}</option>` : ''}<option value="__">Başka…</option></select>
-    <input class="gr" id="kn2" placeholder="Kanal adı" style="margin-top:8px" hidden>
+    <label class="al">Yayın (birden çok seçebilirsin)</label><div class="diz" id="kn" style="flex-wrap:wrap">${[...new Set([...KANAL, ...secK])].map((k) => `<button type="button" data-kn="${esc(k)}"${secK.includes(k) ? ' class="on"' : ''}>${esc(k)}</button>`).join('')}</div>
+    <input class="gr" id="kn2" placeholder="Başka kanal (isteğe bağlı)">
     <label class="al">Yayın linki (varsa)</label><input class="gr" id="ln" inputmode="url" placeholder="https://…" value="${esc(y && y[1] || '')}">
     <button class="ana-btn" id="dkay">Kaydet</button></div><p class="not">Hoca, maç sonunda "Siteye kaydet" ekranında sorulur.</p><div id="bek"></div>`;
-  $('#kn').onchange = (e) => { $('#kn2').hidden = e.target.value !== '__'; };
+  $('#kn').onclick = (e) => { const b = e.target.closest('[data-kn]'); if (b) b.classList.toggle('on'); };
   $('#dkay').onclick = async () => {
     const [Y4, M2, D2] = ($('#dt').value || '').split('-');
-    let kanal = $('#kn').value === '__' ? $('#kn2').value.trim() : $('#kn').value;
+    const ks = [...document.querySelectorAll('#kn .on')].map((b) => b.dataset.kn), ek = $('#kn2').value.trim();
+    if (ek) ks.push(ek);
+    const kanal = ks.join(' · ');
+    if (kanal.length > 40) return tost('Kanal adları çok uzun');
     const link = $('#ln').value.trim();
     if (link && !/^https:\/\/\S+$/.test(link)) return tost('Link https:// ile başlamalı');
     const q = { tur: 'detay', id: u.id, kanal, link };

@@ -76,3 +76,6 @@ dialog#alt::backdrop{background:rgba(0,0,0,.6)}
 .giris{text-align:center;padding:40px 10px}.giris h1{font-size:22px}.giris p{color:var(--mute)}
 #gbtn{display:flex;justify-content:center;margin:20px 0}
 code.gid{display:block;word-break:break-all;background:var(--soft);border-radius:10px;padding:10px;font-size:12px;margin:10px 0;user-select:all}
+.ydk{display:flex;flex-wrap:wrap;gap:12px 0;margin:10px 0 2px}
+.ydk .slot{flex:0 0 20%;max-width:none}
+.ydk .slot b{color:var(--ink);text-shadow:none}
