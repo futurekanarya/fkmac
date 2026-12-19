@@ -14,6 +14,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ini = (n) => n.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toLocaleUpperCase('tr');
 const FOTO = (n) => { const v = typeof PH !== 'undefined' && PH[n]; return v ? '/photos/' + (/\.\w+$/.test(v) ? v : v + '.webp') : ''; };
+const kisa = (n) => { const p = n.split(/\s+/).filter(Boolean); return p.length < 2 ? n : p.slice(0, -1).map((w) => w[0].toLocaleUpperCase('tr') + '.').join('') + ' ' + p[p.length - 1]; };
 const av = (n) => FOTO(n) ? `<span class="av"><img src="${FOTO(n)}" alt="" loading="lazy"></span>` : `<span class="av">${esc(ini(n))}</span>`;
 const ist = (d, t) => { const [a, b, c] = d.split('.'); const [h, mi] = (t || '12:00').split(':'); return new Date(Date.UTC(+c, +b - 1, +a, +h - 3, +mi)); };
 const GUN = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
@@ -274,15 +275,15 @@ function ilk11Sekme(u) {
   const sec = new Set(T.dz.flat().filter(Boolean));
   const satir = (r, i) => `<div class="sira">${r.map((n, j) => {
     const et = etiket(T.dz, i, j);
-    return `<button class="slot${n ? ' dolu' : ''}" data-slot="${i}.${j}">${n ? av(n) : '<span class="av">+</span>'}<b>${n ? esc(n.split(' ').slice(-1)[0]) : '&nbsp;'}</b><small>${esc(et)}</small></button>`;
+    return `<button class="slot${n ? ' dolu' : ''}" data-slot="${i}.${j}">${n ? av(n) : '<span class="av">+</span>'}<b>${n ? esc(kisa(n)) : '&nbsp;'}</b><small>${esc(et)}</small></button>`;
   }).join('')}</div>`;
   const tam = T.dz.flat().filter(Boolean).length;
   $('#ic').innerHTML = `<div class="diz">${Object.keys(DIZ).map((d) => `<button data-diz="${d}"${T.diz === d ? ' class="on"' : ''}>${d}</button>`).join('')}</div>
     <div class="saha">${T.dz.map(satir).join('')}</div>
     <p class="not">Kaleci üstte. Her sırada soldaki kutu takımın <b>sağ</b> tarafı (sağ bek, sağ kanat).</p>
-    <div class="kart"><b>Yedekler</b>${T.yd.length ? `<div class="ydk">${T.yd.map((n) => `<button class="slot dolu" data-yedek>${av(n)}<b>${esc(n.split(' ').slice(-1)[0])}</b></button>`).join('')}</div>` : '<p class="not">Yedek seçilmedi</p>'}<button class="ikinci" data-yedek>Yedek seç</button></div>
+    <div class="kart"><b>Yedekler</b>${T.yd.length ? `<div class="ydk">${T.yd.map((n) => `<button class="slot dolu" data-yedek>${av(n)}<b>${esc(kisa(n))}</b></button>`).join('')}</div>` : '<p class="not">Yedek seçilmedi</p>'}<button class="ikinci" data-yedek>Yedek seç</button></div>
     <button class="ana-btn" data-ik-kaydet${tam < 11 ? ' disabled' : ''}>${tam < 11 ? `İlk 11'i tamamla (${tam}/11)` : "İlk 11'i siteye kaydet"}</button><div id="bek"></div>`;
-  durumGoster();
+  durumGoster(); sigdir();
 }
 function slotSec(u, i, j) {
   const T = TASLAK, mevcut = T.dz[i][j];
@@ -369,6 +370,8 @@ function bekleyenIzle() {
 }
 
 // ---------- alt pencere ----------
+function sigdir() { const tas = (b) => { const r = document.createRange(); r.selectNodeContents(b); return r.getBoundingClientRect().width > b.clientWidth - 0.5; }; document.querySelectorAll('.slot b').forEach((b) => { let f = 11; b.style.fontSize = ''; b.style.whiteSpace = ''; b.style.overflow = ''; while (tas(b) && f > 9) { f -= 0.5; b.style.fontSize = f + 'px'; } if (tas(b)) { b.style.whiteSpace = 'normal'; b.style.overflow = 'visible'; while (b.scrollWidth > b.clientWidth + 1 && f > 8) { f -= 0.5; b.style.fontSize = f + 'px'; } } }); }
+if (document.fonts) document.fonts.ready.then(() => sigdir());
 function alt(h) { $('#altic').innerHTML = h; const d = $('#alt'); if (!d.open) d.showModal(); $('#altic').scrollTop = 0; }
 function altKapat() { const d = $('#alt'); if (d.open) d.close(); }
 

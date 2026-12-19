@@ -50,7 +50,7 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--yel)
 .slot.dolu .av{border:2px solid var(--yel);background:#0b0a19}
 .slot .av img{width:100%;height:100%;object-fit:cover}
 .slot small{font:600 10px Inter;color:rgba(255,255,255,.75)}
-.slot b{font-size:11px;line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.slot b{font-size:11px;line-height:1.2;overflow-wrap:normal;word-break:normal;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .diz{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px}
 .diz button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px}
 .diz button.on{background:var(--yel);color:#0b0a19;border-color:var(--yel)}
@@ -77,5 +77,5 @@ dialog#alt::backdrop{background:rgba(0,0,0,.6)}
 #gbtn{display:flex;justify-content:center;margin:20px 0}
 code.gid{display:block;word-break:break-all;background:var(--soft);border-radius:10px;padding:10px;font-size:12px;margin:10px 0;user-select:all}
 .ydk{display:flex;flex-wrap:wrap;gap:12px 0;margin:10px 0 2px}
-.ydk .slot{flex:0 0 20%;max-width:none}
+.ydk .slot{flex:0 0 33.333%;max-width:none}
 .ydk .slot b{color:var(--ink);text-shadow:none}
