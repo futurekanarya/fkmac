@@ -128,4 +128,6 @@ const PH={
 'Mohamed Abbas Adam Ishag':'mohamed-abbas-adam-ishag',
 'Miran Ares Arslan':'miran-ares-arslan',
 'Ekrem Eren Kanağı':'ekrem-eren-kanagi',
+'Kuzey Alp Gümüşalan' : 'kuzey-alp-gumusalan',
+'Mehmet Yuşa Akyüz' : 'mehmet-yusa-akyuz',
 };
