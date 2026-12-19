@@ -301,7 +301,7 @@ def main():
                 if not r['d']: continue
                 when = ddate(r['d'], r['t'])
                 old = up_old.get(mid, {})
-                u = dict(c=cat, d=r['d'], t=r['t'], h=home, o=opp, id=mid)
+                u = dict(c=cat, d=r['d'], t=r['t'], h=home, o=opp, id=mid, w=r['w'])
                 wm = wmed.get(r['w'])
                 late = bool(wm) and (datetime.datetime.strptime(dkey(r['d']), '%Y%m%d') - datetime.datetime.strptime(wm, '%Y%m%d')).days > 3
                 if old.get('n'): u['n'] = old['n']
@@ -384,7 +384,7 @@ def main():
                 else:
                     st = "Kadro TFF, golcü Instagram'dan" if A else cur['st']
                     if G: rapor['uyari'].append(label + f": TFF golcüleri ({', '.join(tff_fb) or '-'}) Instagram'dakinden ({', '.join(ig_fb) or '-'}) farklı; Instagram'daki korundu")
-                for k in ('td', 'ref', 'v', 't'):
+                for k in ('td', 'ref', 'v', 't', 'w'):
                     if not cur.get(k) and M.get(k): cur[k] = M[k]
                 if (cur.get('fb'), cur.get('op')) != (M['fb'], M['op']):
                     rapor['uyari'].append(label + f": TFF skoru sitedekinden ({cur.get('fb')}-{cur.get('op')}) farklı; site korundu")

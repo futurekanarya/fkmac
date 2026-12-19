@@ -1,0 +1,32 @@
+name: Panel istekleri
+# Yönetim panelinin yazdığı otomasyon/panel/istek/*.json dosyalarını uygular (otomasyon/panel.py) ve aynı dala yazar.
+on:
+  push:
+    branches: [tema-deneme, main]
+    paths: ['otomasyon/panel/istek/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: panel-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  uygula:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ github.ref_name }}' }
+      - name: Gerekenler
+        run: python3 -c "import PIL" 2>/dev/null || python3 -m pip install -q --break-system-packages pillow || python3 -m pip install -q pillow
+      - name: İstekleri uygula
+        run: python3 otomasyon/panel.py | tee /tmp/ozet.txt
+      - name: Yaz
+        run: |
+          git config user.name "fkmac-panel"; git config user.email "bildirim@fkmac.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          { printf 'Panel: '; head -n1 /tmp/ozet.txt; echo; tail -n +2 /tmp/ozet.txt; } > /tmp/mesaj.txt
+          git commit -q -F /tmp/mesaj.txt
+          for i in 1 2 3 4 5; do git push -q origin HEAD:${{ github.ref_name }} && exit 0; git pull -q --rebase origin ${{ github.ref_name }}; done
+          exit 1
