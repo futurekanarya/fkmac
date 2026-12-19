@@ -240,7 +240,7 @@ def main():
             hata.append(f'{os.path.basename(f)}: {e}')
     if any(x for x in oz if 'sonucu' in x or 'bilgisi' in x):
         try:
-            subprocess.run([sys.executable, os.path.join(ROOT, 'otomasyon', 'sayfalar.py')], cwd=ROOT, check=True)
+            subprocess.run([sys.executable, os.path.join(ROOT, 'otomasyon', 'sayfalar.py')], cwd=ROOT, check=True, capture_output=True)
         except Exception as e:
             hata.append(f'sayfalar.py: {e}')
     with open(SONUC, 'w', encoding='utf-8') as h:
