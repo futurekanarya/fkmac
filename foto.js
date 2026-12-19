@@ -130,4 +130,5 @@ const PH={
 'Ekrem Eren Kanağı':'ekrem-eren-kanagi',
 'Kuzey Alp Gümüşalan' : 'kuzey-alp-gumusalan',
 'Mehmet Yuşa Akyüz' : 'mehmet-yusa-akyuz',
+'Yiğit Pandır' : 'yigit-pandir',
 };
