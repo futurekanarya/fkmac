@@ -581,6 +581,15 @@ html:root{--ball:url("img/gol.webp")}
 .tkcd i{font-style:normal;display:flex;flex-direction:column;align-items:center;min-width:46px;padding:4px 6px;border-radius:8px;background:rgba(255,255,255,.08);font-size:10px;color:#c9c8e6;font-weight:700}
 .tkcd i b{font-size:18px;color:var(--yel);font-variant-numeric:tabular-nums;line-height:1.2}
 .tkb .tkbs{display:flex;flex-wrap:wrap;gap:8px}
+.tkh{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}
+.tkh span{font:800 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--yel)}
+.tke{border:1px solid rgba(253,185,30,.45);background:none;color:var(--yel);font:700 12px Inter,sans-serif;border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
+.tke[aria-expanded="true"]{background:var(--yel);color:#0b0a19}
+.tked{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.tked[hidden]{display:none}
+@media(min-width:821px){.tkx:not(.cok) .tkc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;align-items:center}
+.tkx:not(.cok) .tkt,.tkx:not(.cok) .tkf{grid-column:1}
+.tkx:not(.cok) .tkn,.tkx:not(.cok) .tkc>.note{grid-column:2;grid-row:1/3;margin:0}}
 .ani .anx{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:2px}
 .ank{flex:none;width:148px;height:200px;scroll-snap-align:start;position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(160deg,#1A1953,#0b0a19);color:#fff;cursor:pointer;padding:0;font:inherit;text-align:left}
 .anb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
