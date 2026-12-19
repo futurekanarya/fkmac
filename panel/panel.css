@@ -79,3 +79,4 @@ code.gid{display:block;word-break:break-all;background:var(--soft);border-radius
 .ydk{display:flex;flex-wrap:wrap;gap:12px 0;margin:10px 0 2px}
 .ydk .slot{flex:0 0 33.333%;max-width:none}
 .ydk .slot b{color:var(--ink);text-shadow:none}
+.ikinci.sil{color:#ff8a8a;border-color:rgba(255,138,138,.35)}

@@ -2,6 +2,7 @@
 İstekler otomasyon/panel/istek/*.json dosyalarındadır; sırayla işlenir, sonra silinir.
 Türler:
   ilk11  {id, dz:[[kaleci],[defans sağdan sola],...], yd:[yedekler]}         → ilk11.js IK
+  ilk11sil {id}                                                                 → ilk11.js IK'den çıkar
   detay  {id, d?, t?, kanal?, link?}                                            → data.js UP, yayin.js YAY
   bitir  {id, canli:{s:[fb,rakip], iy?, g:[[dk,golcü,asist]], d?, k?}, td?}     → data.js M/G/A/C, kariyer-ek.js ASEK
          golcü 'rakip' = rakip golü, 'kk' = rakibin kendi kalesine (bizim golümüz)
@@ -86,6 +87,14 @@ def ilk11(q, oz):
     IK[q['id']] = v
     js_nesne_yaz('ilk11.js', 'IK', IK)
     oz.append(f"ilk 11 kaydedildi ({q['id']})")
+
+
+def ilk11sil(q, oz):
+    IK = js_nesne('ilk11.js', 'IK') or {}
+    if q['id'] in IK:
+        IK.pop(q['id'])
+        js_nesne_yaz('ilk11.js', 'IK', IK)
+    oz.append(f"ilk 11 silindi ({q['id']})")
 
 
 def detay(q, oz):
@@ -223,6 +232,8 @@ def main():
             tur = q.get('tur')
             if tur == 'ilk11':
                 ilk11(q, oz)
+            elif tur == 'ilk11sil':
+                ilk11sil(q, oz)
             elif tur == 'detay':
                 detay(q, oz)
             elif tur == 'bitir':

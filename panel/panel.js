@@ -282,7 +282,7 @@ function ilk11Sekme(u) {
     <div class="saha">${T.dz.map(satir).join('')}</div>
     <p class="not">Kaleci üstte. Her sırada soldaki kutu takımın <b>sağ</b> tarafı (sağ bek, sağ kanat).</p>
     <div class="kart"><b>Yedekler</b>${T.yd.length ? `<div class="ydk">${T.yd.map((n) => `<button class="slot dolu" data-yedek>${av(n)}<b>${esc(kisa(n))}</b></button>`).join('')}</div>` : '<p class="not">Yedek seçilmedi</p>'}<button class="ikinci" data-yedek>Yedek seç</button></div>
-    <button class="ana-btn" data-ik-kaydet${tam < 11 ? ' disabled' : ''}>${tam < 11 ? `İlk 11'i tamamla (${tam}/11)` : "İlk 11'i siteye kaydet"}</button><div id="bek"></div>`;
+    <button class="ana-btn" data-ik-kaydet${tam < 11 ? ' disabled' : ''}>${tam < 11 ? `İlk 11'i tamamla (${tam}/11)` : "İlk 11'i siteye kaydet"}</button>${tam ? '<button class="ikinci" data-ik-bosalt>Sahayı boşalt</button>' : ''}${(typeof IK !== 'undefined' && IK[u.id]) || Y.al(u.id).ik ? '<button class="ikinci sil" data-ik-sil>İlk 11\'i siteden sil</button>' : ''}<div id="bek"></div>`;
   durumGoster(); sigdir();
 }
 function slotSec(u, i, j) {
@@ -320,6 +320,14 @@ async function ilk11Kaydet(u) {
   const j = await api('istek', { tur: 'ilk11', id: u.id, dz, yd: T.yd }).catch(() => ({ ok: false }));
   if (j.ok) { const y = Y.al(u.id); y.ik = { dz, yd: T.yd }; Y.yaz(u.id, y); tost("İlk 11 kaydedildi · 2-3 dakikada sitede", 3500); bekleyenIzle(); ilk11Sekme(u); }
   else { b.disabled = false; b.textContent = "İlk 11'i siteye kaydet"; tost('Gönderilemedi: ' + (j.hata || 'bağlantı')); }
+}
+
+async function ilk11Sil(u) {
+  if (!confirm("İlk 11 siteden silinsin mi?")) return;
+  const b = $('[data-ik-sil]'); b.disabled = true; b.textContent = 'Gönderiliyor…';
+  const j = await api('istek', { tur: 'ilk11sil', id: u.id }).catch(() => ({ ok: false }));
+  if (j.ok) { const y = Y.al(u.id); delete y.ik; Y.yaz(u.id, y); if (typeof IK !== 'undefined') delete IK[u.id]; TASLAK = null; tost('İlk 11 silindi · 2-3 dakikada sitede', 3500); bekleyenIzle(); ilk11Sekme(u); }
+  else { b.disabled = false; b.textContent = "İlk 11'i siteden sil"; tost('Gönderilemedi: ' + (j.hata || 'bağlantı')); }
 }
 
 // --- detay ---
@@ -410,6 +418,8 @@ document.addEventListener('click', (e) => {
   const sl = t.closest('[data-slot]'); if (sl) { const [i, j] = sl.dataset.slot.split('.').map(Number); return slotSec(u, i, j); }
   if (t.closest('[data-yedek]')) return yedekSec(u);
   if (t.closest('[data-ik-kaydet]')) return ilk11Kaydet(u);
+  if (t.closest('[data-ik-bosalt]')) { TASLAK.dz = TASLAK.dz.map((r) => r.map(() => '')); TASLAK.yd = []; return ilk11Sekme(u); }
+  if (t.closest('[data-ik-sil]')) return ilk11Sil(u);
 });
 $('#cikis').onclick = () => cikisYap(false);
 
