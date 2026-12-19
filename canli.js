@@ -4,4 +4,5 @@
 // Oyuncu değişikliği: d:[['dakika','Çıkan','Giren'], ...]
 // Kart: k:[['dakika','Oyuncu','sarı' ya da 'kırmızı'], ...]  (rakip oyuncuya kartta oyuncu yerine 'rakip')
 const CN={
+'356201':{s:[7,0], g:[]},
 };
