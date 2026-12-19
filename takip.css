@@ -545,7 +545,8 @@ html:root{--ball:url("img/gol.webp")}
 .ssi .sc{font-size:12px;padding:2px 6px}
 .ssd{width:6px;height:6px;border-radius:50%;background:#e0463d;animation:ssn 1.2s infinite}
 @keyframes ssn{50%{opacity:.25}}
-.ssa{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.09);color:#fff;font-size:18px;line-height:1;cursor:pointer;transition:transform .25s}
+.ssa{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--yel);background:none;color:var(--yel);display:grid;place-items:center;padding:0;cursor:pointer;transition:transform .25s}
+.ssa svg{width:15px;height:15px}
 .ssa[aria-expanded="true"]{transform:rotate(180deg)}
 .ssp{padding:4px 12px 12px}
 .ssks{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:2px}
@@ -657,3 +658,8 @@ p,.note{text-wrap:pretty}
 
 /* maç olayları: yalnızca devre arası ve maç sonu çizgileri */
 div.txr{border-bottom:0}
+
+.hfc{gap:4px;margin-left:0!important;margin-right:0!important;padding:5px!important;border:1px solid var(--line);border-radius:14px;background:rgba(10,19,78,.78)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.hfc.stuck{box-shadow:0 6px 18px rgba(2,4,32,.4)}
+.hfc button{flex:1 0 auto;background:none;border:0;box-shadow:none;border-radius:10px;padding:7px 12px;color:rgba(255,255,255,.75);-webkit-backdrop-filter:none;backdrop-filter:none}
+.hfc button.on{background:var(--yel);color:#0b0a19}
