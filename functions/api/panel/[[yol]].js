@@ -88,7 +88,16 @@ function dizilisDogru(dz) {
   return Array.isArray(dz) && dz.length >= 2 && dz.length <= 6 && dz.every((r) => Array.isArray(r) && r.length >= 1 && r.length <= 6 && r.every(AD))
     && dz.flat().length <= 11;
 }
+const MEVKI = ["KL", "DF", "OS", "FV", "AY", ""];
 function istekDogru(q) {
+  if (q && q.tur === "oyuncu") {
+    if (!AD(q.ad) || q.ad.trim().split(/\s+/).length < 2) return "ad";
+    if (q.pos != null && !MEVKI.includes(q.pos)) return "mevki";
+    if (q.pos2 != null && !MEVKI.includes(q.pos2)) return "mevki2";
+    if (q.foto != null && !(typeof q.foto === "string" && q.foto.length < 400000 && /^[A-Za-z0-9+/=]+$/.test(q.foto))) return "foto";
+    if (q.fotoSil != null && q.fotoSil !== true) return "foto";
+    return "";
+  }
   if (!q || typeof q !== "object" || !ID(q.id)) return "id";
   if (q.tur === "ilk11") {
     if (!dizilisDogru(q.dz)) return "dizilis";
@@ -164,14 +173,14 @@ export async function onRequest({ request, env, params }) {
       return json({ ok: true });
     }
     if (yol === "istek" && m === "POST") {
-      if (Number(request.headers.get("content-length") || 0) > 20000) return hata("buyuk", 413);
+      if (Number(request.headers.get("content-length") || 0) > 420000) return hata("buyuk", 413);
       const q = await request.json().catch(() => null);
       const e = istekDogru(q);
       if (e) return hata("gecersiz-" + e);
       const z = Date.now(), ad = `${z}-${hex(crypto.getRandomValues(new Uint8Array(4)))}.json`;
-      try { await githubYaz(env, "otomasyon/panel/istek/" + ad, JSON.stringify({ ...q, z }), `Panel isteği: ${q.tur} ${q.id} [CF-Pages-Skip]`); }
+      try { await githubYaz(env, "otomasyon/panel/istek/" + ad, JSON.stringify({ ...q, z }), `Panel isteği: ${q.tur} ${q.id || q.ad} [CF-Pages-Skip]`); }
       catch (err) { return hata(String(err.message || err), 502); }
-      await db.prepare(`INSERT INTO panel_log (z,tur,ozet) VALUES (?,?,?)`).bind(simdi(), q.tur, String(q.id)).run();
+      await db.prepare(`INSERT INTO panel_log (z,tur,ozet) VALUES (?,?,?)`).bind(simdi(), q.tur, String(q.id || q.ad)).run();
       return json({ ok: true, ad });
     }
     if (yol === "durum" && m === "GET") {

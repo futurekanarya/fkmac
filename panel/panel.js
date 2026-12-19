@@ -13,7 +13,8 @@ const etiket = (dz, i, j) => { const n = dz[i].length; if (i === 0) return 'Kale
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ini = (n) => n.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toLocaleUpperCase('tr');
-const FOTO = (n) => { const v = typeof PH !== 'undefined' && PH[n]; return v ? '/photos/' + (/\.\w+$/.test(v) ? v : v + '.webp') : ''; };
+const FYER = {};
+const FOTO = (n) => { if (n in FYER) return FYER[n]; const v = typeof PH !== 'undefined' && PH[n]; return v ? '/photos/' + (/\.\w+$/.test(v) ? v : v + '.webp') : ''; };
 const kisa = (n) => { const p = n.split(/\s+/).filter(Boolean); return p.length < 2 ? n : p.slice(0, -1).map((w) => w[0].toLocaleUpperCase('tr') + '.').join('') + ' ' + p[p.length - 1]; };
 const av = (n) => FOTO(n) ? `<span class="av"><img src="${FOTO(n)}" alt="" loading="lazy"></span>` : `<span class="av">${esc(ini(n))}</span>`;
 const ist = (d, t) => { const [a, b, c] = d.split('.'); const [h, mi] = (t || '12:00').split(':'); return new Date(Date.UTC(+c, +b - 1, +a, +h - 3, +mi)); };
@@ -111,7 +112,7 @@ function liste() {
     const sk = v ? `<span class="sk lv">${v.s[0]}-${v.s[1]}</span>` : `<span class="sk" style="font-size:14px">${esc(u.t || '')}</span>`;
     return `<button class="mac" data-mac="${esc(u.id)}"><span class="kt">${esc(u.c)}</span><span class="bi"><b>${u.h ? '' : '@ '}${esc(u.o)}</b><small>${gunAd(u.d)} ${esc(u.d.slice(0, 5))}${typeof IK !== 'undefined' && IK[u.id] ? ' · ilk 11 var' : ''}</small></span>${sk}</button>`;
   };
-  $('#ana').innerHTML = `<h2>Maçlar</h2>${L.length ? L.map(satir).join('') : '<p class="not">Yakında maç yok.</p>'}<div id="bek"></div>`;
+  $('#ana').innerHTML = `${ustMenu('liste')}${L.length ? L.map(satir).join('') : '<p class="not">Yakında maç yok.</p>'}<div id="bek"></div>`;
   durumGoster();
 }
 
@@ -123,6 +124,74 @@ function macEkrani() {
   $('#ana').innerHTML = `<button class="geri" data-git="liste">← Maçlar</button><div class="bas"><span class="mac" style="all:unset"><span class="kt" style="font:800 12px Inter;background:var(--yel);color:#0b0a19;border-radius:7px;padding:3px 7px">${esc(u.c)}</span></span><h1>${u.h ? 'Fenerbahçe – ' + esc(u.o) : esc(u.o) + ' – Fenerbahçe'}</h1></div><p class="not" style="margin-top:-6px">${gunAd(u.d)} ${esc(u.d)} · ${esc(u.t || 'saat yok')}</p>
   <nav class="sekme">${sek.map(([k, l]) => `<button data-sekme="${k}"${S.sekme === k ? ' class="on"' : ''}>${l}</button>`).join('')}</nav><div id="ic"></div>`;
   ({ canli: canliSekme, ilk11: ilk11Sekme, detay: detaySekme })[S.sekme](u);
+}
+
+const ustMenu = (k) => `<nav class="sekme ust2"><button data-git="liste"${k === 'liste' ? ' class="on"' : ''}>Maçlar</button><button data-git="oyuncular"${k === 'oyuncular' ? ' class="on"' : ''}>Oyuncular</button></nav>`;
+
+// ---------- oyuncular ----------
+const KATS = ['U19', 'U17', 'U16', 'U15', 'U14'];
+let OK = '', OARA = '';
+function oyuncuKat(n) { const ms = new Set(); for (const a of DATA.A) if (a[1] === n) { const m = DATA.M.find((x) => x.id === a[0]); if (m) ms.add(m.c); } return KATS.filter((c) => ms.has(c)); }
+function oyuncular() {
+  $('#ana').innerHTML = `${ustMenu('oyuncular')}<input class="gr" id="oara" placeholder="Oyuncu ara" value="${esc(OARA)}" autocomplete="off"><div class="diz" style="margin-top:10px">${['', ...KATS].map((c) => `<button data-okat="${c}"${OK === c ? ' class="on"' : ''}>${c || 'Tümü'}</button>`).join('')}</div><div id="olist"></div>`;
+  oListe();
+  $('#oara').oninput = (e) => { OARA = e.target.value; oListe(); };
+}
+function oListe() {
+  const q = OARA.trim().toLocaleLowerCase('tr');
+  let L = OK ? kadro(OK).map((x) => x.n) : (() => { const s = new Set(); for (const a of DATA.A) s.add(a[1]); for (const k in POS) s.add(k); return [...s].sort((a, b) => a.localeCompare(b, 'tr')); })();
+  if (q) L = L.filter((n) => n.toLocaleLowerCase('tr').includes(q));
+  $('#olist').innerHTML = L.slice(0, 150).map((n) => `<button class="oy" data-oyuncu="${esc(n)}">${av(n)}<span>${esc(n)}<small>${POS[n] === 'AY' ? 'Takımdan ayrıldı' : (POSN[POS[n]] || 'Mevki yok') + (POS2[n] ? ' / ' + (POSN[POS2[n]] || '') : '')}${FOTO(n) ? '' : ' · <b style="color:var(--yel)">foto yok</b>'}</small></span></button>`).join('') || '<p class="not">Oyuncu bulunamadı.</p>';
+}
+const MEV = [['KL', 'Kaleci'], ['DF', 'Defans'], ['OS', 'Orta saha'], ['FV', 'Forvet']];
+let OSEC = null;
+function oyuncuEkrani(n) {
+  if (!OSEC || OSEC.n !== n) OSEC = { n, pos: POS[n] || '', pos2: POS2[n] || '' };
+  const k = oyuncuKat(n);
+  $('#ana').innerHTML = `<button class="geri" data-git="oyuncular">← Oyuncular</button>
+  <div class="kart" style="text-align:center"><div class="obuyuk">${av(n)}</div><h1 style="font-size:20px;margin:10px 0 2px">${esc(n)}</h1><p class="not" style="margin:0">${k.join(' · ') || 'Maça çıkmadı'}</p>
+  <label class="ikinci dosya">Fotoğraf yükle<input type="file" accept="image/*" id="fdosya" hidden></label>${FOTO(n) ? '<button class="ikinci sil" data-fsil>Fotoğrafı kaldır</button>' : ''}</div>
+  <div class="kart"><label class="al" style="margin-top:0">Ana mevki</label><div class="diz kn">${MEV.map(([c, t]) => `<button data-pos="${c}"${OSEC.pos === c ? ' class="on"' : ''}>${t}</button>`).join('')}</div>
+  <label class="al">İkinci mevki</label><div class="diz kn">${[['', 'Yok'], ...MEV].map(([c, t]) => `<button data-pos2="${c}"${OSEC.pos2 === c ? ' class="on"' : ''}>${t}</button>`).join('')}</div>
+  <label class="al">Durum</label><div class="diz kn"><button data-pos="AY"${OSEC.pos === 'AY' ? ' class="on"' : ''}>Takımdan ayrıldı</button></div>
+  <button class="ana-btn" data-mkay${OSEC.pos === (POS[n] || '') && OSEC.pos2 === (POS2[n] || '') ? ' disabled' : ''}>Mevkiyi kaydet</button></div><div id="bek"></div>`;
+  $('#fdosya').onchange = (e) => { const f = e.target.files[0]; if (f) kirp(n, f); e.target.value = ''; };
+  durumGoster();
+}
+function kirp(n, dosya) {
+  const img = new Image(), fr = new FileReader();
+  img.onload = () => {
+    const B = 300, C = 360;
+    let z = 1, x = 0, y = 0;
+    const tem = Math.max(B / img.width, B / img.height);
+    alt(`<div class="ab"><h3>Fotoğrafı ayarla</h3><button data-kapat>✕</button></div><p class="not">Sürükleyerek yüzü ortala, büyütmek için kaydır.</p><canvas id="kc" width="${C}" height="${C}" class="kc"></canvas><input type="range" id="kz" min="1" max="4" step="0.01" value="1" class="kz"><button class="ana-btn" id="kkay">Kaydet</button>`);
+    const cv = $('#kc'), cx = cv.getContext('2d');
+    const sinir = () => { const w = img.width * tem * z, h = img.height * tem * z; x = Math.min(0, Math.max(B - w, x)); y = Math.min(0, Math.max(B - h, y)); };
+    const ciz2 = () => { sinir(); const k = C / B; cx.fillStyle = '#000'; cx.fillRect(0, 0, C, C); cx.drawImage(img, x * k, y * k, img.width * tem * z * k, img.height * tem * z * k); };
+    x = (B - img.width * tem) / 2; y = Math.min(0, (B - img.height * tem) / 2 + (img.height > img.width ? (img.height * tem - B) * 0.25 : 0)); ciz2();
+    let sur = null;
+    cv.onpointerdown = (e) => { sur = [e.clientX, e.clientY, x, y]; cv.setPointerCapture(e.pointerId); };
+    cv.onpointermove = (e) => { if (!sur) return; const k = B / cv.getBoundingClientRect().width; x = sur[2] + (e.clientX - sur[0]) * k; y = sur[3] + (e.clientY - sur[1]) * k; ciz2(); };
+    cv.onpointerup = cv.onpointercancel = () => { sur = null; };
+    $('#kz').oninput = (e) => { const yz = +e.target.value, o = B / 2; x = o - (o - x) * (yz / z); y = o - (o - y) * (yz / z); z = yz; ciz2(); };
+    $('#kkay').onclick = async () => {
+      const veri = cv.toDataURL('image/jpeg', 0.9);
+      const b = $('#kkay'); b.disabled = true; b.textContent = 'Gönderiliyor…';
+      const j = await api('istek', { tur: 'oyuncu', ad: n, foto: veri.split(',')[1] }).catch(() => ({ ok: false }));
+      if (j.ok) { FYER[n] = veri; altKapat(); tost('Fotoğraf kaydedildi · 2-3 dakikada sitede', 3500); bekleyenIzle(); oyuncuEkrani(n); }
+      else { b.disabled = false; b.textContent = 'Kaydet'; tost('Gönderilemedi: ' + (j.hata || 'bağlantı')); }
+    };
+  };
+  img.onerror = () => tost('Bu dosya açılamadı');
+  if (dosya.size > 25e6) return tost('Dosya çok büyük');
+  fr.onload = () => { img.src = fr.result; };
+  fr.onerror = () => tost('Bu dosya açılamadı');
+  fr.readAsDataURL(dosya);
+}
+async function oyuncuGonder(n, q, mesaj) {
+  const j = await api('istek', { tur: 'oyuncu', ad: n, ...q }).catch(() => ({ ok: false }));
+  if (j.ok) { tost(mesaj + ' · 2-3 dakikada sitede', 3500); bekleyenIzle(); return true; }
+  tost('Gönderilemedi: ' + (j.hata || 'bağlantı')); return false;
 }
 
 // --- canlı ---
@@ -385,17 +454,18 @@ function altKapat() { const d = $('#alt'); if (d.open) d.close(); }
 
 // ---------- yönlendirme ----------
 function ciz() {
-  if (S.ekran === 'mac') macEkrani(); else liste();
+  if (S.ekran === 'mac') macEkrani(); else if (S.ekran === 'oyuncular') oyuncular(); else if (S.ekran === 'oyuncu') oyuncuEkrani(S.id); else liste();
   scrollTo(0, 0);
 }
 function git(ekran, id, sekme) {
   S = { ekran, id: id || '', sekme: sekme || 'canli' };
-  const h = ekran === 'mac' ? `#m/${S.id}/${S.sekme}` : '#';
+  const h = ekran === 'mac' ? `#m/${S.id}/${S.sekme}` : ekran === 'oyuncular' ? '#o' : ekran === 'oyuncu' ? '#o/' + encodeURIComponent(S.id) : '#';
   if (location.hash !== h) history.pushState(null, '', h || location.pathname);
   ciz();
 }
 function hashOku() {
-  const m = location.hash.match(/^#m\/(\d+)\/(\w+)/);
+  const m = location.hash.match(/^#m\/(\d+)\/(\w+)/), o = location.hash.match(/^#o(?:\/(.+))?$/);
+  if (o) { S = o[1] ? { ekran: 'oyuncu', id: decodeURIComponent(o[1]), sekme: '' } : { ekran: 'oyuncular', id: '', sekme: '' }; return; }
   S = m ? { ekran: 'mac', id: m[1], sekme: ['canli', 'ilk11', 'detay'].includes(m[2]) ? m[2] : 'canli' } : { ekran: 'liste', id: '', sekme: 'canli' };
 }
 addEventListener('popstate', () => { altKapat(); hashOku(); ciz(); });
@@ -406,6 +476,17 @@ document.addEventListener('click', (e) => {
   if (t === $('#alt')) return altKapat();
   const mc = t.closest('[data-mac]'); if (mc) return git('mac', mc.dataset.mac);
   if (t.closest('[data-git="liste"]')) return git('liste');
+  if (t.closest('[data-git="oyuncular"]')) return git('oyuncular');
+  const oy = t.closest('[data-oyuncu]'); if (oy) return git('oyuncu', oy.dataset.oyuncu);
+  const okt = t.closest('[data-okat]'); if (okt) { OK = okt.dataset.okat; return oyuncular(); }
+  if (S.ekran === 'oyuncu') {
+    const n = S.id;
+    const ps = t.closest('[data-pos]'); if (ps) { OSEC.pos = ps.dataset.pos; if (OSEC.pos === 'AY') OSEC.pos2 = ''; return oyuncuEkrani(n); }
+    const p2 = t.closest('[data-pos2]'); if (p2) { OSEC.pos2 = p2.dataset.pos2 === OSEC.pos ? '' : p2.dataset.pos2; return oyuncuEkrani(n); }
+    if (t.closest('[data-mkay]')) { const q = { pos: OSEC.pos, pos2: OSEC.pos2 }; oyuncuGonder(n, q, 'Mevki kaydedildi').then((ok) => { if (ok) { if (q.pos) POS[n] = q.pos; else delete POS[n]; if (q.pos2) POS2[n] = q.pos2; else delete POS2[n]; TUM = null; oyuncuEkrani(n); } }); return; }
+    if (t.closest('[data-fsil]')) { if (!confirm('Fotoğraf kaldırılsın mı?')) return; oyuncuGonder(n, { fotoSil: true }, 'Fotoğraf kaldırıldı').then((ok) => { if (ok) { FYER[n] = ''; oyuncuEkrani(n); } }); return; }
+    return;
+  }
   const sk = t.closest('[data-sekme]'); if (sk) { S.sekme = sk.dataset.sekme; history.replaceState(null, '', `#m/${S.id}/${S.sekme}`); return macEkrani(); }
   const u = S.ekran === 'mac' && macBul(S.id); if (!u) return;
   const ge = t.closest('[data-golekle]'); if (ge) return golAkisi(u, +ge.dataset.golekle === 0 ? 0 : 1);

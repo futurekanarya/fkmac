@@ -4,6 +4,7 @@ Türler:
   ilk11  {id, dz:[[kaleci],[defans sağdan sola],...], yd:[yedekler]}         → ilk11.js IK
   ilk11sil {id}                                                                 → ilk11.js IK'den çıkar
   detay  {id, d?, t?, kanal?, link?}                                            → data.js UP, yayin.js YAY
+  oyuncu {ad, pos?, pos2?, foto? (base64 jpeg/png/webp), fotoSil?}             → pos.js POS/POS2, foto.js PH, photos/
   bitir  {id, canli:{s:[fb,rakip], iy?, g:[[dk,golcü,asist]], d?, k?}, td?}     → data.js M/G/A/C, kariyer-ek.js ASEK
          golcü 'rakip' = rakip golü, 'kk' = rakibin kendi kalesine (bizim golümüz)
 Sonuç otomasyon/panel/sonuc.json'a yazılır. Hata olursa veri dosyaları eski hâline döner, istek panel/hata/ altına taşınır.
@@ -14,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IST = os.path.join(ROOT, 'otomasyon', 'panel', 'istek')
 HATA = os.path.join(ROOT, 'otomasyon', 'panel', 'hata')
 SONUC = os.path.join(ROOT, 'otomasyon', 'panel', 'sonuc.json')
-DOSYALAR = ['data.js', 'ilk11.js', 'canli.js', 'yayin.js', 'kariyer-ek.js']
+DOSYALAR = ['data.js', 'ilk11.js', 'canli.js', 'yayin.js', 'kariyer-ek.js', 'pos.js', 'foto.js']
 TD0 = {'U19': 'Mustafa Ertem', 'U17': 'Cengiz Aydın', 'U16': 'Tayfun Seven', 'U15': 'Oğuz Mataracı', 'U14': 'Hakan Tecimer'}
 J = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))
 
@@ -33,7 +34,7 @@ def yaz(p, s):
 def js_nesne(dosya, ad):
     """Dosyadaki const AD={...} nesnesini node ile okur (tek tırnaklı yazımlar dahil)."""
     kod = oku(dosya) + f'\n;process.stdout.write(JSON.stringify(typeof {ad}==="undefined"?null:{ad}))'
-    r = subprocess.run(['node', '-e', kod], capture_output=True, text=True, cwd=ROOT)
+    r = subprocess.run(['node', '-'], input=kod, capture_output=True, text=True, cwd=ROOT)
     if r.returncode:
         raise RuntimeError(f'{dosya} okunamadı: {r.stderr[:200]}')
     return json.loads(r.stdout)
@@ -95,6 +96,61 @@ def ilk11sil(q, oz):
         IK.pop(q['id'])
         js_nesne_yaz('ilk11.js', 'IK', IK)
     oz.append(f"ilk 11 silindi ({q['id']})")
+
+
+SIL, YENI = [], []  # istek başarılı olunca silinecek / başarısız olursa geri alınacak foto dosyaları
+TR = str.maketrans('çğıöşüâîûÇĞİÖŞÜÂÎÛ', 'cgiosuaiuCGIOSUAIU')
+
+
+def slug(ad):
+    return re.sub(r'[^a-z0-9]+', '-', ad.translate(TR).lower()).strip('-')
+
+
+def oyuncu(q, oz):
+    ad = q['ad'].strip()
+    yap = []
+    if 'pos' in q or 'pos2' in q:
+        for anahtar, ad_ in (('pos', 'POS'), ('pos2', 'POS2')):
+            if anahtar not in q:
+                continue
+            P = js_nesne('pos.js', ad_) or {}
+            if q[anahtar]:
+                P[ad] = q[anahtar]
+            else:
+                P.pop(ad, None)
+            js_nesne_yaz('pos.js', ad_, P)
+        yap.append('mevki')
+    PH = js_nesne('foto.js', 'PH') or {}
+    eski = PH.get(ad)
+    if q.get('foto') or q.get('fotoSil'):
+        if q.get('foto'):
+            import base64, io
+            from PIL import Image
+            ham = base64.b64decode(q['foto'], validate=True)
+            if len(ham) > 300000:
+                raise RuntimeError('fotoğraf çok büyük')
+            im = Image.open(io.BytesIO(ham))
+            if im.format not in ('JPEG', 'PNG', 'WEBP'):
+                raise RuntimeError('fotoğraf biçimi desteklenmiyor')
+            im = im.convert('RGB')
+            k = min(im.size)
+            l, t = (im.width - k) // 2, (im.height - k) // 2
+            im = im.crop((l, t, l + k, t + k)).resize((360, 360), Image.LANCZOS)
+            dosya = f"{slug(ad)}-{time.strftime('%y%m%d%H%M')}"
+            im.save(os.path.join(ROOT, 'photos', dosya + '.webp'), 'WEBP', quality=86, method=6)
+            YENI.append(os.path.join(ROOT, 'photos', dosya + '.webp'))
+            PH[ad] = dosya
+            yap.append('fotoğraf')
+        else:
+            PH.pop(ad, None)
+            yap.append('fotoğraf silindi')
+        js_nesne_yaz('foto.js', 'PH', PH)
+        # eski dosya artık kullanılmıyorsa sil
+        if eski and eski not in PH.values():
+            yol = os.path.join(ROOT, 'photos', eski if re.search(r'\.\w+$', eski) else eski + '.webp')
+            if os.path.isfile(yol) and os.path.dirname(os.path.realpath(yol)) == os.path.realpath(os.path.join(ROOT, 'photos')):
+                SIL.append(yol)
+    oz.append(f"{ad}: {', '.join(yap) or 'değişiklik yok'}")
 
 
 def detay(q, oz):
@@ -211,9 +267,9 @@ ok(Array.isArray(DATA.M)&&Array.isArray(DATA.G)&&Array.isArray(DATA.A)&&Array.is
 const ids=new Set();for(const m of DATA.M){ok(!ids.has(m.id),'çift maç '+m.id);ids.add(m.id);ok(typeof m.fb==='number'||m.fb==null,'skor '+m.id)}
 for(const u of UP)ok(!ids.has(u.id),'hem fikstürde hem sonuçta: '+u.id);
 for(const g of DATA.G)ok(ids.has(g.m)||true,'gol');
-ok(typeof IK==='object'&&typeof CN==='object'&&typeof YAY==='object'&&typeof ASEK==='object','sözlükler');
+ok(typeof IK==='object'&&typeof CN==='object'&&typeof YAY==='object'&&typeof ASEK==='object'&&typeof POS==='object'&&typeof POS2==='object'&&typeof PH==='object','sözlükler');
 '''
-    r = subprocess.run(['node', '-e', kod], capture_output=True, text=True, cwd=ROOT)
+    r = subprocess.run(['node', '-'], input=kod, capture_output=True, text=True, cwd=ROOT)
     if r.returncode:
         raise RuntimeError('denetim: ' + (r.stderr.strip().splitlines() or ['?'])[-1][:200])
 
@@ -234,6 +290,8 @@ def main():
                 ilk11(q, oz)
             elif tur == 'ilk11sil':
                 ilk11sil(q, oz)
+            elif tur == 'oyuncu':
+                oyuncu(q, oz)
             elif tur == 'detay':
                 detay(q, oz)
             elif tur == 'bitir':
@@ -241,15 +299,23 @@ def main():
             else:
                 raise RuntimeError(f'bilinmeyen istek: {tur}')
             denetle()
+            for y in SIL:
+                if os.path.isfile(y):
+                    os.remove(y)
+            SIL.clear(); YENI.clear()
             yedek = {p: oku(p) for p in DOSYALAR}  # bu istek sağlam: yeni hâl
             os.remove(f)
         except Exception as e:
             for p, s in yedek.items():
                 yaz(p, s)  # yalnızca bu isteği geri al
+            for y in YENI:
+                if os.path.isfile(y):
+                    os.remove(y)
+            SIL.clear(); YENI.clear()
             os.makedirs(HATA, exist_ok=True)
             shutil.move(f, os.path.join(HATA, os.path.basename(f)))
             hata.append(f'{os.path.basename(f)}: {e}')
-    if any(x for x in oz if 'sonucu' in x or 'bilgisi' in x):
+    if any(x for x in oz if 'sonucu' in x or 'bilgisi' in x or 'fotoğraf' in x):
         try:
             subprocess.run([sys.executable, os.path.join(ROOT, 'otomasyon', 'sayfalar.py')], cwd=ROOT, check=True, capture_output=True)
         except Exception as e:
