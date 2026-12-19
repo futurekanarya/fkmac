@@ -786,7 +786,7 @@ function matchTitle(x){const m=matchObj(x);if(!m)return'Match not found | FK Ma�
 function matchPage(x){const m=matchObj(x);let h=m?(x.kind==='x'?upHTML(m):playedHTML(x.kind,x.id)):'';
   if(!h)return`<div class="pgnav"><button class="back" data-pback>← Back</button></div><section class="card"><h2>Match not found</h2><p class="note">We couldn't find the match at this link.</p></section>`;
   h=h.replace('<button class="back" id="bk">← Back</button>','<button class="back" data-pback>← Back</button>');
-  const ms=/Instagram/.test(m.st||'')?'':MST(m.st);const top=ms?`<div class="miss">⚠ ${esc(ms)} <button class="lnk" data-rep="${x.kind==='u'?'uyl':'match'}|${x.id}">Do you know? Write to us</button></div>`:'';
+  const ms=/Instagram|oyuncumuzdan/.test(m.st||'')?'':MST(m.st);const top=ms?`<div class="miss">⚠ ${esc(ms)} <button class="lnk" data-rep="${x.kind==='u'?'uyl':'match'}|${x.id}">Do you know? Write to us</button></div>`:'';
   const shr=`<div class="shrw"><button class="shr" data-shr aria-label="Paylaş" aria-expanded="false" aria-haspopup="menu">${SHRI}</button><div class="shm" role="menu" hidden><button role="menuitem" data-mlink>${SHRI}Share link</button>${x.kind!=='x'?`<button role="menuitem" data-gorsel="m">${IMGI}Share as image</button>`:''}</div></div>`;
   h=h.replace('<button class="back" data-pback>← Back</button>','<button class="back" data-pback>← Back</button>'+shr);
   h=h.replace('<div class="pb">','<div class="pb">'+top);
