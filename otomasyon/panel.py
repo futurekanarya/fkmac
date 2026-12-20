@@ -236,6 +236,8 @@ def bitir(q, oz):
             A.append([mid, p, None, 0, n, None, max(90 - n, 1), 1])
     C = []
     for x in cv.get('k') or []:
+        if x[1] == 'rakip':
+            continue
         C.append({'m': mid, 'c': u['c'], 'fb': True, 'p': x[1], 'mi': str(x[0]), 'k': x[2] if len(x) > 2 else 'sarı'})
     d['M'].append(M)
     d['G'] += G
