@@ -663,3 +663,5 @@ div.txr{border-bottom:0}
 .hfc.stuck{box-shadow:0 6px 18px rgba(2,4,32,.4)}
 .hfc button{flex:1 0 auto;background:none;border:0;box-shadow:none;border-radius:10px;padding:7px 12px;color:rgba(255,255,255,.75);-webkit-backdrop-filter:none;backdrop-filter:none}
 .hfc button.on{background:var(--yel);color:#0b0a19}
+
+.vbt{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}.vbt .vtff{margin-top:0}

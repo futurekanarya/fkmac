@@ -35,6 +35,10 @@ PATCH = [
       'nl': "`Eerste goal in ${k==='UEFA'?'de UEFA Youth League':k}`", 'fr': "`Premier but en ${k==='UEFA'?'UEFA Youth League':k}`"}),    ('`<i class="ms">MS</i>`', {'en': '`<i class="ms">FT</i>`', 'de': '`<i class="ms">Ende</i>`', 'nl': '`<i class="ms">Eind</i>`', 'fr': '`<i class="ms">Fin</i>`'}),
     ("'GBM'['WDL'", {'en': "'WDL'['WDL'", 'de': "'SUN'['WDL'", 'nl': "'WGV'['WDL'", 'fr': "'VNP'['WDL'"}),
     ("<small>${r[7]} puan</small>", {'en': "<small>${r[7]} pts</small>", 'de': "<small>${r[7]} Pkt.</small>", 'nl': "<small>${r[7]} ptn</small>", 'fr': "<small>${r[7]} pts</small>"}),
+    ("fillText('CANLI YAYIN',540,y-18)",
+     {'en': "fillText('LIVE STREAM',540,y-18)", 'de': "fillText('LIVESTREAM',540,y-18)", 'nl': "fillText('LIVESTREAM',540,y-18)", 'fr': "fillText('EN DIRECT',540,y-18)"}),
+    ("v.ms?'MAÇ SONU':'CANLI'",
+     {'en': "v.ms?'FULL TIME':'LIVE'", 'de': "v.ms?'ENDSTAND':'LIVE'", 'nl': "v.ms?'EINDSTAND':'LIVE'", 'fr': "v.ms?'FIN DU MATCH':'EN DIRECT'"}),
 ]
 
 # çevrilmeyecek tek kelimelik anahtarlar ve kod parçaları
