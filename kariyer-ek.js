@@ -17,7 +17,9 @@ const MILEK={
 
 // Asist kayıtları. TFF verisi gelince maçın golleri yenilenir ve asistler silinir; asistleri buraya yaz, kalıcı olsun.
 //   'TFF maç no':{'Golcü':'Asist yapan'}   (aynı oyuncunun birden çok golü varsa: 'Golcü':['1. golün asisti','2. golün asisti'])
-const ASEK={'359311':{'Yunus Emre Alkan':'Muhammet Salih İlbars','Kaan Özacar':'Utku Efe Özkan'},
-'359308':{'Kerem Güç':'Ayaz Özbuğutu','Ayaz Özbuğutu':'Ahmet Eymen Sert'}, // 12.12.2026 U16 Fenerbahçe 2-0 Başakşehir
-'359278':{'Enes Aker':'Umut Kaya','Utku Efe Özkan':'Umut Kaya','Osman Kurumahmut':'Mustafa Osman Saymaz'}, // 16.12.2026 U16 Esenler Erokspor 0-3 Fenerbahçe
+const ASEK={
+"359278":{"Enes Aker":"Umut Kaya","Utku Efe Özkan":"Umut Kaya","Osman Kurumahmut":"Mustafa Osman Saymaz"},
+"359308":{"Kerem Güç":"Ayaz Özbuğutu","Ayaz Özbuğutu":"Ahmet Eymen Sert"},
+"359311":{"Yunus Emre Alkan":"Muhammet Salih İlbars","Kaan Özacar":"Utku Efe Özkan"},
+"365192":{"Salih Küçükosmanoğlu":"İnanç Kayihan"}
 };
