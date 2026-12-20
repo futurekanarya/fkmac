@@ -138,11 +138,11 @@ async function githubYaz(env, yol, icerik, mesaj) {
   if (!r.ok) throw new Error("github-" + r.status);
 }
 
-// Canlı skordaki değişiklik bildirim gerektiriyor mu (gol, maç başladı, devre, kırmızı kart)
+// Canlı skordaki değişiklik bildirim gerektiriyor mu (gol, başladı, devre, 2. yarı, bitti, kırmızı kart, değişiklik)
 function bildirimlik(eski, yeni) {
   const e = eski || {}, y = yeni || {};
   const kir = (v) => (v.k || []).filter((x) => x[2] && x[2] !== "sarı").length;
-  return (y.g || []).length > (e.g || []).length || (!!y.bas && !e.bas) || (!!y.iy && !e.iy) || kir(y) > kir(e);
+  return (y.g || []).length > (e.g || []).length || (!!y.bas && !e.bas) || (!!y.iy && !e.iy) || (!!y.y2 && !e.y2) || (!!y.ms && !e.ms) || kir(y) > kir(e) || (y.d || []).length > (e.d || []).length;
 }
 export async function onRequest({ request, env, params, waitUntil }) {
   const db = env.DB;
