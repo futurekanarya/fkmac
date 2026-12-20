@@ -295,7 +295,7 @@ def main():
                 if bugunku: gonder.append(('basla', mac[mid]['c'], ikinci_yari_mesaji(mac[mid], fb, op)))
             if cn.get('ms') and mid not in durum['ms']:
                 durum['ms'].append(mid)
-                if bugunku:
+                if bugunku and mid not in durum['sonuc']:  # sonuç zaten gittiyse (Siteye kaydet) tekrar gönderme
                     golculer = [mac[mid]['o'] + ' (k.k.)' if str(g).lower() == 'kk' else g for _, g, _, _, _ in gl if str(g).lower() != 'rakip']
                     gonder.append(('sonuc', mac[mid]['c'], mac_bitti_mesaji(mac[mid], cn['s'][0], cn['s'][1], golculer)))
                     if mid not in durum['sonuc']: durum['sonuc'].append(mid)  # "Siteye kaydet"te sonuç bildirimi ikinci kez gitmesin
