@@ -667,3 +667,5 @@ div.txr{border-bottom:0}
 .vbt{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}.vbt .vtff{margin-top:0}
 
 @media(min-width:821px){.vbox{align-items:center}.vbox>div{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;align-items:center}.vbox>div>b,.vbox>div>small{grid-column:1}.vbox .vbt{grid-column:2;grid-row:1/span 2;margin-top:0;flex-wrap:nowrap}}
+
+.msn{font-size:13px;color:var(--mute,#a3a2c2);font-weight:800}
