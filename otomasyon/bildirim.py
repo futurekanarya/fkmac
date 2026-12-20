@@ -250,10 +250,18 @@ def main():
         for mid, cn in CN.items():
             if mid not in mac:
                 continue
-            gl = canli_goller(cn); once = durum['gol'].get(mid, 0)
+            gl = canli_goller(cn)
+            # gönderilen goller imzayla tutulur (dakika|golcü): silinip yeniden girilen ya da düzeltilen gol tekrar gitmez, yenisi kaçmaz
+            durum.setdefault('goli', {})
+            imza = [f"{dk}|{golcu}" for dk, golcu, _, _, _ in gl]
+            gorulen = durum['goli'].get(mid)
+            if gorulen is None:  # eski biçim: sayıdan geç
+                gorulen = imza[:durum['gol'].get(mid, 0)]
             if not ilk_kez and (tarih(mac[mid]['d']) == bugun or mid in PANEL):
-                for dk, golcu, asist, fb, op in gl[once:]:
-                    gonder.append(('gol', mac[mid]['c'], gol_mesaji(mac[mid], dk, golcu, asist, fb, op)))
+                for (dk, golcu, asist, fb, op), i in zip(gl, imza):
+                    if i not in gorulen:
+                        gonder.append(('gol', mac[mid]['c'], gol_mesaji(mac[mid], dk, golcu, asist, fb, op)))
+            durum['goli'][mid] = sorted(set(gorulen) | set(imza))[-60:]
             durum['gol'][mid] = len(gl)
             bugunku = not ilk_kez and (tarih(mac[mid]['d']) == bugun or mid in PANEL)
             fb, op = (gl[-1][3], gl[-1][4]) if gl else (0, 0)
