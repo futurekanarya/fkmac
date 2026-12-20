@@ -13,7 +13,7 @@ const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256"
 const simdi = () => Math.floor(Date.now() / 1000);
 
 const TAKIM = ["U19", "U17", "U16", "U15", "U14", "UYL"];
-const TUR = ["sonuc", "gun", "ilk11", "gol", "kart", "basla", "devre"];
+const TUR = ["sonuc", "gun", "ilk11", "gol", "kart", "basla", "devre", "degis"];
 const PUSH_HOST = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com|push\.api\.chrome\.google\.com)$/;
 
 let semaHazir = false;

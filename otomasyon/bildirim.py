@@ -120,6 +120,11 @@ def mac_bitti_mesaji(m, fb, op, golculer):
     return _m(m, 's', f"🏁 {_skor(m, fb, op)}", f"{_ad(m)} · " + (_isimler(golculer) if golculer else 'Maç sona erdi'))
 
 
+def degis_mesaji(m, dk, L):
+    return _m(m, 'r', f"🔁 Oyuncu değişikliği" + (f" · {dk}'" if dk else ''),
+              f"Giren: {', '.join(x[1] for x in L)} · Çıkan: {', '.join(x[0] for x in L)} · {_ad(m)}")
+
+
 def gol_mesaji(m, dk, golcu, asist, fb, op):
     if str(golcu).lower() == 'rakip':
         return _m(m, 'c', _skor(m, fb, op), f"{_dk(dk)}{m['o']} golü · {_ad(m)}")
@@ -294,6 +299,16 @@ def main():
                     golculer = [mac[mid]['o'] + ' (k.k.)' if str(g).lower() == 'kk' else g for _, g, _, _, _ in gl if str(g).lower() != 'rakip']
                     gonder.append(('sonuc', mac[mid]['c'], mac_bitti_mesaji(mac[mid], cn['s'][0], cn['s'][1], golculer)))
                     if mid not in durum['sonuc']: durum['sonuc'].append(mid)  # "Siteye kaydet"te sonuç bildirimi ikinci kez gitmesin
+            # oyuncu değişiklikleri (aynı dakikadakiler tek bildirim), imzayla izlenir
+            durum.setdefault('degi', {})
+            dl = [(str(x[0] or ''), x[1], x[2]) for x in cn.get('d', []) if len(x) > 2]
+            gorulen = set(durum['degi'].get(mid, []))
+            yeni = [x for x in dl if '|'.join(x) not in gorulen]
+            if bugunku and yeni:
+                grup = {}
+                for dk, cik, gir in yeni: grup.setdefault(dk, []).append((cik, gir))
+                for dk, L in grup.items(): gonder.append(('degis', mac[mid]['c'], degis_mesaji(mac[mid], dk, L)))
+            durum['degi'][mid] = sorted(gorulen | {'|'.join(x) for x in dl})[-60:]
             kl = [x for x in cn.get('k', []) if len(x) > 2 and str(x[2]).lower() != 'sarı']
             once = durum['kart'].get(mid, 0)
             if bugunku:
