@@ -112,6 +112,14 @@ def devre_mesaji(m, fb, op):
     return _m(m, 'd', f"⏸️ Devre arası · {_skor(m, fb, op)}", _ad(m))
 
 
+def ikinci_yari_mesaji(m, fb, op):
+    return _m(m, 'y', f"▶️ İkinci yarı başladı · {_skor(m, fb, op)}", _ad(m))
+
+
+def mac_bitti_mesaji(m, fb, op, golculer):
+    return _m(m, 's', f"🏁 {_skor(m, fb, op)}", f"{_ad(m)} · " + (_isimler(golculer) if golculer else 'Maç sona erdi'))
+
+
 def gol_mesaji(m, dk, golcu, asist, fb, op):
     if str(golcu).lower() == 'rakip':
         return _m(m, 'c', _skor(m, fb, op), f"{_dk(dk)}{m['o']} golü · {_ad(m)}")
@@ -268,13 +276,25 @@ def main():
             # panelde düğme geri alınırsa (başladı / devre kaldırılırsa) tekrar basıldığında bildirim yeniden gider
             if not cn.get('bas') and mid in durum['basla'] and mid in PANEL: durum['basla'].remove(mid)
             if not cn.get('iy') and mid in durum['devre'] and mid in PANEL: durum['devre'].remove(mid)
+            for k in ('y2', 'ms'):
+                durum.setdefault(k, [])
+                if not cn.get(k) and mid in durum[k] and mid in PANEL: durum[k].remove(mid)
             if cn.get('bas') and mid not in durum['basla']:
                 durum['basla'].append(mid)
                 if bugunku and not gl: gonder.append(('basla', mac[mid]['c'], basla_mesaji(mac[mid])))
             if cn.get('iy') and mid not in durum['devre']:
                 durum['devre'].append(mid)
                 if bugunku: gonder.append(('devre', mac[mid]['c'], devre_mesaji(mac[mid], *cn['iy'])))
-            kl = [x for x in cn.get('k', []) if len(x) > 2 and 'kırmızı' in str(x[2]).lower()]
+            if cn.get('y2') and mid not in durum['y2']:
+                durum['y2'].append(mid)
+                if bugunku: gonder.append(('basla', mac[mid]['c'], ikinci_yari_mesaji(mac[mid], fb, op)))
+            if cn.get('ms') and mid not in durum['ms']:
+                durum['ms'].append(mid)
+                if bugunku:
+                    golculer = [mac[mid]['o'] + ' (k.k.)' if str(g).lower() == 'kk' else g for _, g, _, _, _ in gl if str(g).lower() != 'rakip']
+                    gonder.append(('sonuc', mac[mid]['c'], mac_bitti_mesaji(mac[mid], cn['s'][0], cn['s'][1], golculer)))
+                    if mid not in durum['sonuc']: durum['sonuc'].append(mid)  # "Siteye kaydet"te sonuç bildirimi ikinci kez gitmesin
+            kl = [x for x in cn.get('k', []) if len(x) > 2 and str(x[2]).lower() != 'sarı']
             once = durum['kart'].get(mid, 0)
             if bugunku:
                 for x in kl[once:]:
@@ -313,7 +333,7 @@ def main():
         print(f'{n} bildirim gönderildi, {len(olu)} geçersiz abonelik silindi')
     if durum is not None and not a.test and not a.ornek and not a.kuru:
         durum['sonuc'] = durum['sonuc'][-400:]; durum['gun'] = durum['gun'][-400:]; durum['ilk11'] = durum.get('ilk11', [])[-400:]
-        for k in ('basla', 'devre'): durum[k] = durum.get(k, [])[-400:]
+        for k in ('basla', 'devre', 'y2', 'ms'): durum[k] = durum.get(k, [])[-400:]
         json.dump(durum, open(DURUM, 'w', encoding='utf-8'), ensure_ascii=False)
 
 
