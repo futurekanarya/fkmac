@@ -232,9 +232,11 @@ def main():
 
     if not a.test and not a.ornek and durum is not None:
         IK, CN = js('ilk11.js', 'IK'), js('canli.js', 'CN')
+        PANEL = set()  # panelden canlı girilen maçlar: tarihine bakmadan bildirim gider (veri 36 saatte silinir)
         try:  # panelden girilen canlı skor (D1) dosyadakinin önüne geçer
             r = urllib.request.Request(a.api + '/api/canli', headers={'User-Agent': 'fkmac-bot'})
-            CN.update(json.loads(urllib.request.urlopen(r, timeout=20).read().decode()) or {})
+            canli = json.loads(urllib.request.urlopen(r, timeout=20).read().decode()) or {}
+            CN.update(canli); PANEL = set(canli)
         except Exception as e:
             print('canlı veri alınamadı:', str(e)[:120])
         mac = {m['id']: m for m in L}
@@ -249,11 +251,11 @@ def main():
             if mid not in mac:
                 continue
             gl = canli_goller(cn); once = durum['gol'].get(mid, 0)
-            if not ilk_kez and tarih(mac[mid]['d']) == bugun:
+            if not ilk_kez and (tarih(mac[mid]['d']) == bugun or mid in PANEL):
                 for dk, golcu, asist, fb, op in gl[once:]:
                     gonder.append(('gol', mac[mid]['c'], gol_mesaji(mac[mid], dk, golcu, asist, fb, op)))
             durum['gol'][mid] = len(gl)
-            bugunku = not ilk_kez and tarih(mac[mid]['d']) == bugun
+            bugunku = not ilk_kez and (tarih(mac[mid]['d']) == bugun or mid in PANEL)
             fb, op = (gl[-1][3], gl[-1][4]) if gl else (0, 0)
             if cn.get('bas') and mid not in durum['basla']:
                 durum['basla'].append(mid)
