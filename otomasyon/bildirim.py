@@ -265,6 +265,9 @@ def main():
             durum['gol'][mid] = len(gl)
             bugunku = not ilk_kez and (tarih(mac[mid]['d']) == bugun or mid in PANEL)
             fb, op = (gl[-1][3], gl[-1][4]) if gl else (0, 0)
+            # panelde düğme geri alınırsa (başladı / devre kaldırılırsa) tekrar basıldığında bildirim yeniden gider
+            if not cn.get('bas') and mid in durum['basla'] and mid in PANEL: durum['basla'].remove(mid)
+            if not cn.get('iy') and mid in durum['devre'] and mid in PANEL: durum['devre'].remove(mid)
             if cn.get('bas') and mid not in durum['basla']:
                 durum['basla'].append(mid)
                 if bugunku and not gl: gonder.append(('basla', mac[mid]['c'], basla_mesaji(mac[mid])))
