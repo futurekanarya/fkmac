@@ -227,14 +227,14 @@ function canliSekme(u) {
   }), ...(v.k || []).map((k, i) => {
     const kim = k[1] === 'rakip' ? esc(u.o) + ' oyuncusu' : esc(k[1]);
     return [sira(k[0]), `<div class="olay"><span class="dk">${k[0] ? esc(k[0]) + "'" : '—'}</span><span class="ad"><i class="kt-${k[2] === 'sarı' ? 's' : 'k'}"></i> ${kim}<small>${k[2] === 'çift sarı' ? 'İkinci sarıdan kırmızı' : k[2] === 'kırmızı' ? 'Kırmızı kart' : 'Sarı kart'}</small></span><button data-kduz="${i}">Düzenle</button></div>`];
-  })].sort((a, b) => a[0] - b[0]).map((x) => x[1]).join('');
+  }), ...(v.d || []).map((d, i) => [sira(d[0]), `<div class="olay"><span class="dk">${d[0] ? esc(d[0]) + "'" : '—'}</span><span class="ad"><i class="pt-top">⇄</i> ${esc(d[2])}<small>Çıkan: ${esc(d[1])}</small></span><button data-dduz="${i}">Düzenle</button></div>`])].sort((a, b) => a[0] - b[0]).map((x) => x[1]).join('');
   const blok = (i) => `<div class="tk"><b>${esc(ad(i))}</b><div class="no">${v.s[i]}</div><button class="gol${i ? ' rk' : ''}" data-golekle="${i}">+ Gol</button></div>`;
   const y = Y.al(u.id);
   const sa = saat(u, v);
   const saatHtml = sa ? `<div class="saat"><b id="saatyz">${esc(sa.yazi)}</b>${sa.alt ? `<small>${sa.alt} · ${devreUz(u.c) * 2} dk maç</small>` : ''}${!v.ms && !(v.iy && !v.y2) ? '<button data-saatduz>Dakikayı düzelt</button>' : ''}</div>` : `<button class="ana-btn bas" data-dur="bas">▶ Maç başladı</button>`;
   $('#ic').innerHTML = `<div class="kart">${saatHtml}<div class="skor">${blok(sol)}<span class="ay">–</span>${blok(sag)}</div>
     <div class="dur"><button data-dur="iy"${v.iy ? ' class="on"' : ''}>${v.iy ? 'Devre ✓ ' + v.iy[0] + '-' + v.iy[1] : 'Devre arası'}</button><button data-dur="y2"${v.y2 ? ' class="on"' : ''}>${v.y2 ? '2. yarı ✓' : '2. yarı başladı'}</button><button data-dur="ms"${v.ms ? ' class="on"' : ''}>${v.ms ? 'Bitti ✓' : 'Maç bitti'}</button></div>
-    <div class="dur kartlar"><button data-kart="sarı"><i class="kt-s"></i>Sarı kart</button><button data-kart="kırmızı"><i class="kt-k"></i>Kırmızı kart</button></div>
+    <div class="dur kartlar"><button data-kart="sarı"><i class="kt-s"></i>Sarı kart</button><button data-kart="kırmızı"><i class="kt-k"></i>Kırmızı kart</button><button data-degis style="flex-basis:100%">⇄ Oyuncu değişikliği</button></div>
     <p class="durum" id="cdurum">${CANLI[u.id] ? 'Sitede canlı görünüyor' : 'Henüz canlı skor yok · ilk golde ya da devrede açılır'}</p></div>
     ${ol ? `<div class="kart">${ol}</div>` : ''}
     ${(y.gecmis || []).length ? '<button class="ikinci" data-geri>↶ Son işlemi geri al</button>' : ''}
@@ -353,6 +353,38 @@ function saatDuzelt(u) {
     if (n.b2) n.b2 = simdi - Math.max(0, x - hl - 1) * 60000; else n.bas = simdi - (x - 1) * 60000;
     altKapat(); canliGonder(u, n, 'Dakika ' + x + "'");
   };
+}
+function degisAkisi(u, duz) {
+  const v = canliAl(u.id), eski = duz != null ? (v.d || [])[duz] : null;
+  const ik = ilk11Al(u.id), dkVar = eski ? eski[0] : dakikaTahmin(u, v);
+  const d = (v.d || []).filter((x, j) => j !== duz);
+  const sahada = ik ? [...ik.dz.flat().filter((n) => !d.some((x) => x[1] === n)), ...d.map((x) => x[2])].filter((n) => !d.some((x) => x[1] === n)) : [];
+  const kullanildi = new Set([...d.map((x) => x[2]), ...d.map((x) => x[1])]);
+  const yedek = ik ? (ik.yd || []).filter((n) => !kullanildi.has(n)) : [];
+  const dkAlan = (val) => `<label class="al">Dakika (boş bırakabilirsin)</label><input class="gr" id="dk" value="${esc(val)}" placeholder="örn. 60">`;
+  oyuncuListesi(u, {
+    baslik: 'Kim çıktı?', ust: dkAlan(dkVar), ilk: sahada.length ? sahada : undefined,
+    secili: eski ? new Set([eski[1]]) : null,
+    alt: eski ? '<button class="ikinci sil" id="dsil">Değişikliği sil</button>' : '',
+    bitti: (cikan) => {
+      if (!cikan) return;
+      const dk = $('#dk').value;
+      oyuncuListesi(u, {
+        baslik: 'Kim girdi?', ust: `<p class="not" style="margin-top:0">Çıkan: <b>${esc(cikan)}</b></p><input type="hidden" id="dk" value="${esc(dk)}">`,
+        ilk: yedek.length ? yedek : undefined, pas: new Set([cikan, ...sahada]),
+        secili: eski ? new Set([eski[2]]) : null,
+        bitti: (giren) => {
+          if (!giren || giren === cikan || sahada.includes(giren)) return;
+          const n = canliAl(u.id); n.d = n.d || [];
+          const x = [$('#dk').value.trim().replace(/[^\d+]/g, ''), cikan, giren];
+          if (eski) n.d[duz] = x; else n.d.push(x);
+          n.d.sort((a, b) => (parseInt(a[0]) || 999) - (parseInt(b[0]) || 999));
+          altKapat(); canliGonder(u, n, 'Değişiklik: ' + giren);
+        },
+      });
+    },
+  });
+  if (eski) $('#dsil').onclick = () => { const n = canliAl(u.id); n.d.splice(duz, 1); altKapat(); canliGonder(u, n, 'Değişiklik silindi'); };
 }
 function golSil(u, i) {
   const n = canliAl(u.id), g = n.g[i];
@@ -550,6 +582,8 @@ document.addEventListener('click', (e) => {
   const du = t.closest('[data-dur]'); if (du) return durDegis(u, du.dataset.dur);
   if (t.closest('[data-saatduz]')) return saatDuzelt(u);
   const ka = t.closest('[data-kart]'); if (ka) return kartAkisi(u, ka.dataset.kart);
+  if (t.closest('[data-degis]')) return degisAkisi(u);
+  const dd = t.closest('[data-dduz]'); if (dd) return degisAkisi(u, +dd.dataset.dduz);
   const kd = t.closest('[data-kduz]'); if (kd) return kartAkisi(u, null, +kd.dataset.kduz);
   if (t.closest('[data-geri]')) { const y = Y.al(u.id), o = (y.gecmis || []).pop(); if (!o) return; Y.yaz(u.id, y); CANLI[u.id] = o; api('canli', { id: u.id, veri: o }).then((j) => tost(j.ok ? 'Geri alındı' : 'Geri alınamadı')); return canliSekme(u); }
   if (t.closest('[data-bitir]')) return bitirAkisi(u);
