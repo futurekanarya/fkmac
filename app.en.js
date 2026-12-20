@@ -474,6 +474,22 @@ function ikCard(u){const k=typeof IK!=='undefined'&&IK[u.id];if(!k||!Array.isArr
   const pt=(n,kind)=>{const g=G(n),c=K(n),x=kind==='in'?I(n):O(n);return`<button class="pt" data-p="${esc(n)}" title="${esc(n)}"><span class="pta">${avi(n,'','av')}${g?`<i class="ptg" aria-label="${g} goals">${g>1?`<b>${g}</b>`:''}</i>`:''}${AS(n)?`<i class="pas" aria-label="${AS(n)} asist">${AS(n)>1?`<b>${AS(n)}</b>`:''}</i>`:''}${c?`<i class="ptc ${c[2]==='sarı'?'yc':'rcd'}" aria-label="${esc(c[2])} kart"></i>`:''}${x?`<i class="pts ${kind}">${esc(x[0])}'</i>`:''}</span><span class="ptn"><em>${IKNO(n)}</em>${esc(sn(n))}</span>${kind==='in'&&x?`<small>↔ ${esc(sn(x[1]))}</small>`:''}</button>`};
   const ins=(v.d||[]).map(d=>d[2]);
   return`<section class="card"><h2>Starting XI<span>${esc(k.k||'Instagram')}</span></h2><div class="mpitch"><i class="pbx"></i><i class="pcc"></i>${k.dz.map(r=>`<div class="prow">${r.map(n=>pt(n,'out')).join('')}</div>`).join('')}</div>${ins.length?`<h3 class="subh">Substitutes used</h3><div class="pbench">${ins.map(n=>pt(n,'in')).join('')}</div>`:''}${(yd=>yd.length?`<p class="note ydt"><b>Yedekler:</b> ${yd.map(n=>`<span data-p="${esc(n)}">${esc(KAD(n))}</span>`).join(' · ')}</p>`:'')((k.yd||'').split(/\s*,\s*/).filter(n=>n&&!ins.includes(n)))}</section>`}
+/* canlı maç olayları: bitmiş maçtaki "Maç olayları" kartıyla aynı görünüm (panelden gelen CN verisi) */
+function liveEv(u){const v=CNB(u);if(!v)return'';const hm=!!u.h,hl=(u.c==='U14'||u.c==='U15')&&!u.uyl?40:45,kisa=n=>{const w=String(n).trim().split(/\s+/);return w.length<2?n:w.slice(0,-1).map(x=>x[0].toLocaleUpperCase('tr')+'.').join('')+' '+w[w.length-1]};
+  const nk=x=>{const m=String(x||'').match(/^(\d+)(?:\+(\d+))?/);return m?+m[1]+(m[2]?+m[2]/100:0):null};
+  const nm=(p,fb)=>{const t=String(p).trim().split(/\s+/).length>=3?kisa(p):p;return fb?`<button class="txp" data-p="${esc(p)}" title="${esc(p)}">${esc(t)}</button>`:`<span class="txp">${esc(t)}</span>`};
+  const side=fb=>fb===hm?'L':'R',row=(mi,sd,body,cls='')=>`<div class="txr ${cls}">${sd==='L'?`<div class="txl">${body}</div>`:'<div></div>'}<span class="txm">${mi?esc(mi)+"'":'–'}</span>${sd==='R'?`<div class="txv">${body}</div>`:'<div></div>'}</div>`;
+  const ev=[];(v.g||[]).forEach(g=>ev.push({n:nk(g[0]),t:'g',g}));(v.k||[]).forEach(k=>ev.push({n:nk(k[0]),t:'c',k}));
+  const sg={};(v.d||[]).forEach(d=>{const k=String(d[0]||'');(sg[k]=sg[k]||[]).push(d)});Object.keys(sg).forEach(k=>ev.push({n:nk(k)==null?null:nk(k)+.001,t:'s',mi:k,l:sg[k]}));
+  if(!ev.length)return'';const zl=ev.filter(e=>e.n!=null).sort((a,b)=>a.n-b.n||(a.t==='g'?-1:1)),zs=ev.filter(e=>e.n==null);
+  let hh=0,aa=0,out='',ht=false;const htR=()=>{if(ht||!v.iy)return'';ht=true;const a=hm?v.iy[0]:v.iy[1],b=hm?v.iy[1]:v.iy[0];return`<div class="txs"><span>Devre arası · ${a} - ${b}</span></div>`};
+  [...zl,...zs].forEach(e=>{if(e.n!=null&&e.n>=hl+1)out+=htR();
+    if(e.t==='g'){const g=e.g,fb=g[1]!=='rakip';fb===hm?hh++:aa++;const own=g[1]==='kk',p=fb?(own?u.o:g[1]):u.o;
+      out+=row(g[0],side(fb),`<span class="txi gl" aria-label="gol"></span><span class="txb">${nm(p,fb&&!own)}<small class="txsl"><b class="txsc">${hh} - ${aa}</b>${g[2]?`<span class="txas" title="asist: ${esc(g[2])}">${esc(kisa(g[2]))}</span>`:''}${own?'<span>own goal</span>':''}</small></span>`,'g')}
+    else if(e.t==='c'){const k=e.k,fb=k[1]!=='rakip',red=k[2]!=='sarı';out+=row(k[0],side(fb),`<span class="${red?'rcd':'yc'}" aria-label="${esc(k[2])} kart"></span><span class="txb">${nm(fb?k[1]:u.o,fb)}<small>${k[2]==='çift sarı'?'second yellow, red':red?'red card':'yellow card'}</small></span>`)}
+    else{const l=e.l,body=l.length>1?`<span class="txsub"><span class="in">${l.map(d=>nm(d[2],1)).join('')}</span><span class="out">${l.map(d=>nm(d[1],1)).join('')}</span><small>at once: ${l.length} substitutions</small></span>`:`<span class="txsub"><span class="in">${nm(l[0][2],1)}</span><span class="out">${nm(l[0][1],1)}</span></span>`;out+=row(e.mi,side(true),`<span class="txb" aria-label="oyuncu değişikliği">${body}</span>`,'s')}});
+  if(v.y2||v.ms)out+=htR();const sk=hm?v.s[0]+' - '+v.s[1]:v.s[1]+' - '+v.s[0];
+  return`<section class="card"><h2>Match events<span>${hm?'Fenerbahçe on the left':'Fenerbahçe on the right'}</span></h2><div class="tx">${out}<div class="txs"><span>${v.ms?'Full time':'Şu an'} · ${sk}</span></div></div></section>`}
 function upHTML(u){
   const h=u.h?'Fenerbahçe':u.o,a=u.h?u.o:'Fenerbahçe',dt=pd(u.d),lig=u.uyl?'UEFA Youth League':LIG[u.c];
   const form=allM(u.c).filter(m=>m.fb!=null).slice(-5);
@@ -491,10 +507,11 @@ function upHTML(u){
   return(`<div class="ph"><button class="back" id="bk">← Back</button>
    <div class="uph"><span class="upm"><span class="hcat">${u.c}</span>${CL(u,'cl sm')}<span>${esc(lig)}${u.w?' · '+u.w+'. matchday':''}</span></span>
    <div class="upt"><div class="tm">${tb(h)}<b>${esc(h)}</b></div><div class="upc">${CNB(u)?`<span class="upk${CNB(u).ms?'':' lv'}">${CNS(u,CNB(u))}</span>${CNB(u).ms?'<b class="msn">Maç sonu</b>':`<b class="onl">● <span data-ldk="${u.id}">${CDK(u,CNB(u))||'Canlı'}</span></b>`}`:`<span class="upk">${esc(TT(u.d,u.t))}</span>`}<span>${GUNU[dt.getDay()]}, ${dt.getDate()} ${AYK[dt.getMonth()]}</span><small>${u.h?'Home':'Away'}</small></div><div class="tm">${tb(a)}<b>${esc(a)}</b></div></div>
-   ${u.n?`<p class="upn">${esc(u.n)}</p>`:''}${(v=>{if(!v)return'';const dk=x=>parseInt(x)||0,E=[...(v.g||[]).map(g=>[dk(g[0]),g[1]==='rakip'?`<span class="op"><i class="ball"></i> ${esc(g[0])}' ${esc(u.o)}</span>`:`<span><i class="ball"></i> ${g[0]?esc(g[0])+"' ":''}${g[1]==='kk'?esc(u.o)+' (k.k.)':esc(g[1])}${g[2]?` <small>(asist: ${esc(g[2])})</small>`:''}</span>`]),...(v.k||[]).map(c=>[dk(c[0]),`<span class="${c[1]==='rakip'?'op':''}"><i class="${c[2]==='sarı'?'yc':'rcd'}"></i> ${esc(c[0])}' ${esc(c[1]==='rakip'?u.o:c[1])}</span>`]),...(v.d||[]).map(d=>[dk(d[0]),`<span class="cnd">↔ ${esc(d[0])}' ${esc(d[2])} <small>(${esc(d[1])})</small></span>`])].sort((x,y)=>x[0]-y[0]);return E.length?`<div class="cng">${E.map(e=>e[1]).join('')}</div>`:''})(CNB(u))}</div></div>
+   ${u.n?`<p class="upn">${esc(u.n)}</p>`:''}</div></div>
    <div class="pb">
    ${venueBox(u,!!(u.id&&!u.uyl))}
    ${yayinCard(u.uyl?'u:'+u.o:u.id,u.uyl,u.h,false,u.d,u.o)}
+   ${liveEv(u)}
    ${ikCard(u)}
    ${formCard(form,u.o,oppForm(u.c,u.uyl,u.o),(u.uyl?'UEFA Youth League · ':'')+'last 5 matches')}
    ${cmp}${tab}
