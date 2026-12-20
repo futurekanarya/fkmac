@@ -613,7 +613,7 @@ html:root{--ball:url("img/gol.webp")}
 .fkd{font-size:12px;font-weight:800;color:var(--yel);margin:12px 0 6px}.fkd:first-of-type{margin-top:4px}
 .fkr{display:grid;grid-template-columns:auto 1fr auto auto auto 1fr;align-items:center;gap:8px;width:100%;padding:9px 10px;margin:0 0 6px;border-radius:12px;background:var(--hi);border:1px solid var(--line);color:#fff;cursor:pointer;font:inherit;font-size:13px}
 .fkr .fkt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}.fkr .fkt.h{text-align:right}.fkr .tim{font-variant-numeric:tabular-nums}
-@media(min-width:821px){.tkx.cok .tkc{flex-basis:calc(50% - 5px)}}
+@media(min-width:821px){.tkx.cok{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));overflow:visible}.tkx.cok .tkc{flex-basis:auto}}
 /* cila (17 tasarım ipucu, test): tek satır düğmeler, küçük yazı kalınlığı, dengeli başlıklar, canlı etiketi */
 .lnk,.fol,.pseg button,.hfc button,.ssall,.ssi,.tkp small,.hcat{white-space:nowrap}
 .rcc .rcl small,.ana .hcat{font-size:10px;font-weight:700}
