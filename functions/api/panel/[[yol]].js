@@ -120,7 +120,7 @@ function istekDogru(q) {
     if (q.td != null && !(q.td === "" || AD(q.td))) return "hoca";
     return "";
   }
-  if (q.tur === "ilk11sil") return "";
+  if (q.tur === "ilk11sil" || q.tur === "geri") return "";
   return "tur";
 }
 

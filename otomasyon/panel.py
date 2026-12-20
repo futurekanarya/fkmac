@@ -153,6 +153,43 @@ def oyuncu(q, oz):
     oz.append(f"{ad}: {', '.join(yap) or 'değişiklik yok'}")
 
 
+def geri(q, oz):
+    """Kaydedilmiş sonucu geri alır: maç sonuçlardan çıkar, fikstüre döner (son 14 gün)."""
+    import datetime as _dt
+    s, d, de, up, ue = data_oku()
+    mid = q['id']
+    m = next((x for x in d['M'] if x['id'] == mid), None)
+    if not m:
+        raise RuntimeError(f'kayıtlı maç bulunamadı: {mid}')
+    g, a, y = m['d'].split('.')
+    if (_dt.date.today() - _dt.date(int(y), int(a), int(g))).days > 14:
+        raise RuntimeError('14 günden eski kayıt geri alınamaz')
+    d['M'] = [x for x in d['M'] if x['id'] != mid]
+    d['G'] = [x for x in d['G'] if x['m'] != mid]
+    d['A'] = [x for x in d['A'] if x[0] != mid]
+    d['C'] = [x for x in d['C'] if x['m'] != mid]
+    u = {k: m[k] for k in ('c', 'd', 't', 'h', 'o') if k in m}
+    u['id'] = mid
+    for k in ('w', 'v'):
+        if m.get(k):
+            u[k] = m[k]
+    up.append(u)
+    up.sort(key=lambda x: (x['d'][6:] + x['d'][3:5] + x['d'][:2], x.get('t') or ''))
+    data_yaz(s, d, de, up, ue)
+    AS = js_nesne('kariyer-ek.js', 'ASEK') or {}
+    if mid in AS:
+        AS.pop(mid)
+        js_nesne_yaz('kariyer-ek.js', 'ASEK', AS)
+    bd = os.path.join(ROOT, 'otomasyon', 'bildirim-durum.json')
+    if os.path.exists(bd):  # yeniden kaydedilince sonuç bildirimi yine gitsin
+        b = json.load(open(bd, encoding='utf-8'))
+        for k, v in b.items():
+            if isinstance(v, list) and mid in v:
+                v.remove(mid)
+        json.dump(b, open(bd, 'w', encoding='utf-8'), ensure_ascii=False)
+    oz.append(f"{m['c']} {m['o']} kaydı geri alındı")
+
+
 def detay(q, oz):
     s, d, de, up, ue = data_oku()
     u = next((x for x in up if x.get('id') == q['id']), None)
@@ -294,6 +331,8 @@ def main():
                 ilk11sil(q, oz)
             elif tur == 'oyuncu':
                 oyuncu(q, oz)
+            elif tur == 'geri':
+                geri(q, oz)
             elif tur == 'detay':
                 detay(q, oz)
             elif tur == 'bitir':
@@ -317,7 +356,7 @@ def main():
             os.makedirs(HATA, exist_ok=True)
             shutil.move(f, os.path.join(HATA, os.path.basename(f)))
             hata.append(f'{os.path.basename(f)}: {e}')
-    if any(x for x in oz if 'sonucu' in x or 'bilgisi' in x or 'fotoğraf' in x):
+    if any(x for x in oz if 'sonucu' in x or 'bilgisi' in x or 'fotoğraf' in x or 'geri alındı' in x):
         try:
             subprocess.run([sys.executable, os.path.join(ROOT, 'otomasyon', 'sayfalar.py')], cwd=ROOT, check=True, capture_output=True)
         except Exception as e:

@@ -112,7 +112,9 @@ function liste() {
     const sk = v ? `<span class="sk lv">${v.s[0]}-${v.s[1]}</span>` : `<span class="sk" style="font-size:14px">${esc(u.t || '')}</span>`;
     return `<button class="mac" data-mac="${esc(u.id)}"><span class="kt">${esc(u.c)}</span><span class="bi"><b>${u.h ? '' : '@ '}${esc(u.o)}</b><small>${gunAd(u.d)} ${esc(u.d.slice(0, 5))}${typeof IK !== 'undefined' && IK[u.id] ? ' · ilk 11 var' : ''}</small></span>${sk}</button>`;
   };
-  $('#ana').innerHTML = `${ustMenu('liste')}${L.length ? L.map(satir).join('') : '<p class="not">Yakında maç yok.</p>'}<div id="bek"></div>`;
+  const geriL = (typeof DATA !== 'undefined' ? DATA.M : []).filter((m) => /oyuncumuzdan/.test(m.st || '') && ist(m.d, m.t).getTime() > n - 14 * 86400e3).slice(-8).reverse();
+  const geriH = geriL.length ? `<h2>Kaydedilen sonuçlar</h2>${geriL.map((m) => `<button class="mac" data-gerial="${esc(m.id)}"><span class="kt">${esc(m.c)}</span><span class="bi"><b>${m.h ? '' : '@ '}${esc(m.o)}</b><small>${gunAd(m.d)} ${esc(m.d.slice(0, 5))} · geri almak için dokun</small></span><span class="sk">${m.h ? m.fb + '-' + m.op : m.op + '-' + m.fb}</span></button>`).join('')}` : '';
+  $('#ana').innerHTML = `${ustMenu('liste')}${L.length ? L.map(satir).join('') : '<p class="not">Yakında maç yok.</p>'}${geriH}<div id="bek"></div>`;
   durumGoster();
 }
 
@@ -487,6 +489,18 @@ async function ilk11Sil(u) {
   else { b.disabled = false; b.textContent = "İlk 11'i siteden sil"; tost('Gönderilemedi: ' + (j.hata || 'bağlantı')); }
 }
 
+async function geriAl(id) {
+  const m = DATA.M.find((x) => x.id === id); if (!m) return;
+  const sk = m.h ? `Fenerbahçe ${m.fb}-${m.op} ${m.o}` : `${m.o} ${m.op}-${m.fb} Fenerbahçe`;
+  alt(`<div class="ab"><h3>Kaydı geri al</h3><button data-kapat>✕</button></div><div class="kart"><b>${esc(m.c)} · ${esc(sk)}</b><p class="not">${esc(m.d)}</p></div><p class="not">Sonuç, goller, kartlar ve kadro siteden kaldırılır; maç yeniden fikstüre döner. Sonra panelden tekrar girip kaydedebilirsin.</p><button class="ana-btn" id="gkay" style="background:#e5484d;color:#fff">Kaydı geri al</button>`);
+  $('#gkay').onclick = async () => {
+    const b = $('#gkay'); b.disabled = true; b.textContent = 'Gönderiliyor…';
+    const j = await api('istek', { tur: 'geri', id }).catch(() => ({ ok: false }));
+    if (j.ok) { altKapat(); tost('Geri alınıyor · 2-3 dakikada sitede', 3500); bekleyenIzle(); }
+    else { b.disabled = false; b.textContent = 'Kaydı geri al'; tost('Gönderilemedi: ' + (j.hata || 'bağlantı')); }
+  };
+}
+
 // --- detay ---
 function detaySekme(u) {
   const y = typeof YAY !== 'undefined' && YAY[u.d + ' ' + u.o];
@@ -563,6 +577,7 @@ document.addEventListener('click', (e) => {
   if (t.closest('[data-kapat]')) return altKapat();
   if (t === $('#alt')) return altKapat();
   const mc = t.closest('[data-mac]'); if (mc) return git('mac', mc.dataset.mac);
+  const ga = t.closest('[data-gerial]'); if (ga) return geriAl(ga.dataset.gerial);
   if (t.closest('[data-git="liste"]')) return git('liste');
   if (t.closest('[data-git="oyuncular"]')) return git('oyuncular');
   const oy = t.closest('[data-oyuncu]'); if (oy) return git('oyuncu', oy.dataset.oyuncu);
