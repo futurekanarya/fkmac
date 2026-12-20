@@ -86,3 +86,6 @@ code.gid{display:block;word-break:break-all;background:var(--soft);border-radius
 label.dosya{display:block;text-align:center;cursor:pointer;margin-top:14px}
 .kc{display:block;width:100%;max-width:300px;aspect-ratio:1;margin:8px auto;border-radius:50%;touch-action:none;cursor:grab;border:3px solid var(--yel)}
 .kz{display:block;width:100%;max-width:300px;margin:14px auto 4px;accent-color:#FDB91E}
+.kartlar{margin-top:8px}.kartlar button{display:flex;align-items:center;justify-content:center;gap:8px}
+.kt-s,.kt-k{display:inline-block;width:11px;height:15px;border-radius:2px;background:#f5c518;vertical-align:-2px;flex:none}.kt-k{background:#e5484d}
+.pt-top{font-style:normal;font-size:13px}
