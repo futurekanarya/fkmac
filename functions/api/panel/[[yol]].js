@@ -85,7 +85,8 @@ function canliDogru(v) {
   for (const k of ["g", "d", "k"]) if (v[k] != null && !olayDogru(v[k])) return false;
   if (v.ms != null && v.ms !== 1) return false;
   if (v.y2 != null && v.y2 !== 1) return false;
-  return Object.keys(v).every((k) => ["s", "iy", "g", "d", "k", "ms", "y2"].includes(k));
+  for (const k of ["bas", "b2"]) if (v[k] != null && !(Number.isInteger(v[k]) && v[k] > 1.7e12 && v[k] < 2.2e12)) return false;
+  return Object.keys(v).every((k) => ["s", "iy", "g", "d", "k", "ms", "y2", "bas", "b2"].includes(k));
 }
 function dizilisDogru(dz) {
   return Array.isArray(dz) && dz.length >= 2 && dz.length <= 6 && dz.every((r) => Array.isArray(r) && r.length >= 1 && r.length <= 6 && r.every(AD))
