@@ -115,6 +115,8 @@ def devre_mesaji(m, fb, op):
 def gol_mesaji(m, dk, golcu, asist, fb, op):
     if str(golcu).lower() == 'rakip':
         return _m(m, 'c', _skor(m, fb, op), f"{_dk(dk)}{m['o']} golü · {_ad(m)}")
+    if str(golcu).lower() == 'kk':
+        return _m(m, 'c', f"⚽ GOL! {_skor(m, fb, op)}", f"{_dk(dk)}{m['o']} kendi kalesine · {_ad(m)}")
     return _m(m, 'c', f"⚽ GOL! {_skor(m, fb, op)}", f"{_dk(dk)}{golcu}" + (f" ({asist})" if asist else '') + f" · {_ad(m)}")
 
 
@@ -230,6 +232,11 @@ def main():
 
     if not a.test and not a.ornek and durum is not None:
         IK, CN = js('ilk11.js', 'IK'), js('canli.js', 'CN')
+        try:  # panelden girilen canlı skor (D1) dosyadakinin önüne geçer
+            r = urllib.request.Request(a.api + '/api/canli', headers={'User-Agent': 'fkmac-bot'})
+            CN.update(json.loads(urllib.request.urlopen(r, timeout=20).read().decode()) or {})
+        except Exception as e:
+            print('canlı veri alınamadı:', str(e)[:120])
         mac = {m['id']: m for m in L}
         for k in ('ilk11', 'basla', 'devre'): durum.setdefault(k, [])
         durum.setdefault('gol', {}); durum.setdefault('kart', {})

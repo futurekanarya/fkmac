@@ -138,7 +138,13 @@ async function githubYaz(env, yol, icerik, mesaj) {
   if (!r.ok) throw new Error("github-" + r.status);
 }
 
-export async function onRequest({ request, env, params }) {
+// Canlı skordaki değişiklik bildirim gerektiriyor mu (gol, maç başladı, devre, kırmızı kart)
+function bildirimlik(eski, yeni) {
+  const e = eski || {}, y = yeni || {};
+  const kir = (v) => (v.k || []).filter((x) => x[2] && x[2] !== "sarı").length;
+  return (y.g || []).length > (e.g || []).length || (!!y.bas && !e.bas) || (!!y.iy && !e.iy) || kir(y) > kir(e);
+}
+export async function onRequest({ request, env, params, waitUntil }) {
   const db = env.DB;
   if (!db) return hata("veritabani-yok", 503);
   const yol = (params.yol || []).join("/");
@@ -173,6 +179,12 @@ export async function onRequest({ request, env, params }) {
       if (!q || !ID(q.id)) return hata("id");
       if (q.veri === null) { await db.prepare(`DELETE FROM ${tablo(env)} WHERE id=?`).bind(String(q.id)).run(); return json({ ok: true }); }
       if (!canliDogru(q.veri)) return hata("gecersiz");
+      const onceki = await db.prepare(`SELECT veri FROM ${tablo(env)} WHERE id=?`).bind(String(q.id)).first().catch(() => null);
+      let eskiV = null; try { eskiV = onceki ? JSON.parse(onceki.veri) : null; } catch (e) {}
+      if ((env.PANEL_BILDIRIM === "1" || env.PANEL_DAL === "tema-deneme") && bildirimlik(eskiV, q.veri) && env.PANEL_GITHUB) {
+        const is = githubYaz(env, `otomasyon/bildirim-tetik/${Date.now()}-${q.id}.txt`, String(q.id), `Bildirim: canlı ${q.id} [CF-Pages-Skip]`).catch(() => {});
+        if (waitUntil) waitUntil(is);
+      }
       await db.prepare(`INSERT INTO ${tablo(env)} (id,veri,z) VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET veri=excluded.veri,z=excluded.z`).bind(String(q.id), JSON.stringify(q.veri), simdi()).run();
       return json({ ok: true });
     }

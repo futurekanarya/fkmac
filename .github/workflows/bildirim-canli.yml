@@ -4,7 +4,8 @@ name: Bildirim (test sürümü, canlı)
 on:
   push:
     branches: [tema-deneme]
-    paths: ['ilk11.js', 'canli.js', 'data.js', 'uyl.js']
+    paths: ['ilk11.js', 'canli.js', 'data.js', 'uyl.js', 'otomasyon/bildirim-tetik/**']
+  workflow_dispatch:
 permissions:
   contents: write
 concurrency:
@@ -25,7 +26,8 @@ jobs:
       - name: Durumu kaydet
         run: |
           git config user.name "fkmac-bot"; git config user.email "bildirim@fkmac.com"
+          git rm -q -r --ignore-unmatch otomasyon/bildirim-tetik
           git add otomasyon/bildirim-durum.json
           git diff --cached --quiet && exit 0
-          git commit -q -m "Bildirim durumu (test)"
+          git commit -q -m "Bildirim durumu (test) [CF-Pages-Skip]"
           for i in 1 2 3; do git pull -q --rebase origin tema-deneme && git push -q origin HEAD:tema-deneme && break; sleep 5; done
