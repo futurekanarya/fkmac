@@ -54,10 +54,13 @@ async function sema(db) {
   await db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS panel_oturum (th TEXT PRIMARY KEY, bitis INTEGER NOT NULL)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS canli (id TEXT PRIMARY KEY, veri TEXT NOT NULL, z INTEGER NOT NULL)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS canli_ana (id TEXT PRIMARY KEY, veri TEXT NOT NULL, z INTEGER NOT NULL)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS panel_log (z INTEGER NOT NULL, tur TEXT NOT NULL, ozet TEXT NOT NULL)`),
   ]);
   semaHazir = true;
 }
+// Ana site (PANEL_DAL=main) ile test sitesi aynı veritabanını kullanır; canlı skorlar ayrı tablolarda durur.
+const tablo = (env) => (env.PANEL_DAL === "main" ? "canli_ana" : "canli");
 const yetkili = (env, gid) => String(env.PANEL_GID || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean).includes(gid);
 async function oturumVar(req, db) {
   const h = req.headers.get("authorization") || "";
@@ -167,9 +170,9 @@ export async function onRequest({ request, env, params }) {
       if (Number(request.headers.get("content-length") || 0) > 20000) return hata("buyuk", 413);
       const q = await request.json().catch(() => null);
       if (!q || !ID(q.id)) return hata("id");
-      if (q.veri === null) { await db.prepare(`DELETE FROM canli WHERE id=?`).bind(String(q.id)).run(); return json({ ok: true }); }
+      if (q.veri === null) { await db.prepare(`DELETE FROM ${tablo(env)} WHERE id=?`).bind(String(q.id)).run(); return json({ ok: true }); }
       if (!canliDogru(q.veri)) return hata("gecersiz");
-      await db.prepare(`INSERT INTO canli (id,veri,z) VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET veri=excluded.veri,z=excluded.z`).bind(String(q.id), JSON.stringify(q.veri), simdi()).run();
+      await db.prepare(`INSERT INTO ${tablo(env)} (id,veri,z) VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET veri=excluded.veri,z=excluded.z`).bind(String(q.id), JSON.stringify(q.veri), simdi()).run();
       return json({ ok: true });
     }
     if (yol === "istek" && m === "POST") {
