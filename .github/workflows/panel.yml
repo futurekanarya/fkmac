@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: panel-${{ github.ref }}
   cancel-in-progress: false
@@ -21,14 +22,6 @@ jobs:
         run: python3 -c "import PIL" 2>/dev/null || python3 -m pip install -q --break-system-packages pillow || python3 -m pip install -q pillow
       - name: İstekleri uygula
         run: python3 otomasyon/panel.py | tee /tmp/ozet.txt
-      - name: Bildirim (test sitesi)
-        if: github.ref_name == 'tema-deneme' && hashFiles('otomasyon/bildirim.py') != ''
-        env:
-          BILDIRIM_ANAHTAR: ${{ secrets.BILDIRIM_ANAHTAR }}
-          VAPID_OZEL: ${{ secrets.VAPID_OZEL }}
-        run: |
-          python3 -m pip install -q pywebpush || python3 -m pip install -q --break-system-packages pywebpush
-          python3 otomasyon/bildirim.py --api https://tema-deneme.fkmac.pages.dev || echo "bildirim gönderilemedi"
       - name: Yaz
         run: |
           git config user.name "fkmac-panel"; git config user.email "bildirim@fkmac.com"
@@ -38,3 +31,9 @@ jobs:
           git commit -q -F /tmp/mesaj.txt
           for i in 1 2 3 4 5; do git push -q origin HEAD:${{ github.ref_name }} && exit 0; git pull -q --rebase origin ${{ github.ref_name }}; done
           exit 1
+      - name: Bildirimi başlat (test sitesi)
+        # gönderimi tek bir yer yapar (bildirim-canli, sırayla): aynı bildirim iki kez gitmez
+        if: github.ref_name == 'tema-deneme' && hashFiles('.github/workflows/bildirim-canli.yml') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run bildirim-canli.yml --ref tema-deneme

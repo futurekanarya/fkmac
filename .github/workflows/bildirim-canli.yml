@@ -17,6 +17,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with: { ref: '${{ github.ref_name }}' }  # her zaman dalın son hâli: bildirim durumu güncel olsun, aynı bildirim iki kez gitmesin
       - run: python3 -m pip install -q pywebpush
       - name: Gönder
         env:
