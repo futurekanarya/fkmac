@@ -519,3 +519,5 @@ html:root{--ball:url("img/gol.webp")}
 
 /* maç olayları: yalnızca devre arası ve maç sonu çizgileri */
 div.txr{border-bottom:0}
+
+.vbt{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}.vbt .vtff{margin-top:0}

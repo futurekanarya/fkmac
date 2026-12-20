@@ -33,6 +33,10 @@ PATCH = [
     ("`${k==='UEFA'?'UEFA Gençlik Ligi':k}'${k==='UEFA'?'nde':EK_[k]?EK_[k].slice(1):'da'} ilk gol`",
      {'en': "`First goal in ${k==='UEFA'?'the UEFA Youth League':k}`", 'de': "`Erstes Tor · ${k==='UEFA'?'UEFA Youth League':k}`",
       'nl': "`Eerste goal in ${k==='UEFA'?'de UEFA Youth League':k}`", 'fr': "`Premier but en ${k==='UEFA'?'UEFA Youth League':k}`"}),    ('`<i class="ms">MS</i>`', {'en': '`<i class="ms">FT</i>`', 'de': '`<i class="ms">Ende</i>`', 'nl': '`<i class="ms">Eind</i>`', 'fr': '`<i class="ms">Fin</i>`'}),
+    ("fillText('CANLI YAYIN',540,y-18)",
+     {'en': "fillText('LIVE STREAM',540,y-18)", 'de': "fillText('LIVESTREAM',540,y-18)", 'nl': "fillText('LIVESTREAM',540,y-18)", 'fr': "fillText('EN DIRECT',540,y-18)"}),
+    ("v.ms?'MAÇ SONU':'CANLI'",
+     {'en': "v.ms?'FULL TIME':'LIVE'", 'de': "v.ms?'ENDSTAND':'LIVE'", 'nl': "v.ms?'EINDSTAND':'LIVE'", 'fr': "v.ms?'FIN DU MATCH':'EN DIRECT'"}),
 ]
 
 # çevrilmeyecek tek kelimelik anahtarlar ve kod parçaları
