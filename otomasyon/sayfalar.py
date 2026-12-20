@@ -21,6 +21,8 @@ PN = {'KL': 'Kaleci', 'DF': 'Defans', 'OS': 'Orta saha', 'FV': 'Forvet'}
 LIG = {'U19': 'U19 PAF Ligi', 'U17': 'U17 Gelişim Ligi', 'U16': 'U16 Gelişim Ligi', 'U15': 'U15 Gelişim Ligi', 'U14': 'U14 Gelişim Ligi'}
 
 
+HF = lambda m: f"{m['w']}. hafta · " if m.get('w') else ''
+
 def node_json(code):
     r = subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True, cwd=ROOT)
     return json.loads(r.stdout)
@@ -277,12 +279,12 @@ def main():
         gol = [g for g in D['G'] if g['m'] == m['id'] and g.get('fb') and not g.get('own') and (g.get('pid') or g.get('p'))]
         gol.sort(key=lambda g: g.get('n') or mn(g.get('mi')))
         golt = ', '.join(f"{(g.get('pid') or g['p']).split()[-1]} {g.get('mi')}'" for g in gol) if gol else ''
-        k = dict(ust=f"{LIG.get(m['c'], m['c'])} · {m['w']}. hafta · {m['d']}", ev=ev, dep=dep, skor=skor,
+        k = dict(ust=f"{LIG.get(m['c'], m['c'])} · {HF(m)}{m['d']}", ev=ev, dep=dep, skor=skor,
                  alt=('Gol: ' + golt) if golt else '')
         oz = hashlib.md5(json.dumps([CIZIM, k]).encode()).hexdigest()[:10]
         meta['m'][m['id']] = dict(
             t=f"{ev} {skor} {dep} · {m['c']} | FK Maç Merkezi",
-            d=f"{LIG.get(m['c'], m['c'])}, {m['w']}. hafta · {m['d']}." + (f" Fenerbahçe golleri: {golt}." if golt else '') + " Kadro, dakikalar, kartlar ve oyuncu değişiklikleri.",
+            d=f"{LIG.get(m['c'], m['c'])}, {HF(m)}{m['d']}." + (f" Fenerbahçe golleri: {golt}." if golt else '') + " Kadro, dakikalar, kartlar ve oyuncu değişiklikleri.",
             i=f"/img/og/m/{m['id']}.jpg?v={oz}")
         x = meta['m'][m['id']]; x['j'] = mac_j(m['id'], ev, dep, m['c'], m['d'], m.get('t'), f"Sonuç: {ev} {skor} {dep}. " + x['d'], x['i'])
         lm[f"/mac/{m['id']}/"] = iso(m['d'])
@@ -294,11 +296,11 @@ def main():
         skor = f"{m['fb']} - {m['op']}" if m['h'] else f"{m['op']} - {m['fb']}"
         gol = [g for g in m['g'] if g[2]]
         golt = ', '.join(f"{g[1].split()[-1]} {g[0]}'" for g in gol)
-        k = dict(ust=f"UEFA Gençlik Ligi · {m['w']}. hafta · {m['d']}", ev=ev, dep=dep, skor=skor, alt=('Gol: ' + golt) if golt else '')
+        k = dict(ust=f"UEFA Gençlik Ligi · {HF(m)}{m['d']}", ev=ev, dep=dep, skor=skor, alt=('Gol: ' + golt) if golt else '')
         oz = hashlib.md5(json.dumps([CIZIM, k]).encode()).hexdigest()[:10]
         meta['m'][m['id']] = dict(
             t=f"{ev} {skor} {dep} · UEFA Gençlik Ligi | FK Maç Merkezi",
-            d=f"UEFA Gençlik Ligi, {m['w']}. hafta · {m['d']}." + (f" Fenerbahçe golleri: {golt}." if golt else '') + " Kadro, dakikalar, kartlar ve oyuncu değişiklikleri.",
+            d=f"UEFA Gençlik Ligi, {HF(m)}{m['d']}." + (f" Fenerbahçe golleri: {golt}." if golt else '') + " Kadro, dakikalar, kartlar ve oyuncu değişiklikleri.",
             i=f"/img/og/m/{m['id']}.jpg?v={oz}")
         x = meta['m'][m['id']]; x['j'] = mac_j(m['id'], ev, dep, 'U19', m['d'], m.get('t'), f"Sonuç: {ev} {skor} {dep}. " + x['d'], x['i'])
         lm[f"/mac/{m['id']}/"] = iso(m['d'])
