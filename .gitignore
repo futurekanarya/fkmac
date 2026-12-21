@@ -1,2 +1,4 @@
 otomasyon/__pycache__/
 otomasyon/ceviri/_*
+otomasyon/dogrulama.txt
+otomasyon/dogrulama.json
