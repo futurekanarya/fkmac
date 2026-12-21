@@ -610,7 +610,7 @@ function playedHTML(kind,id){
   return(`<div class="ph"><button class="back" id="bk">← Geri</button>
    <div class="uph"><span class="upm"><span class="hcat">${D.c}</span>${CL(m.uyl!=null?m:{uyl:D.uyl},'cl sm')}<span>${esc(D.lig)}${m.w?' · '+m.w+'. hafta':''}</span></span>
    <div class="upt"><div class="tm">${tb(H)}<b>${esc(H)}</b></div><div class="upc"><span class="upk ups">${m.fb==null?'–':hs+' - '+as}</span><span class="rsb ${r}">${m.fb==null?'Sonuç yok':{W:'Galibiyet',D:'Beraberlik',L:'Mağlubiyet'}[r]}</span><span>${GUNU[dt.getDay()]}, ${dt.getDate()} ${AYK[dt.getMonth()]}</span>${m.t?`<span>${esc(TT(m.d,m.t))}</span>`:''}</div><div class="tm">${tb(AW)}<b>${esc(AW)}</b></div></div>
-   ${gL||gR?`<div class="upg"><ul>${gL}</ul><span class="upgi" aria-hidden="true"></span><ul>${gR}</ul></div>`:''}</div></div>
+   ${(gL||gR)&&!(ev.some(e=>e.t==='g')&&!untimed.length)?`<div class="upg"><ul>${gL}</ul><span class="upgi" aria-hidden="true"></span><ul>${gR}</ul></div>`:''}</div></div>
    <div class="pb">
    ${yayinCard(D.uyl?id:id,D.uyl,m.h,true,m.d,m.o)}
    ${ev.length?`<section class="card"><h2>Maç olayları<span>${hm?'Fenerbahçe solda':'Fenerbahçe sağda'}</span></h2>${evHTML}${miss}</section>`:''}
