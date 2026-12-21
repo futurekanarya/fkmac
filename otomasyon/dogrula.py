@@ -24,8 +24,18 @@ def eski(path):
     r = subprocess.run(['git', 'show', 'HEAD:' + path], cwd=ROOT, capture_output=True)
     return r.stdout.decode('utf-8') if r.returncode == 0 else ''
 
+def etiket(m):
+    sk = f"Fenerbahçe {m['fb']}-{m['op']} {m['o']}" if m.get('h') else f"{m['o']} {m['op']}-{m['fb']} Fenerbahçe"
+    return f"{m['c']} · {m['d'][:5]} · {sk}"
+
+def gol_listesi(D, mid):
+    L = [g for g in D['G'] if g['m'] == mid]
+    L.sort(key=lambda g: (g.get('n') if g.get('n') is not None else 999, g.get('mi') or ''))
+    return [{'dk': g.get('mi') or '', 'ad': adfix(g.get('pid') or g.get('p') or ''), 'biz': bool(g.get('fb')), 'kk': bool(g.get('own'))} for g in L]
+
 def main():
     neden = []
+    detay = []  # e-posta için: ne değişecek (önce / sonra)
     deg = subprocess.run(['git', 'status', '--porcelain', '--untracked-files=all'], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
     for ln in deg:
         f = ln[3:].strip().strip('"')
@@ -56,13 +66,18 @@ def main():
         Ym = {m['id']: m for m in Y['M']}
         for m in E['M']:
             n = Ym.get(m['id'])
-            if not n: neden.append(f"maç silindi: {m['c']} {m['d']} {m['o']}"); continue
-            if (m['fb'], m['op']) != (n['fb'], n['op']): neden.append(f"bitmiş maçın skoru değişti: {m['c']} {m['d']} {m['o']} {m['fb']}-{m['op']} → {n['fb']}-{n['op']}")
+            if not n:
+                neden.append(f"maç silindi: {m['c']} {m['d']} {m['o']}")
+                detay.append({'tur': 'silindi', 'mac': etiket(m)}); continue
+            if (m['fb'], m['op']) != (n['fb'], n['op']):
+                neden.append(f"bitmiş maçın skoru değişti: {m['c']} {m['d']} {m['o']} {m['fb']}-{m['op']} → {n['fb']}-{n['op']}")
+                detay.append({'tur': 'skor', 'mac': etiket(m), 'once': etiket(m), 'sonra': etiket(n)})
             gE = sorted((adfix(g.get('pid') or g.get('p') or ''), g.get('mi')) for g in E['G'] if g['m'] == m['id'] and g.get('fb'))
             gY = sorted((g.get('pid') or g.get('p') or '', g.get('mi')) for g in Y['G'] if g['m'] == m['id'] and g.get('fb'))
             # Instagram'dan dakikasız girilmiş gol TFF'den dakikasıyla gelirse sorun değil: golcüler aynı, eski dakikalar korunmuş olmalı
             if gE and (sorted(x[0] for x in gE) != sorted(x[0] for x in gY) or any(mi and (p, mi) not in gY for p, mi in gE)):
                 neden.append(f"bitmiş maçın golleri değişti: {m['c']} {m['d']} {m['o']}")
+                detay.append({'tur': 'gol', 'mac': etiket(n), 'once': gol_listesi(E, m['id']), 'sonra': gol_listesi(Y, m['id'])})
         if len(Y['A']) < len(E['A']): neden.append(f"oyuncu kayıtları azaldı ({len(E['A'])} → {len(Y['A'])})")
         for m in Y['M']:
             if not (0 <= m['fb'] <= 30 and 0 <= m['op'] <= 30): neden.append(f"olağan dışı skor: {m['c']} {m['d']} {m['fb']}-{m['op']}")
@@ -83,6 +98,8 @@ def main():
     gh = os.environ.get('GITHUB_OUTPUT')
     if gh:
         with open(gh, 'a') as f: f.write(f"guvenli={'1' if guvenli else '0'}\n")
+    with open(os.path.join(ROOT, 'otomasyon', 'dogrulama.json'), 'w', encoding='utf-8') as f:
+        json.dump({'guvenli': guvenli, 'neden': neden, 'detay': detay}, f, ensure_ascii=False, indent=1)
     with open(os.path.join(ROOT, 'otomasyon', 'dogrulama.txt'), 'w', encoding='utf-8') as f:
         f.write('Güvenli: yayına doğrudan alındı.\n' if guvenli else 'Onay gerekiyor:\n- ' + '\n- '.join(neden) + '\n')
 

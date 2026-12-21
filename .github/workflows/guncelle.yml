@@ -91,11 +91,14 @@ jobs:
           git add -A img/og 2>/dev/null || true
           git commit -q -m "Otomatik veri güncellemesi $(TZ=Europe/Istanbul date '+%d.%m.%Y %H:%M')"
           git push -q -f origin "$DAL"
+          # istek sayfasında da e-postadaki sade açıklama görünsün (ham rapor altta)
+          python3 otomasyon/eposta.py --pr sayfa --onizleme https://otomatik-guncelleme.fkmac.pages.dev/ | python3 -c "import json,sys;d=json.load(sys.stdin);print('## '+d['konu']+'\n\n'+d['mesaj'])" > /tmp/pr.md || cp otomasyon/rapor.md /tmp/pr.md
+          { echo; echo '<details><summary>Ayrıntılı rapor</summary>'; echo; cat otomasyon/rapor.md; echo; echo '</details>'; } >> /tmp/pr.md
           PR=$(gh pr list --head "$DAL" --state open --json url -q '.[0].url')
           if [ -z "$PR" ]; then
-            PR=$(gh pr create --head "$DAL" --base main --title "Otomatik veri güncellemesi" --body-file otomasyon/rapor.md)
+            PR=$(gh pr create --head "$DAL" --base main --title "Onay bekliyor: otomatik veri güncellemesi" --body-file /tmp/pr.md)
           else
-            gh pr edit "$PR" --body-file otomasyon/rapor.md
+            gh pr edit "$PR" --body-file /tmp/pr.md
           fi
           echo "PR=$PR" >> "$GITHUB_ENV"
           echo "YENI=1" >> "$GITHUB_ENV"
@@ -103,18 +106,11 @@ jobs:
         if: ${{ !inputs.kontrol && (env.YENI == '1' || (steps.g.outputs.hata == '1' && github.event.schedule == '30 18 * * *')) }}
         run: |
           python3 - <<'EOF'
-          import json, os, urllib.request
-          r = open('otomasyon/rapor.md', encoding='utf-8').read()
+          import json, os, subprocess, urllib.request
           pr = os.environ.get('PR', '')
-          on = 'https://otomatik-guncelleme.fkmac.pages.dev/'
-          if pr:
-              neden = open('otomasyon/dogrulama.txt', encoding='utf-8').read() if os.path.exists('otomasyon/dogrulama.txt') else ''
-              mesaj = neden[:500] + '\n' + r[:900] + ('\n…' if len(r) > 900 else '') + f"\n\nÖnizleme: {on}\nOnay (Merge): {pr}\nBu değişiklik otomatik denetimden geçmediği için yayına alınmadı. GitHub'da isteği onayla ya da Claude'a 'yayınla' de."
-              konu = 'Maç verisinde şüpheli değişiklik: onay bekliyor'
-          else:
-              mesaj = r[:1300] + "\n\nOtomatik güncelleme veri okurken hata aldı. Claude'a bildir."
-              konu = 'Hata'
-          body = json.dumps(dict(tur='Otomatik güncelleme', konu=konu, mesaj=mesaj, ad='fkmac-bot', sayfa=pr)).encode()
+          arg = ['--pr', pr, '--onizleme', 'https://otomatik-guncelleme.fkmac.pages.dev/'] if pr else ['--hata']
+          e = json.loads(subprocess.run(['python3', 'otomasyon/eposta.py', *arg], capture_output=True, text=True, check=True).stdout)
+          body = json.dumps(dict(tur='Otomatik güncelleme', konu=e['konu'], mesaj=e['mesaj'], ad='fkmac-bot', sayfa=pr)).encode()
           req = urllib.request.Request('https://fkmac.com/api/bildir', data=body, headers={'content-type': 'application/json', 'Origin': 'https://fkmac.com', 'User-Agent': 'fkmac-bot'})
           print(urllib.request.urlopen(req, timeout=30).read().decode())
           EOF
