@@ -3,6 +3,8 @@
 // Oylama, maçın sonucu ve kadrosu siteye (data.js) düşünce kendiliğinden açılır ve 24 saat açık kalır.
 // Ziyaretçi oy sayısını görmez; oylama kapanınca yalnızca kazanan görünür. Kimin kime oy verdiğini yalnızca yönetici, panelden görür (/api/panel/oylar).
 
+import { tetikle } from "../../_tetik.js";
+
 const json = (o, s = 200) => new Response(JSON.stringify(o), {
   status: s,
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
@@ -56,7 +58,7 @@ async function veri(req, env) {
 }
 
 // Açılması gereken oylamaları açar, süresi dolanların kazananını bir kez hesaplayıp yazar; bütün oylamaları döndürür.
-async function oylamalar(req, env, db, a) {
+async function oylamalar(req, env, db, a, waitUntil) {
   const V = await veri(req, env), t = simdi();
   let S = (await db.prepare(`SELECT mid, acilis, kapanis, sonuc, n FROM ${a.ol}`).all()).results || [];
   const var_ = new Set(S.map((x) => x.mid));
@@ -70,17 +72,18 @@ async function oylamalar(req, env, db, a) {
       is.push(db.prepare(`UPDATE ${a.ol} SET sonuc=?, n=? WHERE mid=?`).bind(JSON.stringify(n >= a.az ? r.filter((y) => y.c === r[0].c).map((y) => y.oyuncu) : []), n, x.mid));
     }
     await db.batch(is);
+    if (waitUntil) waitUntil(tetikle(env, "oylama").catch(() => {})); // "oylama açıldı" / "kazanan belli oldu" bildirimi
     S = (await db.prepare(`SELECT mid, acilis, kapanis, sonuc, n FROM ${a.ol}`).all()).results || [];
   }
   return { S, V, t };
 }
 
-export async function onRequest({ request: req, env, params }) {
+export async function onRequest({ request: req, env, params, waitUntil }) {
   if (!env.DB) return hata("veritabani-yok", 503);
   const db = env.DB, a = ayar(env), yol = [].concat(params.yol || []).filter(Boolean), m = req.method;
   try {
     await sema(db, a);
-    const { S, V, t } = await oylamalar(req, env, db, a);
+    const { S, V, t } = await oylamalar(req, env, db, a, waitUntil);
     const ben = await kimOturum(req, db);
 
     // Liste: açık oylamalar + biten oylamaların kazananları

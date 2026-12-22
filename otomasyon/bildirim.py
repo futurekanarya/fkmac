@@ -1,4 +1,5 @@
-"""Telefon bildirimleri: canlı gol, kırmızı kart, ilk 11, maç başladı, devre arası, maç sonucu, maç hatırlatması.
+"""Telefon bildirimleri: canlı gol, kırmızı kart, ilk 11, maç başladı, devre arası, maç sonucu, maçtan 1 saat önce hatırlatma,
+takip edilen oyuncu (ilk 11, oyuna giriş, gol, asist) ve maçın oyuncusu (oylama açıldı, kazanan).
 canli.js: g (goller), k (kartlar), bas:1 (maç başladı), iy:[fb,op] (devre arası skoru).
 
 Aboneler sitenin /api/abone/liste adresinden (BILDIRIM_ANAHTAR ile) okunur, bildirim
@@ -12,6 +13,7 @@ Kullanım:
   python3 otomasyon/bildirim.py --ornek         # son sonuç + sıradaki maç örneği (durum dosyasına dokunmaz)
   --api https://tema-deneme.fkmac.pages.dev     # hangi sitenin abonelerine (varsayılan fkmac.com)
   --kuru                                        # göndermeden ne gideceğini yazdır
+  --say                                         # yalnızca gidecek bildirim sayısını yazdır (durum dosyasına dokunmaz)
 """
 import argparse, datetime as dt, json, os, subprocess, sys, urllib.error, urllib.request
 
@@ -94,10 +96,60 @@ def sonuc_mesaji(m):
     return _m(m, 's', f"🏁 {_skor(m, m['fb'], m['op'])}", f"{_ad(m)} · " + (_isimler(m['g']) if m['g'] else 'Maç sona erdi'))
 
 
+def _te(t):
+    """saat + bulunma eki: 15:00'te, 13:30'da"""
+    s, d = int(t[:2]), int(t[3:5])
+    n = d or s
+    ek = {10: 'da', 20: 'de', 30: 'da', 40: 'ta', 50: 'de', 0: 'da'}[n] if n % 10 == 0 else {1: 'de', 2: 'de', 3: 'te', 4: 'te', 5: 'te', 6: 'da', 7: 'de', 8: 'de', 9: 'da'}[n % 10]
+    return f"{t}'{ek}"
+
+
 def gun_mesaji(m, Y, bugun=None):
     y = Y.get(f"{m['d']} {m['o']}")
-    ne = 'yaklaşıyor' if bugun is None or tarih(m['d']) == bugun else m['d'][:5]
-    return _m(m, 'h', f"⏰ {_ad(m)} maçı {ne}" + (f" · {m['t']}" if m['t'] else ''), _eslesme(m) + (f" · {y[0]}" if y else ''))
+    ne = (f"{_te(m['t'])} başlıyor" if m['t'] else 'bugün') if bugun is None or tarih(m['d']) == bugun else m['d'][:5] + (f" · {m['t']}" if m['t'] else '')
+    return _m(m, 'h', f"⏰ {_ad(m)} maçı {ne}", _eslesme(m) + (f" · {y[0]}" if y else ''))
+
+
+def oy_acildi_mesaji(m):
+    return dict(_m(m, 'o', f"⭐ {_ad(m)} maçının oyuncusunu seç", f"{_skor(m, m['fb'], m['op'])} · Oylama 24 saat açık"), u=f"/mac/{m['id']}/#oyla")
+
+
+def oy_sonuc_mesaji(m, K):
+    return _m(m, 'o', f"🏆 Maçın oyuncusu: {' ve '.join(K)}", f"{_ad(m)} · {_skor(m, m['fb'], m['op'])}")
+
+
+# ---- takip edilen oyuncuya özel mesajlar ----
+def _kim(L):
+    return L[0] if len(L) == 1 else f"{L[0]} ve {L[1]}" if len(L) == 2 else f"Takip ettiğin {len(L)} oyuncu"
+
+
+def o_ilk11(m):
+    return lambda L: _m(m, 'i', f"⭐ {_kim(L)} ilk 11'de", f"{_ad(m)} · {_eslesme(m)}")
+
+
+def o_girdi(m, dk):
+    return lambda L: _m(m, 'r', f"⭐ {_kim(L)} oyuna girdi", f"{_dk(dk)}{_ad(m)} · {_eslesme(m)}")
+
+
+def o_gol(m, dk, golcu, asist, fb, op):
+    def f(L):
+        ne = 'gol attı! ⚽' if golcu in L else 'asist yaptı! 🅰️'
+        return _m(m, 'c', f"⭐ {golcu if golcu in L else asist} {ne}", f"{_dk(dk)}{_skor(m, fb, op)} · {_ad(m)}")
+    return f
+
+
+def o_mvp(m):
+    return lambda L: _m(m, 'o', f"🏆 {_kim(L)} maçın oyuncusu seçildi", f"{_ad(m)} · {_skor(m, m['fb'], m['op'])}")
+
+
+def secim(p, tur, c, msj, ek):
+    """abonenin alacağı mesaj. Takımını ve türü seçtiyse genel mesaj; takip ettiği oyuncu varsa oyuncuya özel mesaj. Alacağı bir şey yoksa None"""
+    if tur == 'test': return msj
+    genel = c in p.get('t', []) and tur in p.get('k', [])
+    if ek and 'oyuncu' in p.get('k', []):
+        benim = [x for x in ek[0] if x in (p.get('o') or [])]
+        if benim and (not genel or tur in ('ilk11', 'degis', 'oy')): return ek[1](benim)
+    return msj if genel else None
 
 
 def ilk11_mesaji(m):
@@ -173,18 +225,21 @@ def main():
     ap.add_argument('--test', action='store_true')
     ap.add_argument('--ornek', action='store_true')
     ap.add_argument('--kuru', action='store_true')
+    ap.add_argument('--say', action='store_true')
+    ap.add_argument('--simdi', default='')  # deneme: 2026-12-22T14:05 (Türkiye saati)
     ap.add_argument('--golcu', default='')
     ap.add_argument('--mesaj', default='')
     a = ap.parse_args()
     anahtar, ozel = os.environ.get('BILDIRIM_ANAHTAR', ''), os.environ.get('VAPID_OZEL', '')
-    simdi = dt.datetime.now(TR)
+    simdi = dt.datetime.fromisoformat(a.simdi).replace(tzinfo=TR) if a.simdi else dt.datetime.now(TR)
     bugun, saat = simdi.date(), simdi.hour
+    if a.say: a.kuru = True
 
     L = maclar()
     Y = yayin()
     durum = json.load(open(DURUM, encoding='utf-8')) if os.path.exists(DURUM) else None
     ilk_kez = durum is None
-    gonder = []  # (tür, takım, mesaj)
+    gonder = []  # (tür, takım, genel mesaj, [oyuncular, oyuncuya özel mesaj] ya da yok)
     if a.test:
         gonder.append(('test', None, dict(t='FK Maç Merkezi', b=a.mesaj.strip()[:200] or 'Test bildirimi: bildirimler bu telefonda çalışıyor ✓', u='/', g='mesaj' if a.mesaj.strip() else 'test')))
     elif a.ornek and a.golcu:
@@ -231,17 +286,19 @@ def main():
             durum = dict(sonuc=[m['id'] for m in L if m['fb'] is not None], gun=[m['id'] for m in L if tarih(m['d']) <= bugun])
             print('Durum dosyası ilk kez oluşturuldu; bu çalıştırmada bildirim yok.')
         else:
+            durum.setdefault('saat1', [])
             for m in L:
                 if m['fb'] is not None and m['id'] not in durum['sonuc'] and (bugun - tarih(m['d'])).days <= 3:
                     gonder.append(('sonuc', m['c'], sonuc_mesaji(m)))
                     durum['sonuc'].append(m['id'])
                 elif m['fb'] is not None and m['id'] not in durum['sonuc']:
                     durum['sonuc'].append(m['id'])  # eski maç geç girildi: bildirim yok
-                if m['fb'] is None and tarih(m['d']) == bugun and m['id'] not in durum['gun'] and saat >= 8:
-                    bas = m['t'] and int(m['t'][:2]) * 60 + int(m['t'][3:5])
-                    if not bas or bas > saat * 60 + simdi.minute + 30:
+                # maçtan yaklaşık 1 saat önce (tetik gecikirse en geç 10 dk kala) bir kez
+                if m['fb'] is None and m['t'] and tarih(m['d']) == bugun and m['id'] not in durum['saat1']:
+                    kala = int(m['t'][:2]) * 60 + int(m['t'][3:5]) - saat * 60 - simdi.minute
+                    if 10 <= kala <= 70:
                         gonder.append(('gun', m['c'], gun_mesaji(m, Y)))
-                    durum['gun'].append(m['id'])
+                        durum['saat1'].append(m['id'])
 
     if not a.test and not a.ornek and durum is not None:
         IK, CN = js('ilk11.js', 'IK'), js('canli.js', 'CN')
@@ -259,7 +316,7 @@ def main():
             if mid in mac and mid not in durum['ilk11']:
                 durum['ilk11'].append(mid)
                 if not ilk_kez and (tarih(mac[mid]['d']) - bugun).days in (0, 1):
-                    gonder.append(('ilk11', mac[mid]['c'], ilk11_mesaji(mac[mid])))
+                    gonder.append(('ilk11', mac[mid]['c'], ilk11_mesaji(mac[mid]), ([n for r in IK[mid].get('dz', []) for n in r], o_ilk11(mac[mid]))))
         for mid, cn in CN.items():
             if mid not in mac:
                 continue
@@ -273,7 +330,7 @@ def main():
             if not ilk_kez and (tarih(mac[mid]['d']) == bugun or mid in PANEL):
                 for (dk, golcu, asist, fb, op), i in zip(gl, imza):
                     if i not in gorulen:
-                        gonder.append(('gol', mac[mid]['c'], gol_mesaji(mac[mid], dk, golcu, asist, fb, op)))
+                        gonder.append(('gol', mac[mid]['c'], gol_mesaji(mac[mid], dk, golcu, asist, fb, op), ([x for x in (golcu, asist) if x and str(x).lower() not in ('rakip', 'kk')], o_gol(mac[mid], dk, golcu, asist, fb, op))))
             durum['goli'][mid] = sorted(set(gorulen) | set(imza))[-60:]
             durum['gol'][mid] = len(gl)
             bugunku = not ilk_kez and (tarih(mac[mid]['d']) == bugun or mid in PANEL)
@@ -307,7 +364,7 @@ def main():
             if bugunku and yeni:
                 grup = {}
                 for dk, cik, gir in yeni: grup.setdefault(dk, []).append((cik, gir))
-                for dk, L in grup.items(): gonder.append(('degis', mac[mid]['c'], degis_mesaji(mac[mid], dk, L)))
+                for dk, DL in grup.items(): gonder.append(('degis', mac[mid]['c'], degis_mesaji(mac[mid], dk, DL), ([x[1] for x in DL], o_girdi(mac[mid], dk))))
             durum['degi'][mid] = sorted(gorulen | {'|'.join(x) for x in dl})[-60:]
             kl = [x for x in cn.get('k', []) if len(x) > 2 and str(x[2]).lower() != 'sarı']
             once = durum['kart'].get(mid, 0)
@@ -315,9 +372,29 @@ def main():
                 for x in kl[once:]:
                     gonder.append(('kart', mac[mid]['c'], kart_mesaji(mac[mid], x[0], x[1], fb, op)))
             durum['kart'][mid] = len(kl)
+        # maçın oyuncusu: oylama açıldı / kazanan belli oldu (sitenin kendisi açar ve kapatır)
+        try:
+            r = urllib.request.Request(a.api + '/api/oy', headers={'User-Agent': 'fkmac-bot'})
+            oy = json.loads(urllib.request.urlopen(r, timeout=20).read().decode()) or {}
+        except Exception as e:
+            oy = {}
+        if oy.get('ok'):
+            ilk_oy = 'oya' not in durum
+            oya, oyk = durum.setdefault('oya', []), durum.setdefault('oyk', [])
+            for x in oy.get('acik', []):
+                if x['mid'] in mac and x['mid'] not in oya:
+                    oya.append(x['mid'])
+                    if not ilk_oy and x['bitis'] - simdi.timestamp() > 18 * 3600: gonder.append(('oy', mac[x['mid']]['c'], oy_acildi_mesaji(mac[x['mid']])))
+            for mid, K in (oy.get('kazanan') or {}).items():
+                if mid in mac and mid not in oyk:
+                    oyk.append(mid)
+                    if not ilk_oy and mid in oya and (bugun - tarih(mac[mid]['d'])).days <= 5: gonder.append(('oy', mac[mid]['c'], oy_sonuc_mesaji(mac[mid], K), (K, o_mvp(mac[mid]))))
 
-    for tur, c, msj in gonder:
-        print(f"[{tur}] {c or '-'} | {msj['t']} | {msj['b']}")
+    if a.say:
+        print(len(gonder)); return
+    gonder = [(x + (None,))[:4] for x in gonder]
+    for tur, c, msj, ek in gonder:
+        print(f"[{tur}] {c or '-'} | {msj['t']} | {msj['b']}" + (f" | oyuncu: {', '.join(ek[0])}" if ek and ek[0] else ''))
     if gonder and not a.kuru:
         if not anahtar or not ozel:
             sys.exit('BILDIRIM_ANAHTAR ya da VAPID_OZEL eksik')
@@ -329,8 +406,9 @@ def main():
             p = ab['p']
             if sessiz(p, saat) and not a.test:
                 continue
-            for tur, c, msj in gonder:
-                if tur != 'test' and (c not in p.get('t', []) or tur not in p.get('k', [])):
+            for tur, c, genel, ek in gonder:
+                msj = secim(p, tur, c, genel, ek)
+                if not msj:
                     continue
                 try:
                     webpush(subscription_info=ab['sub'], data=json.dumps(msj, ensure_ascii=False), vapid_private_key=ozel,
@@ -348,7 +426,8 @@ def main():
         print(f'{n} bildirim gönderildi, {len(olu)} geçersiz abonelik silindi')
     if durum is not None and not a.test and not a.ornek and not a.kuru:
         durum['sonuc'] = durum['sonuc'][-400:]; durum['gun'] = durum['gun'][-400:]; durum['ilk11'] = durum.get('ilk11', [])[-400:]
-        for k in ('basla', 'devre', 'y2', 'ms'): durum[k] = durum.get(k, [])[-400:]
+        for k in ('basla', 'devre', 'y2', 'ms', 'saat1', 'oya', 'oyk'):
+            if k in durum: durum[k] = durum[k][-400:]
         json.dump(durum, open(DURUM, 'w', encoding='utf-8'), ensure_ascii=False)
 
 

@@ -94,7 +94,7 @@ Açılamadı, biraz sonra tekrar dener misin?	Couldn't turn on, please try again
 Bildirimler kapatıldı.	Notifications turned off.	∅	∅	∅
 Bildirim ayarları	Notification settings	∅	∅	∅
 Seçtiğin takımların maç sonucu ve maç günü hatırlatması telefonuna gelsin.	Get match results and match-day reminders for the teams you pick.	∅	∅	∅
-<b>Telefon bildirimleri</b> isteğe bağlıdır ve hesap gerektirmez. Açarsan sadece tarayıcının verdiği <b>bildirim adresi</b> ve seçimlerin (takımlar, bildirim türleri, sessiz saatler) saklanır; adın ya da hesabınla bağlantısı yoktur. "Bildirimleri kapat" dediğin anda silinir.	<b>Phone notifications</b> are optional and need no account. If you turn them on, only the <b>notification address</b> your browser gives and your choices (teams, types, quiet hours) are stored, with no link to your name or account. They are deleted the moment you turn notifications off.	∅	∅	∅
+<b>Telefon bildirimleri</b> isteğe bağlıdır ve hesap gerektirmez. Açarsan sadece tarayıcının verdiği <b>bildirim adresi</b> ve seçimlerin (takımlar, bildirim türleri, takip ettiğin oyuncular, sessiz saatler) saklanır; adın ya da hesabınla bağlantısı yoktur. “Bildirimleri kapat” dediğin anda silinir.	<b>Phone notifications</b> are optional and need no account. If you turn them on, only the <b>notification address</b> your browser gives and your choices (teams, types, followed players, quiet hours) are stored, with no link to your name or account. They are deleted the moment you turn notifications off.	∅	∅	∅
 Canlı gol	Live goals	∅	∅	∅
 Gol olunca skor, golcü ve asist	Score, scorer and assist as it happens	∅	∅	∅
 Maç öncesi kadro açıklanınca	When the starting XI is announced	∅	∅	∅
@@ -112,7 +112,7 @@ Kadro açıklanınca	When the starting XI is out	∅	∅	∅
 Skor ve golcüler	Score and scorers	∅	∅	∅
 ⏰ Maç hatırlatması	⏰ Match reminder	∅	∅	∅
 Maçtan yaklaşık 1 saat önce	About 1 hour before kick-off	∅	∅	∅
-Maç anındaki bildirimler bilgiler bize ulaştıkça gönderilir. Takip ettiğin oyuncular için bildirimler sırada.	In-match alerts are sent as the information reaches us. Followed-player alerts are coming next.	∅	∅	∅
+Maç anındaki bildirimler, bilgiler bize ulaştıkça gönderilir.	In-match alerts are sent as the information reaches us.	∅	∅	∅
 Seçtiğin takımların golleri, ilk 11'i, skorları ve maç hatırlatmaları telefonuna gelsin.	Get goals, line-ups, scores and match reminders for the teams you pick.	∅	∅	∅
 ⭐ Maçın oyuncusu	⭐ Player of the match	∅	∅	∅
 Oy vermek için profil açman yeterli. Oylama kapanınca kazananı burada açıklayacağız.	Open a profile to vote. We'll announce the winner here when voting closes.	∅	∅	∅
@@ -181,3 +181,9 @@ Oyun	Your vote	∅	∅	∅
 <b>Oy ver</b>	<b>Vote</b>	∅	∅	∅
 </b>. Oylama kapanana kadar değiştirebilirsin.	</b>. You can change it until voting closes.	∅	∅	∅
 90 dk'ya göre · en az 3 maç	per 90 min · at least 3 matches	∅	∅	∅
+🏆 Maçın oyuncusu	🏆 Player of the match	∅	∅	∅
+Oylama açılınca ve kazanan belli olunca	When voting opens and when the winner is known	∅	∅	∅
+Takip ettiğin oyuncular	Players you follow	∅	∅	∅
+<b>⭐ Oyuncularımdan haber ver</b>	<b>⭐ Alerts for my players</b>	∅	∅	∅
+İlk 11'de olunca, oyuna girince, gol atınca ya da asist yapınca	In the line-up, coming on, scoring or assisting	∅	∅	∅
+Oyuncu sayfasındaki ☆ Takip et düğmesiyle oyuncu seçersen burası açılır.	Follow players with the ☆ Follow button on their page to switch this on.	∅	∅	∅
