@@ -600,13 +600,16 @@ function pMatches(n){
     return`<tr data-m="${m.id}"><td>${m.c}</td><td>${m.d.slice(0,5)}</td><td>${opp(m.o,m.h,m.fb==null?'?':m.fb+'-'+m.op,res(m))}</td><td class="hide-s">${!a?'no line-up':a.xi?'Starting XI':a.pl?'Sub '+a.in+"'":'Bench'}</td><td>${a&&a.pl?a.min:''}</td><td><b>${g||''}</b></td><td>${c.map(k=>`<span class="${k.k==='sarı'?'yc':'rcd'}"></span>`).join(' ')}</td></tr>`}).join('');
   const urows=UYL.M.filter(m=>UA.some(a=>a.m===m.id&&a.p===n)).slice().reverse().map(m=>{const a=UA.find(x=>x.m===m.id&&x.p===n),g=UG.filter(x=>x.m===m.id&&x.pid===n).length,c=UC.filter(x=>x.m===m.id&&x.p===n);return`<tr data-u="${m.id}"><td>UYL</td><td>${m.d.slice(0,5)}</td><td>${opp(m.o,m.h,m.fb+'-'+m.op,ures(m))}</td><td class="hide-s">${a.xi?'Starting XI':a.pl?'Sub '+a.in+"'":'Bench'}</td><td>${a.pl?a.min:''}</td><td><b>${g||''}</b></td><td>${c.map(k=>`<span class="${k.k==='sarı'?'yc':'rcd'}"></span>`).join(' ')}</td></tr>`}).join('');
   return`<section class="card"><h2>Matches</h2>${MILL(n)?PSEG():''}<div class="ppn" data-pp="l"><div class="scroll"><table class="pmt"><thead><tr><th>Grp</th><th>Date</th><th>Opponent · Score</th><th class="hide-s">Status</th><th>Min</th><th>Goals</th><th>Cards</th></tr></thead><tbody>${rows}${urows}</tbody></table></div></div>${milliRows(n)}</section>`}
+// gol yenmeyen maç: maçın tamamında ya da en az 60 dakika sahada kalıp o sürede gol yemeyen kaleci (dakikası bilinmeyen rakip golü varsa sayılmaz)
+const gkTemiz=(full,dk,y,op,bilinen)=>!y&&(full||dk>=60)&&(!op||(!full&&bilinen>=op));
+const gkBil=id=>DATA.G.filter(g=>g.m===id&&!g.fb&&g.n!=null).length;
 function gkSt(n,u){const r={y:0,cs:0,mp:0};
   if(!u)for(const a of DATA.A){if(a[1]!==n||!a[7])continue;const m=DATA.M.find(x=>x.id===a[0]);if(!m||m.op==null)continue;r.mp++;
     const full=a[3]&&!a[5];let y;if(full)y=m.op;else{const s=a[3]?0:(+a[4]||0),e=a[5]?+a[5]:200;y=DATA.G.filter(g=>g.m===m.id&&!g.fb&&g.n!=null&&g.n>s&&g.n<=e).length}
-    r.y+=y;if(full&&!m.op)r.cs++}
+    r.y+=y;if(gkTemiz(full,+a[6]||0,y,m.op,gkBil(m.id)))r.cs++}
   if(u&&typeof UYL!=='undefined')for(const m of UYL.M){const xi=(m.xi||[]).includes(n),inS=(m.sub||[]).find(x=>x[2]===n),outS=(m.sub||[]).find(x=>x[1]===n);if(!xi&&!inS)continue;r.mp++;
-    const full=xi&&!outS;let y;if(full)y=m.op;else{const s=xi?0:inS[0],e=outS?outS[0]:200;y=(m.g||[]).filter(g=>!g[2]&&g[0]>s&&g[0]<=e).length}
-    r.y+=y;if(full&&!m.op)r.cs++}
+    const full=xi&&!outS;const s=xi?0:inS[0],e=outS?outS[0]:200,y=full?m.op:(m.g||[]).filter(g=>!g[2]&&g[0]>s&&g[0]<=e).length;
+    r.y+=y;if(gkTemiz(full,Math.min(90,e)-s,y,m.op,(m.g||[]).filter(g=>!g[2]).length))r.cs++}
   return r}
 const MILL=n=>{const L=typeof MIL!=='undefined'&&MIL[n];return Array.isArray(L)&&L.length?L:null};
 const MTR=x=>/^T[üu]rkiye$/i.test(x);
