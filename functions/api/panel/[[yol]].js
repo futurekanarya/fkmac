@@ -188,6 +188,13 @@ export async function onRequest({ request, env, params, waitUntil }) {
       await db.prepare(`INSERT INTO ${tablo(env)} (id,veri,z) VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET veri=excluded.veri,z=excluded.z`).bind(String(q.id), JSON.stringify(q.veri), simdi()).run();
       return json({ ok: true });
     }
+    // Maçın oyuncusu: kim kime oy verdi (yalnızca yönetici)
+    if (yol === "oylar" && m === "GET") {
+      const [oy, ol] = env.PANEL_DAL === "main" ? ["oy_ana", "oylama_ana"] : ["oy", "oylama"];
+      const O = (await db.prepare(`SELECT mid, acilis, kapanis, sonuc, n FROM ${ol} ORDER BY acilis DESC LIMIT 60`).all().catch(() => ({}))).results || [];
+      const L = (await db.prepare(`SELECT o.mid, o.oyuncu, o.zaman, u.ad FROM ${oy} o LEFT JOIN uye u ON u.id=o.uid ORDER BY o.zaman DESC LIMIT 5000`).all().catch(() => ({}))).results || [];
+      return json({ ok: true, simdi: simdi(), oylama: O, oylar: L.map((x) => [x.mid, x.oyuncu, x.zaman, x.ad || ""]) });
+    }
     if (yol === "istek" && m === "POST") {
       if (Number(request.headers.get("content-length") || 0) > 420000) return hata("buyuk", 413);
       const q = await request.json().catch(() => null);

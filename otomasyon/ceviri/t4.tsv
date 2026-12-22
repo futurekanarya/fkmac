@@ -122,7 +122,7 @@ Oylama kapanana kadar değiştirebilirsin.	You can change it until voting closes
 Profil sahiplerinin oylarıyla seçildi.	Chosen by votes from profile holders.	∅	∅	∅
 Oylama kapandı.	Voting is closed.	∅	∅	∅
 Oy kaydedilemedi, tekrar dener misin?	Couldn't save your vote, please try again.	∅	∅	∅
-<b>Maçın oyuncusu oylaması</b> profil gerektirir. Verdiğin oy, profilinin kullanıcı adıyla birlikte saklanır ve site yöneticisi tarafından görülebilir; ziyaretçilere yalnızca kazanan gösterilir.	<b>Player-of-the-match voting</b> requires a profile. Your vote is stored with your profile username and can be seen by the site admin; visitors only see the winner.	∅	∅	∅
+<b>Maçın oyuncusu oylaması</b> hesap gerektirir. Verdiğin oy kullanıcı adınla birlikte saklanır; kime oy verdiğini yalnızca site yöneticisi görebilir, ziyaretçilere yalnızca kazanan gösterilir. Hesabını silersen oyların isimsiz kalır.	<b>Player-of-the-match voting</b> requires an account. Your vote is stored with your username; only the site admin can see who you voted for, and visitors only see the winner. If you delete your account, your votes stay without a name.	∅	∅	∅
 Gol yemeden biten maç	Clean sheets	∅	∅	∅
 tamamını oynadığı maçlar	full matches played	∅	∅	∅
 Maç başına yenen gol	Goals conceded per match	∅	∅	∅
@@ -170,3 +170,14 @@ CANLI	LIVE	LIVE	LIVE	EN DIRECT
 MAÇ GÜNÜ	MATCHDAY	SPIELTAG	WEDSTRIJDDAG	JOUR DE MATCH
 🔁 Oyuncu değişikliği	🔁 Substitution	🔁 Auswechslung	🔁 Wissel	🔁 Remplacement
 Giren ve çıkan oyuncular	Players on and off	Ein- und ausgewechselte Spieler	In- en uitgaande spelers	Joueurs entrants et sortants
+Kime oy verdiğini yalnızca site yöneticisi görebilir.	Only the site admin can see who you voted for.	∅	∅	∅
+Giriş yap ve oy ver	Sign in and vote	∅	∅	∅
+Kullanıcı adı seç ve oy ver	Pick a username and vote	∅	∅	∅
+Bu maçta en iyi oynayan kimdi? Oy vermek için hesabın olması yeterli.	Who played best in this match? All you need to vote is an account.	∅	∅	∅
+Oylar eşit çıktı, birlikte seçildiler.	The votes were tied, so they share it.	∅	∅	∅
+Site üyelerinin oylarıyla seçildi.	Chosen by the votes of site members.	∅	∅	∅
+⭐ Maçın oyuncusunu seç	⭐ Pick the player of the match	∅	∅	∅
+Oyun	Your vote	∅	∅	∅
+<b>Oy ver</b>	<b>Vote</b>	∅	∅	∅
+</b>. Oylama kapanana kadar değiştirebilirsin.	</b>. You can change it until voting closes.	∅	∅	∅
+90 dk'ya göre · en az 3 maç	per 90 min · at least 3 matches	∅	∅	∅

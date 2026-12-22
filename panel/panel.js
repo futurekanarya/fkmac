@@ -128,7 +128,7 @@ function macEkrani() {
   ({ canli: canliSekme, ilk11: ilk11Sekme, detay: detaySekme })[S.sekme](u);
 }
 
-const ustMenu = (k) => `<nav class="sekme ust2"><button data-git="liste"${k === 'liste' ? ' class="on"' : ''}>Maçlar</button><button data-git="oyuncular"${k === 'oyuncular' ? ' class="on"' : ''}>Oyuncular</button></nav>`;
+const ustMenu = (k) => `<nav class="sekme ust2"><button data-git="liste"${k === 'liste' ? ' class="on"' : ''}>Maçlar</button><button data-git="oyuncular"${k === 'oyuncular' ? ' class="on"' : ''}>Oyuncular</button><button data-git="oylar"${k === 'oylar' ? ' class="on"' : ''}>Oylar</button></nav>`;
 
 // ---------- oyuncular ----------
 const KATS = ['U19', 'U17', 'U16', 'U15', 'U14'];
@@ -194,6 +194,32 @@ async function oyuncuGonder(n, q, mesaj) {
   const j = await api('istek', { tur: 'oyuncu', ad: n, ...q }).catch(() => ({ ok: false }));
   if (j.ok) { tost(mesaj + ' · 2-3 dakikada sitede', 3500); bekleyenIzle(); return true; }
   tost('Gönderilemedi: ' + (j.hata || 'bağlantı')); return false;
+}
+
+// ---------- maçın oyuncusu oyları (yalnızca yönetici görür) ----------
+let OYV = null, OYAC = new Set();
+async function oylar() {
+  if (!OYV) $('#ana').innerHTML = `${ustMenu('oylar')}<p class="not">Yükleniyor…</p>`; else oylarCiz();
+  const j = await api('oylar').catch(() => null);
+  if (S.ekran !== 'oylar') return;
+  if (!j || !j.ok) { $('#ana').innerHTML = `${ustMenu('oylar')}<p class="durum hata">Oylar alınamadı</p><button class="ikinci" data-oyyenile>Tekrar dene</button>`; return; }
+  OYV = j; oylarCiz();
+}
+function oylarCiz() {
+  const j = OYV, G = {}, t = Date.now() / 1000;
+  for (const o of j.oylar) (G[o[0]] = G[o[0]] || []).push(o);
+  const O = [...j.oylama.map((o) => ({ ...o, L: G[o.mid] || [] })), ...Object.keys(G).filter((id) => !j.oylama.some((o) => o.mid === id)).map((id) => ({ mid: id, kapanis: 0, L: G[id] }))];
+  const sa = (z) => new Date(z * 1000).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const kal = (z) => { const s = z - t; return s < 3600 ? Math.max(1, Math.round(s / 60)) + ' dk' : Math.round(s / 3600) + ' saat'; };
+  $('#ana').innerHTML = `${ustMenu('oylar')}<p class="not">Kimin kime oy verdiğini yalnızca sen görürsün. Ziyaretçiler oylama kapanınca yalnızca kazananı görür.</p>${O.map((o) => {
+    const m = DATA.M.find((x) => x.id === o.mid), acik = o.kapanis > t, say = {};
+    o.L.forEach((x) => { say[x[1]] = (say[x[1]] || 0) + 1; });
+    const K = Object.entries(say).sort((a, b) => b[1] - a[1]), en = K.length ? K[0][1] : 1, kz = o.sonuc ? JSON.parse(o.sonuc) : [];
+    return `<div class="kart oyk"><div class="oybas"><span class="kt">${esc(m ? m.c : '')}</span><b>${m ? (m.h ? `Fenerbahçe ${m.fb}-${m.op} ${esc(m.o)}` : `${esc(m.o)} ${m.op}-${m.fb} Fenerbahçe`) : esc(o.mid)}</b></div>
+      <p class="not" style="margin:2px 0 8px">${m ? esc(m.d.slice(0, 5)) + ' · ' : ''}${acik ? `<b class="acik">Açık</b> · ${kal(o.kapanis)} kaldı` : 'Kapandı'} · ${o.L.length} oy${!acik && kz.length ? ` · Kazanan: <b>${kz.map(esc).join(', ')}</b>` : !acik && o.L.length && o.kapanis ? ' · yeterli oy çıkmadı' : ''}</p>
+      ${K.map(([n, c]) => `<div class="oysat">${av(n)}<span><b>${esc(n)}</b><i style="width:${Math.round(c / en * 100)}%"></i></span><em>${c}</em></div>`).join('')}
+      ${o.L.length ? `<button class="ikinci" data-oykim="${esc(o.mid)}">${OYAC.has(o.mid) ? 'Gizle' : 'Kim kime oy verdi?'}</button>${OYAC.has(o.mid) ? `<div class="oykim">${o.L.map((x) => `<div><b>${x[3] ? esc(x[3]) : 'Silinmiş hesap'}</b><span>${esc(x[1])}</span><small>${sa(x[2])}</small></div>`).join('')}</div>` : ''}` : ''}</div>`;
+  }).join('') || '<div class="kart"><p class="not">Henüz oylama yok. Maçın sonucu ve kadrosu siteye gelince kendiliğinden açılır.</p></div>'}`;
 }
 
 // --- canlı ---
@@ -556,16 +582,17 @@ function altKapat() { const d = $('#alt'); if (d.open) d.close(); }
 
 // ---------- yönlendirme ----------
 function ciz() {
-  if (S.ekran === 'mac') macEkrani(); else if (S.ekran === 'oyuncular') oyuncular(); else if (S.ekran === 'oyuncu') oyuncuEkrani(S.id); else liste();
+  if (S.ekran === 'mac') macEkrani(); else if (S.ekran === 'oyuncular') oyuncular(); else if (S.ekran === 'oyuncu') oyuncuEkrani(S.id); else if (S.ekran === 'oylar') oylar(); else liste();
   scrollTo(0, 0);
 }
 function git(ekran, id, sekme) {
   S = { ekran, id: id || '', sekme: sekme || 'canli' };
-  const h = ekran === 'mac' ? `#m/${S.id}/${S.sekme}` : ekran === 'oyuncular' ? '#o' : ekran === 'oyuncu' ? '#o/' + encodeURIComponent(S.id) : '#';
+  const h = ekran === 'mac' ? `#m/${S.id}/${S.sekme}` : ekran === 'oyuncular' ? '#o' : ekran === 'oyuncu' ? '#o/' + encodeURIComponent(S.id) : ekran === 'oylar' ? '#oylar' : '#';
   if (location.hash !== h) history.pushState(null, '', h || location.pathname);
   ciz();
 }
 function hashOku() {
+  if (location.hash === '#oylar') { S = { ekran: 'oylar', id: '', sekme: '' }; return; }
   const m = location.hash.match(/^#m\/(\d+)\/(\w+)/), o = location.hash.match(/^#o(?:\/(.+))?$/);
   if (o) { S = o[1] ? { ekran: 'oyuncu', id: decodeURIComponent(o[1]), sekme: '' } : { ekran: 'oyuncular', id: '', sekme: '' }; return; }
   S = m ? { ekran: 'mac', id: m[1], sekme: ['canli', 'ilk11', 'detay'].includes(m[2]) ? m[2] : 'canli' } : { ekran: 'liste', id: '', sekme: 'canli' };
@@ -580,6 +607,9 @@ document.addEventListener('click', (e) => {
   const ga = t.closest('[data-gerial]'); if (ga) return geriAl(ga.dataset.gerial);
   if (t.closest('[data-git="liste"]')) return git('liste');
   if (t.closest('[data-git="oyuncular"]')) return git('oyuncular');
+  if (t.closest('[data-git="oylar"]')) return git('oylar');
+  if (t.closest('[data-oyyenile]')) return oylar();
+  const okm = t.closest('[data-oykim]'); if (okm) { const k = okm.dataset.oykim; if (OYAC.has(k)) OYAC.delete(k); else OYAC.add(k); return oylarCiz(); }
   const oy = t.closest('[data-oyuncu]'); if (oy) return git('oyuncu', oy.dataset.oyuncu);
   const okt = t.closest('[data-okat]'); if (okt) { OK = okt.dataset.okat; return oyuncular(); }
   if (S.ekran === 'oyuncu') {
@@ -627,5 +657,6 @@ async function basla() {
   BILGI = { dal: j.dal, github: j.github };
   basla();
 })();
+setInterval(() => { if (S.ekran === 'oylar' && TOK && !document.hidden) oylar(); }, 60000);
 setInterval(() => { if (S.ekran === 'liste' && TOK) canliYukle().then(() => { if (S.ekran === 'liste') liste(); }); }, 60000);
 setInterval(() => { const e = $('#saatyz'); if (!e || S.ekran !== 'mac' || S.sekme !== 'canli') return; const u = macBul(S.id); const sa = u && saat(u, canliAl(u.id)); if (sa) e.textContent = sa.yazi; }, 10000);

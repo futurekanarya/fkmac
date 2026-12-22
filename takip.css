@@ -476,15 +476,31 @@ section.card{scroll-margin-top:78px}
 #tabs .tbar{position:absolute;left:0;bottom:0;height:3px;border-radius:3px;background:#FDB91E;pointer-events:none;transition:transform .32s cubic-bezier(.3,.9,.3,1),width .32s cubic-bezier(.3,.9,.3,1)}
 #tabs.hb .tab.on{border-color:transparent}
 /* Maçın oyuncusu */
-.motm h2 .motk{font-size:12px;font-weight:600;color:var(--mute);margin-left:8px}
-.motg,.motw{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
-.motc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:600 12.5px Inter,sans-serif;cursor:pointer;text-align:center}
-.motc .av{width:48px;height:48px;font-size:15px}
-.motc.on{border-color:var(--yel);background:rgba(253,185,30,.14)}
-.motc.on span{color:var(--yel)}
-.motw .motc{max-width:140px}
-.oyr{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
-.oyr.k small{color:var(--mute);font-size:12px;flex:none}.oyr.k span{flex:1;color:var(--mute)}
+.motm h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.motm h2 .motk{font-size:12px;font-weight:700;color:var(--yel);margin-left:auto}
+.motp{margin:0 0 12px;font-size:14px;line-height:1.45;color:var(--ink)}
+.motb{margin:0 0 14px}
+.motn{margin:12px 0 0!important}
+.motg{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.motc{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:10px 6px 9px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font-family:inherit;cursor:pointer;text-align:center;transition:border-color .18s,background-color .18s,transform .18s}
+.motc:active{transform:scale(.97)}
+.motc .av{width:50px;height:50px;font-size:15px;margin-bottom:3px}
+.motc b{display:block;width:100%;font-size:13px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden}
+.motc small{font-size:12px;line-height:1.3;color:var(--mute);white-space:nowrap}.motc small i{font-style:normal;font-weight:700;color:var(--ink)}
+.motc.on{border-color:var(--yel);background:rgba(253,185,30,.14)}.motc.on b{color:var(--yel)}
+.motg.kilit .motc{opacity:.72}
+@media(min-width:700px){.motg{grid-template-columns:repeat(auto-fill,minmax(124px,1fr))}.motw{grid-template-columns:repeat(auto-fit,minmax(280px,420px))}}
+.motw{display:grid;gap:8px}
+.motz{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;border-radius:16px;border:1px solid rgba(253,185,30,.55);background:linear-gradient(120deg,rgba(253,185,30,.2),rgba(253,185,30,.05));color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}
+.motz .av{width:64px;height:64px;font-size:19px;flex:none;box-shadow:0 0 0 2px var(--yel)}
+.motz span:not(.av){flex:1;min-width:0}.motz b{display:block;font-size:17px;font-weight:800;line-height:1.25}.motz small{font-size:13px;color:var(--mute)}
+.motz>i{font-style:normal;font-size:22px;color:var(--yel)}
+.oyk{border-color:rgba(253,185,30,.5)}
+.oyks{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}
+.oyk h2+.oyks{border-top:0;padding-top:2px}.oyks:last-child{padding-bottom:0}
+.oykm{display:flex;align-items:center;gap:7px;font-size:15px;font-variant-numeric:tabular-nums}
+.oykb{margin-left:auto;text-align:right;min-width:0}.oykb small{display:block;font-size:12px;color:var(--mute);white-space:nowrap}.oykb b{display:block;font-size:14px;color:var(--yel);white-space:nowrap}
+.oyks>i{font-style:normal;color:var(--yel);font-size:20px}
 details summary{cursor:pointer;color:var(--yel);font-weight:700;font-size:14px;padding:6px 0}
 .ugl{display:grid;gap:2px}
 .ugr{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}

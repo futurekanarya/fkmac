@@ -165,7 +165,7 @@ function coach(c){
 function venue(){return`<section class="card"><h2>Tesis</h2><div class="kv"><span>İç saha</span><b>Dereağzı Lefter Küçükandonyadis Tesisleri</b></div><div class="kv"><span>Şehir</span><b>İstanbul</b></div></section>`}
 function genel(){
   if(cat==='ALL'){
-    const tc=todayCard();return introCard()+skorSerit()+hfChips()+`<div id="hfx" data-f="${HF}">`+hg(tc+fikListe()+takimKart()+followCard()+tekrarlar()+home(!!tc))+venue().replace('<section class="card"','<section class="card" data-g="fik"')+'</div>';
+    const tc=todayCard();return introCard()+skorSerit()+hfChips()+`<div id="hfx" data-f="${HF}">`+hg(tc+'<div id="s-oy" data-g="son"></div>'+fikListe()+takimKart()+followCard()+tekrarlar()+home(!!tc))+venue().replace('<section class="card"','<section class="card" data-g="fik"')+'</div>';
   }
   return`<div class="grid"><div>${nextCard(cat)}${recent(cat)}${difficulty(cat)}${lineupCard(cat)}</div>
   <div>${board(cat,'g','Golcüler'+(GC(cat)==='all'?' <small style="font-size:12px;color:var(--mute);font-weight:500">lig + UEFA</small>':''),p=>p.g,p=>p.g>0,'',3,GC(cat))}${board(cat,'min','En çok dakika',p=>p.min,p=>p.min>0,'',3,GC(cat))}${board(cat,'xi','En çok ilk 11',p=>p.xi,p=>p.xi>0,'',3,GC(cat))}${coach(cat)}${venue()}</div></div>`;
@@ -390,7 +390,7 @@ const GIZ=`<p>FK Maç Merkezi'nde hesap açmak isteğe bağlıdır. Hesapsız da
 <p><b>Kim görebilir?</b> Takip listeni, kullanıcı adını ve profil fotoğrafını sadece sen görürsün; başkalarına gösterilmez. Veriler Cloudflare'in sunucularında tutulur.</p>
 <p><b>Silme:</b> Profil fotoğrafını istediğin zaman kaldırabilirsin. "Hesabımı sil" düğmesi hesabını ve bütün verilerini kalıcı olarak hemen siler.</p>
 <p><b>Telefon bildirimleri</b> isteğe bağlıdır ve hesap gerektirmez. Açarsan sadece tarayıcının verdiği <b>bildirim adresi</b> ve seçimlerin (takımlar, bildirim türleri, sessiz saatler) saklanır; adın ya da hesabınla bağlantısı yoktur. "Bildirimleri kapat" dediğin anda silinir.</p>
-<p><b>Maçın oyuncusu oylaması</b> profil gerektirir. Verdiğin oy, profilinin kullanıcı adıyla birlikte saklanır ve site yöneticisi tarafından görülebilir; ziyaretçilere yalnızca kazanan gösterilir.</p>
+<p><b>Maçın oyuncusu oylaması</b> hesap gerektirir. Verdiğin oy kullanıcı adınla birlikte saklanır; kime oy verdiğini yalnızca site yöneticisi görebilir, ziyaretçilere yalnızca kazanan gösterilir. Hesabını silersen oyların isimsiz kalır.</p>
 <h4>Oyuncu bilgileri ve fotoğraflar</h4>
 <p>Maç kadroları, goller, kartlar ve dakikalar TFF ve UEFA'nın herkese açık maç sayfalarından gelir; doğum yılı ve kariyer yolu TFF'nin oyuncu sayfasından alınır. 18 yaşından küçük oyuncular için yalnızca doğum yılını yazarız. Fotoğraflar kulübün resmî paylaşımlarından ya da oyuncuların ve ailelerinin bize gönderdiklerinden gelir.</p>
 <p><b>Kaldırma talebi:</b> Oyuncunun kendisi ya da velisiysen fotoğrafın, doğum yılının, kariyer yolunun ya da oyuncu sayfasının tamamının kaldırılmasını isteyebilirsin. Kimlik sormuyoruz; 1 gün içinde kaldırmak için elimizden geleni yaparız. <button class="lnk" data-rep="kaldir|">Kaldırma talebi gönder ›</button></p>
@@ -1088,35 +1088,38 @@ function hareketKur(kok){if(!kok)return;kok.querySelectorAll('.pseg').forEach(se
 document.addEventListener('click',e=>{const b=e.target.closest('.pseg [data-pt]');if(b)requestAnimationFrame(()=>segPill(b.closest('.pseg')))});
 addEventListener('resize',()=>document.querySelectorAll('.pseg.hz').forEach(segPill));
 document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG')i.classList.add('yk')},true);
-/* Maçın oyuncusu oylaması: maç sayfasında; oy için profil gerekir, kapanınca yalnızca kazanan görünür. Yönetici görünümü: fkmac.com/#oyyonetim */
-const OAPI='/api/oy/';let motmMid=null;
-async function oapi(y,m='GET',b){const r=await fetch(OAPI+y,{method:m,headers:{'content-type':'application/json',...(TOK?{authorization:'Bearer '+TOK}:{})},body:b?JSON.stringify(b):undefined});let j={};try{j=await r.json()}catch(e){}return{s:r.status,...j}}
-const kalanS=b=>{const s=b-Date.now()/1000;return s<3600?Math.max(1,Math.round(s/60))+' dk':Math.round(s/3600)+' saat'};
+/* Maçın oyuncusu: maçın sonucu ve kadrosu siteye gelince oylama 24 saat açılır. Oy yalnızca hesabı olanlardan; kapanınca yalnızca kazanan görünür.
+   Kimin kime oy verdiğini yalnızca yönetici, panelde görür. */
+const OAPI='/api/oy';let OYL=null,OYT=0,motmMid=null;
+async function oapi(y,m='GET',b){const r=await fetch(OAPI+(y?'/'+y:''),{method:m,headers:{'content-type':'application/json',...(TOK?{authorization:'Bearer '+TOK}:{})},body:b?JSON.stringify(b):undefined});let j={};try{j=await r.json()}catch(e){}return{s:r.status,...j}}
+const kalanS=b=>{const s=b-Date.now()/1000,k=s<3600,n=k?Math.max(1,Math.round(s/60)):Math.round(s/3600);return DILNOW==='en'?n+(k?' min':n>1?' hours':' hour')+' left':n+(k?' dk':' saat')+' kaldı'},golAd=n=>DILNOW==='en'?(n>1?n+' goals':'goal'):n>1?n+' gol':'gol';
+async function oyListe(z){if(!z&&OYL&&Date.now()-OYT<12e4)return OYL;try{const r=await oapi('');if(r.ok){OYL=r;OYT=Date.now()}}catch(e){}return OYL}
+const OYNOT='<p class="note motn">Kime oy verdiğini yalnızca site yöneticisi görebilir.</p>';
+/* maçtaki kısa özet: gol ve dakika (seçmeye yardım) */
+function oyBilgi(mid){const o={};A.forEach(a=>{if(a.m===mid&&a.pl)o[a.p]={d:a.min,g:0}});DATA.G.forEach(g=>{if(g.m===mid&&g.fb&&!g.own&&g.pid&&o[g.pid])o[g.pid].g++});return o}
+const oyKutu=(n,b,sec,at)=>`<button class="motc${sec?' on':''}" ${at}="${esc(n)}"${at==='data-oyver'?` aria-pressed="${!!sec}"`:''} aria-label="${esc(n)}">${avi(n,IKNO(n),'av')}<b>${esc(KAD(n))}</b><small>${b?(b.g?`<i>${golAd(b.g)}</i> · `:'')+b.d+"'":''}</small></button>`;
+const motSig=k=>{const T=(k||document).querySelectorAll('.motc>b');T.forEach(b=>{b.style.fontSize='';let f=13;while(b.scrollWidth>b.clientWidth+.5&&f>9.5){f-=.5;b.style.fontSize=f+'px'}})};
 async function motmKur(zorla){if(!(pg&&pg.k==='m'&&pg.kind==='m'))return;const mid=String(pg.id),m=DATA.M.find(x=>x.id===mid);if(!m||m.fb==null)return;
-  const v=document.getElementById('view'),ph=v&&v.querySelector('.ph');if(!ph)return;let sc=document.getElementById('motm');
-  if(sc&&sc.dataset.mid===mid&&!zorla)return;const [g,a,y]=m.d.split('.').map(Number);if(Date.now()-new Date(y,a-1,g)>60*864e5)return;
-  if(!sc){sc=document.createElement('section');sc.id='motm';sc.className='card motm';sc.hidden=true;ph.after(sc)}sc.dataset.mid=mid;motmMid=mid;
+  const v=document.getElementById('view'),pb=v&&v.querySelector('.pb');if(!pb)return;let sc=document.getElementById('motm');
+  if(sc&&sc.dataset.mid===mid&&!zorla)return;
+  if(!sc){sc=document.createElement('section');sc.id='motm';sc.className='card motm';sc.hidden=true;pb.prepend(sc)}sc.dataset.mid=mid;motmMid=mid;
   let r;try{r=await oapi(encodeURIComponent(mid))}catch(e){return}if(!r.ok||motmMid!==mid)return;
-  if(r.acik){const sec=r.benim;sc.innerHTML=`<h2>⭐ Maçın oyuncusu <span class="motk">Oylama ${kalanS(r.bitis)} sonra kapanıyor</span></h2>`+
-    (!r.giris?`<p class="note" style="margin:0 0 12px">Oy vermek için profil açman yeterli. Oylama kapanınca kazananı burada açıklayacağız.</p><button class="btn pri" data-hesap>Profil aç ve oy ver</button>`:
-    `<p class="note" style="margin:0 0 12px">${sec?`Oyun: <b>${esc(sec)}</b>. Oylama kapanana kadar değiştirebilirsin.`:'Bu maçta en iyi oynayan kimdi? Bir oyuncuya dokun.'}</p><div class="motg">${r.aday.map(n=>`<button class="motc${n===sec?' on':''}" data-oyver="${esc(n)}" aria-pressed="${n===sec}">${avi(n,IKNO(n),'av')}<span>${esc(n)}</span></button>`).join('')}</div>`);sc.hidden=false}
-  else if(r.kazanan&&r.kazanan.length){sc.innerHTML=`<h2>⭐ Maçın oyuncusu</h2><div class="motw">${r.kazanan.map(n=>`<button class="motc on" data-p="${esc(n)}">${avi(n,IKNO(n),'av')}<span>${esc(n)}</span></button>`).join('')}</div><p class="note" style="margin:10px 0 0">Profil sahiplerinin oylarıyla seçildi.</p>`;sc.hidden=false}
-  else sc.remove()}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-oyver]');if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.oyver,mid=document.getElementById('motm')?.dataset.mid;if(!mid)return;
-  b.disabled=true;const r=await oapi(encodeURIComponent(mid),'POST',{oyuncu:n}).catch(()=>({}));b.disabled=false;
-  if(r.ok){fkToast(`Oyun kaydedildi: ${n}`);motmKur(1)}else if(r.s===401){tokYaz('');UYE=null;hBtn();motmKur(1)}else fkToast(r.hata==='kapali'?'Oylama kapandı.':'Oy kaydedilemedi, tekrar dener misin?')},true);
-{const v=document.getElementById('view');if(v)new MutationObserver(()=>motmKur()).observe(v,{childList:true})}
+  if(r.acik){const sec=r.benim,B=oyBilgi(mid),gir=!r.giris?'Giriş yap ve oy ver':!r.adVar?'Kullanıcı adı seç ve oy ver':'';
+    sc.innerHTML=`<h2>⭐ Maçın oyuncusu <span class="motk">${kalanS(r.bitis)}</span></h2><p class="motp">${gir?'Bu maçta en iyi oynayan kimdi? Oy vermek için hesabın olması yeterli.':sec?`Oyun: <b>${esc(sec)}</b>. Oylama kapanana kadar değiştirebilirsin.`:'Bu maçta en iyi oynayan kimdi? Bir oyuncuya dokun.'}</p>${gir?`<button class="btn pri motb" data-hesap>${gir}</button>`:''}<div class="motg${gir?' kilit':''}">${r.aday.map(n=>oyKutu(n,B[n],n===sec,gir?'data-oygir':'data-oyver')).join('')}</div>${OYNOT}`;sc.hidden=false}
+  else if(r.kazanan&&r.kazanan.length){const B=oyBilgi(mid),K=r.kazanan;sc.innerHTML=`<h2>⭐ Maçın oyuncusu</h2><div class="motw">${K.map(n=>`<button class="motz" data-p="${esc(n)}">${avi(n,IKNO(n),'av')}<span><b>${esc(n)}</b><small>${[PNF(n),B[n]&&B[n].g?golAd(B[n].g):'',B[n]?B[n].d+"'":''].filter(Boolean).join(' · ')}</small></span><i aria-hidden="true">›</i></button>`).join('')}</div><p class="note motn">${K.length>1?'Oylar eşit çıktı, birlikte seçildiler.':'Site üyelerinin oylarıyla seçildi.'}</p>`;sc.hidden=false}
+  else{sc.remove();return}
+  motSig(sc);if(location.hash==='#oyla'&&!sc.dataset.git){sc.dataset.git=1;const y=sc.getBoundingClientRect().top+scrollY-((document.querySelector('.brand')?.offsetHeight||60)+12);scrollTo({top:y,behavior:RM()?'instant':'smooth'})}}
+/* ana sayfa: açık oylamalar */
+async function oyKart(zorla){const e=document.getElementById('s-oy');if(!e)return;const T=Date.now();if(!DATA.M.some(m=>m.fb!=null&&T-ist(m.d,m.t).getTime()<5.5*864e5)){e.innerHTML='';return}
+  const r=await oyListe(zorla),L=((r&&r.acik)||[]).map(o=>({...o,m:MID[o.mid]})).filter(o=>o.m&&o.bitis*1000>Date.now()).sort((a,b)=>b.bitis-a.bitis);if(!document.getElementById('s-oy'))return;
+  e.innerHTML=L.length?`<section class="card oyk"><h2>⭐ Maçın oyuncusunu seç</h2>${L.map(({m,bitis,benim})=>{const hm=m.h?'Fenerbahçe':m.o,aw=m.h?m.o:'Fenerbahçe';return`<button class="oyks" data-oymac="${m.id}"><span class="hcat">${m.c}</span><span class="oykm">${tb(hm,'mini')}<b>${m.h?m.fb+'-'+m.op:m.op+'-'+m.fb}</b>${tb(aw,'mini')}</span><span class="oykb">${benim?`<small>Oyun</small><b>${esc(KAD(benim))}</b>`:`<small>${kalanS(bitis)}</small><b>Oy ver</b>`}</span><i aria-hidden="true">›</i></button>`}).join('')}</section>`:''}
+document.addEventListener('click',async e=>{const om=e.target.closest('[data-oymac]');if(om){e.preventDefault();goPage({k:'m',kind:'m',id:om.dataset.oymac});history.replaceState(history.state,'',location.pathname+location.search+'#oyla');return}
+  if(e.target.closest('[data-oygir]')){e.preventDefault();e.stopPropagation();return hesapAc()}
+  const b=e.target.closest('[data-oyver]');if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.oyver,mid=document.getElementById('motm')?.dataset.mid;if(!mid||b.disabled)return;
+  b.disabled=true;const r=await oapi(encodeURIComponent(mid),'POST',{oyuncu:n}).catch(()=>({}));b.disabled=false;OYT=0;
+  if(r.ok){fkToast(`Oyun kaydedildi: ${KAD(n)}`);motmKur(1)}else if(r.s===401){tokYaz('');UYE=null;hBtn();motmKur(1);hesapAc()}else if(r.hata==='ad')hesapAc();else{fkToast(r.hata==='kapali'?'Oylama kapandı.':'Oy kaydedilemedi, tekrar dener misin?');if(r.hata==='kapali')motmKur(1)}},true);
+{const v=document.getElementById('view'),f=()=>{motmKur();const s=document.getElementById('s-oy');if(s&&!s.dataset.k){s.dataset.k=1;oyKart()}};if(v){new MutationObserver(f).observe(v,{childList:true});setTimeout(f,0)}}
 sheet.addEventListener('close',()=>{if(document.getElementById('motm'))motmKur(1)});
-async function oyYonetim(){let k='';try{k=localStorage.getItem('fk_oyk')||''}catch(e){}
-  const sor=()=>openSheet(`<div class="ph"><button class="back" data-hkapat>✕ Kapat</button><h3 style="margin:14px 0 4px">Oylama · yönetici</h3><p>Yönetici anahtarını gir.</p></div><div class="pb"><section class="card hsc"><input id="oyk" type="password" autocomplete="off" style="width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink)"><button class="btn pri wide" data-oykgir>Gir</button><p class="rpst" id="oyst"></p></section></div>`);
-  if(!k)return sor();const r=await fetch(OAPI+'yonetim',{headers:{'x-anahtar':k}}).then(x=>x.json()).catch(()=>({}));if(!r.ok){try{localStorage.removeItem('fk_oyk')}catch(e){}return sor()}
-  const G={};r.oylar.forEach(o=>(G[o.mid]=G[o.mid]||[]).push(o));Object.keys(r.acik).forEach(mid=>G[mid]=G[mid]||[]);
-  const ad=mid=>{const m=DATA.M.find(x=>x.id===mid);return m?`${m.c} · ${m.h?'Fenerbahçe – '+m.o:m.o+' – Fenerbahçe'} · ${m.d.slice(0,5)}`:mid},sa=t=>new Date(t*1000).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-  const H=Object.keys(G).sort((a,b)=>(G[b][0]?.zaman||9e9)-(G[a][0]?.zaman||9e9)).map(mid=>{const L=G[mid],say={};L.forEach(o=>say[o.oyuncu]=(say[o.oyuncu]||0)+1);const S=Object.entries(say).sort((a,b)=>b[1]-a[1]);
-    return`<section class="card hsc"><h2>${esc(ad(mid))}</h2><p class="note" style="margin:0 0 8px">${r.acik[mid]?'Açık · '+kalanS(r.acik[mid])+' kaldı':'Kapandı'} · ${L.length} oy</p>${S.map(([n,c])=>`<div class="oyr"><b>${esc(n)}</b><span>${c}</span></div>`).join('')}<details style="margin-top:8px"><summary>Kim kime oy verdi</summary>${L.map(o=>`<div class="oyr k"><span>${esc(o.ad)}</span><b>${esc(o.oyuncu)}</b><small>${sa(o.zaman)}</small></div>`).join('')||'<p class="note">Henüz oy yok.</p>'}</details></section>`}).join('')||'<p class="note">Henüz oylama yok.</p>';
-  openSheet(`<div class="ph"><button class="back" data-hkapat>✕ Kapat</button><h3 style="margin:14px 0 4px">Oylama · yönetici</h3><p>Sadece sana görünür.</p></div><div class="pb">${H}</div>`)}
-document.addEventListener('click',e=>{if(!e.target.closest('[data-oykgir]'))return;const k=document.getElementById('oyk').value.trim();if(!k)return;try{localStorage.setItem('fk_oyk',k)}catch(e){}oyYonetim()});
-if(location.hash==='#oyyonetim')setTimeout(oyYonetim,600);addEventListener('hashchange',()=>{if(location.hash==='#oyyonetim')oyYonetim()});
 /* Bildirimler · 1. aşama: maç sonucu + maç günü hatırlatması. Sunucuda yalnızca bildirim adresi ve seçimler durur. */
 const VAPID='BGgGyaxRrdWrcIc6yCBxOj69qPm4Fmj3P9odUc-BBDr4M-t4kqkZ7gc_EyEPD0dvNWbzmeEiRpaNboAKaW7fkm8',BTAK=['U19','U17','U16','U15','U14','UYL'],BTUR=[['gol','⚽ Gol','Skor, golcü ve asist'],['kart','🟥 Kırmızı kart',''],['degis','🔁 Oyuncu değişikliği','Giren ve çıkan oyuncular'],['ilk11','📋 İlk 11','Kadro açıklanınca'],['basla','▶️ Maç başladı',''],['devre','⏸️ Devre arası','İlk yarı skoru'],['sonuc','🏁 Maç sonucu','Skor ve golcüler'],['gun','⏰ Maç hatırlatması','Maçtan yaklaşık 1 saat önce']];
 const bilD=()=>{try{return JSON.parse(lsG('fk_bil')||'null')}catch(e){return null}},bilDest=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,
