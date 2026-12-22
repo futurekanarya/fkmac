@@ -734,3 +734,19 @@ div.txr{border-bottom:0}
 .h11t+.h11r{border-top:0}.h11r .av{width:40px;height:40px;margin:0;flex:none}.h11r>span:not(.av){flex:1;min-width:0}.h11r b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.h11r small{display:block;margin-top:1px;font-size:13px;color:var(--mute)}.h11r small i{font-style:normal;color:var(--yel)}
 .h11c{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:800 15px/1 Inter,sans-serif;color:#0b0a19}.h11r.on .h11c{background:var(--yel);border-color:var(--yel)}.h11r:disabled{opacity:.45;cursor:default}
 .h11d{margin-top:14px;border-top:1px solid var(--line)}.h11d summary{padding:14px 0;font-weight:700;cursor:pointer;color:var(--yel)}
+/* telefonda alt menü: ana sayfanın filtreleri her sayfada altta; üstteki çubuk yalnızca geniş ekranda */
+#alt,#altz{display:none}
+@media(max-width:760px){
+.hfc{display:none}
+#altz{display:block;position:fixed;left:0;right:0;bottom:-60px;height:176px;z-index:54;pointer-events:none;background:linear-gradient(rgba(4,9,43,0),rgba(4,9,43,.93) 48%);view-transition-name:altzemin}
+#alt{position:fixed;left:12px;right:12px;bottom:var(--altb,10px);z-index:55;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:480px;margin:0 auto;padding:6px;border:1px solid rgba(255,255,255,.16);border-radius:26px;background:rgba(10,19,78,.84);-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);box-shadow:0 10px 34px rgba(2,4,32,.6);view-transition-name:altmenu}
+#alt button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:7px 0 6px;border:0;border-radius:19px;background:none;color:rgba(255,255,255,.74);font:600 11.5px/1.2 Inter,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .18s,color .18s}
+#alt button:active{background:rgba(255,255,255,.07)}#alt button.on{color:var(--yel);background:rgba(253,185,30,.13)}
+#alt svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#alt span{max-width:100%;white-space:nowrap}
+body:has(input:focus,textarea:focus,select:focus) :is(#alt,#altz){display:none}
+.foot{padding-bottom:calc(var(--s4) + 96px)!important}
+#ftoast,#fktoast{bottom:calc(var(--altb,10px) + 88px)}#kbar.on{bottom:calc(var(--altb,10px) + 82px)}#dilbar{bottom:calc(var(--altb,10px) + 82px)}
+body:has(#kbar.on) :is(#ftoast,#fktoast){bottom:calc(var(--altb,10px) + 148px)}
+}
+@media(max-width:350px){#alt button{font-size:10.5px}#alt svg{width:21px;height:21px}}
+@media print{#alt,#altz{display:none!important}}
