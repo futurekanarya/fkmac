@@ -25,7 +25,9 @@ jobs:
           BILDIRIM_ANAHTAR: ${{ secrets.BILDIRIM_ANAHTAR }}
           VAPID_OZEL: ${{ secrets.VAPID_OZEL }}
           SITE: ${{ github.ref_name == 'main' && 'https://fkmac.com' || 'https://tema-deneme.fkmac.pages.dev' }}
-        run: python3 otomasyon/bildirim.py --api "$SITE"
+        run: |
+          python3 otomasyon/bildirim.py --api "$SITE"
+          python3 otomasyon/bildirim.py --api "$SITE" --cihaz || true
       - name: Durumu kaydet
         env:
           DAL: ${{ github.ref_name }}

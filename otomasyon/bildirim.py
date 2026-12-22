@@ -219,6 +219,15 @@ def istek(api, yol, anahtar, veri=None):
         sys.exit(f'Site isteği reddetti: {e.code} {e.read()[:200].decode(errors="replace")}')
 
 
+def cihazlar(L):
+    """Kayıtlı cihaz sayısı ve türü: yalnızca bildirim servisinin adından (kişi bilgisi yok)"""
+    ad = lambda u: 'iPhone, iPad ya da Mac (Apple)' if 'apple.com' in u else 'Firefox' if 'mozilla' in u else 'Windows Edge' if 'windows.com' in u else 'Chrome (bilgisayar ya da Android)'
+    say = {}
+    for x in L:
+        k = ad(x['sub']['endpoint'].split('/')[2]); say[k] = say.get(k, 0) + 1
+    return f"{len(L)} cihaz: " + ', '.join(f'{n} {k}' for k, n in say.items())
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--api', default='https://fkmac.com')
@@ -226,6 +235,7 @@ def main():
     ap.add_argument('--ornek', action='store_true')
     ap.add_argument('--kuru', action='store_true')
     ap.add_argument('--say', action='store_true')
+    ap.add_argument('--cihaz', action='store_true')  # yalnızca kaç cihaz var ve türleri (kimlik yok)
     ap.add_argument('--simdi', default='')  # deneme: 2026-12-22T14:05 (Türkiye saati)
     ap.add_argument('--golcu', default='')
     ap.add_argument('--mesaj', default='')
@@ -234,6 +244,8 @@ def main():
     simdi = dt.datetime.fromisoformat(a.simdi).replace(tzinfo=TR) if a.simdi else dt.datetime.now(TR)
     bugun, saat = simdi.date(), simdi.hour
     if a.say: a.kuru = True
+    if a.cihaz:
+        print(cihazlar(istek(a.api, 'liste', anahtar)['aboneler'])); return
 
     L = maclar()
     Y = yayin()
