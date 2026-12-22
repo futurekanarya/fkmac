@@ -305,7 +305,7 @@ def main():
                 wm = wmed.get(r['w'])
                 late = bool(wm) and (datetime.datetime.strptime(dkey(r['d']), '%Y%m%d') - datetime.datetime.strptime(wm, '%Y%m%d')).days > 3
                 if old.get('n'): u['n'] = old['n']
-                elif late: u['n'] = f"{r['w']}. hafta maçı, ertelenmiş"
+                elif late: u['n'] = f"{r['w']}. haftadan ertelenen maç"
                 if mid in Mi: continue  # sonucu elle (Instagram'dan) girilmiş
                 if (TODAY - datetime.timedelta(days=4)).date() <= when.date() <= (TODAY + datetime.timedelta(days=35)).date():
                     # saha: TFF maç sayfasından (önceki okumada varsa ve tarih değişmediyse yeniden okunmaz)

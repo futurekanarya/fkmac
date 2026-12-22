@@ -173,7 +173,7 @@ function genel(){
 function puan(){const cs=cat==='ALL'?CATS:[cat];return cs.map(c=>{const t=`<section class="card"><h2>${LIG[c]}${fBtn('l',c)}</h2>${tableHTML(c,false)}</section>`;return c==='U19'?`<div class="ptwin">${t}<section class="card"><h2>UEFA Gençlik Ligi 2026/27 <span style="font-size:12px;color:var(--mute);font-weight:500">lig aşaması · 5. hafta sonu</span>${fBtn('l','UYL')}</h2>${uylTable(false,ST.U19.r.length)}</section></div>`:t}).join('')}
 function mrow(m,up){
   const h=m.h?'Fenerbahçe':m.o,a=m.h?m.o:'Fenerbahçe';
-  const mid=up?`<span class="vs">-</span>${m.n?`<em class="ert" title="${esc(m.n)}">erteleme</em>`:''}`:`<span class="sc ${res(m)}">${m.fb==null?'?':m.h?m.fb+' - '+m.op:m.op+' - '+m.fb}</span>`;
+  const mid=up?`<span class="vs">-</span>${m.n?`<em class="ert" title="${esc(m.n)}">ertelenen maç</em>`:''}`:`<span class="sc ${res(m)}">${m.fb==null?'?':m.h?m.fb+' - '+m.op:m.op+' - '+m.fb}</span>`;
   const bg=BUGUNMU(m.d),ust=up?(bg?'Bugün':DS(m.d)):(bg&&m.t?TT(m.d,m.t):DS(m.d)),alt=up?(TT(m.d,m.t)||'-'):'';
   return`<button class="mrow" ${up?`data-up="${UPS.indexOf(m)}"`:`${m.uyl?'data-u':'data-m'}="${m.id}"`}><span class="dt" title="${day(m.d)} ${m.d}${m.w?' · '+m.w+'. hafta':''}">${cat==='ALL'?`<span class="hcat mcat${m.uyl?' uy':''}">${m.c}</span>`:CL(m)}<span class="dd"><b>${esc(ust)}</b><small>${up?esc(alt):`<i class="ms">MS</i>`}</small></span></span><span class="h ${m.h?'me':''}"><span class="mn">${TN(h)}</span>${tb(h,'mlg')}</span><span class="mid">${mid}</span><span class="a ${m.h?'':'me'}">${tb(a,'mlg')}<span class="mn">${TN(a)}</span></span></button>`;
 }
@@ -694,10 +694,12 @@ function TT(d,t){if(!t||TZM!=='yerel'||!d)return t||'';const x=ist(d,t);if(isNaN
 const saatChip=()=>TZFARK?`<button class="saatc" data-saat title="Saatleri değiştir">${TZM==='yerel'?esc(TZAD||'Yerel')+' saati':'Türkiye saati'} <span>⇄</span></button>`:'';
 const VEN=u=>u.v?{v:u.v,k:1}:null;
 const TFFMAC=u=>!u.uyl&&u.id&&/^\d+$/.test(u.id)?'https://www.tff.org/Default.aspx?pageId=29&macId='+u.id:'';
-const mapQ=v=>v+(/stad|saha|tesis|arena|park/i.test(v)?'':' Stadı')+', Türkiye';
-const mapURL=v=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapQ(v));
-const gmapURL=v=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(mapQ(v));
-const amapURL=v=>'https://maps.apple.com/?daddr='+encodeURIComponent(mapQ(v))+'&dirflg=d';
+/* Haritanın TFF adıyla bulamadığı sahalar: elle doğrulanan yer (ekranda TFF adı aynen kalır). functions/takvim/[dosya].js'te de aynısı var. */
+const YER=[{b:'Ekrem Karaberbero',ad:'Ekrem Karaberberoğlu Altyapı Tesisleri, Serdivan, Sakarya',id:'ChIJR5TMluqyzBQRsv8EQ8JGLjQ',k:'40.767989,30.3676759'}],YERI=v=>YER.find(y=>v.startsWith(y.b));
+const mapQ=v=>YERI(v)?.ad||v+(/stad|saha|tesis|arena|park/i.test(v)?'':' Stadı')+', Türkiye';
+const mapURL=v=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapQ(v))+(YERI(v)?'&query_place_id='+YERI(v).id:'');
+const gmapURL=v=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(mapQ(v))+(YERI(v)?'&destination_place_id='+YERI(v).id:'');
+const amapURL=v=>'https://maps.apple.com/?daddr='+encodeURIComponent(YERI(v)?.k||mapQ(v))+'&dirflg=d';
 function venueBox(u,sayfa){const x=VEN(u),k=UPS.indexOf(u);
   const tl=TFFMAC(u);return`<div class="vbox">${PINI}<div>${x?`<b>${esc(x.v)}</b><small>${u.h?'İç saha':'Deplasman'} · TFF'ye göre${u.vt?', son kontrol '+esc(u.vt):''}</small>`:`<b>Saha bilgisi henüz sitede yok</b><small>${u.h?'İç saha':'Deplasman'}${tl?' · güncel bilgi TFF maç sayfasında':''}</small>`}${x||tl?`<span class="vbt">${x?`<button class="btn sm" data-yol="${esc(x.v)}" aria-haspopup="dialog">${NAVI}Yol tarifi</button>`:''}${tl?`<a class="lnk vtff" href="${tl}" target="_blank" rel="noopener">TFF maç sayfası ›</a>`:''}</span>`:''}</div></div>${k>=0&&!sayfa?`<div class="vact"><button class="btn sm pri" data-cal="${k}">${CALI}Takvime ekle</button></div>`:''}`}
 function yolSheet(v){openSheet(`<div class="yolp"><div class="yolh"><span>${PINI}${esc(v)}</span><button class="ix" data-kapat aria-label="Kapat">✕</button></div>
@@ -707,10 +709,10 @@ const ist=(d,t)=>{const[a,b,c]=d.split('.');const[h,mi]=(t||'12:00').split(':');
 const icsT=x=>x.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
 const icsE=s=>String(s).replace(/([,;\\])/g,'\\$1');
 function icsEv(u){const s=ist(u.d,u.t),e=new Date(s.getTime()+((u.c==='U14'||u.c==='U15')&&!u.uyl?100:110)*60000),h=u.h?'Fenerbahçe':u.o,a=u.h?u.o:'Fenerbahçe',x=VEN(u);
-  return['BEGIN:VEVENT',`UID:${(u.id||(u.c+u.d+u.o)).toString().replace(/[^\w]/g,'')}@fkmac.com`,`DTSTAMP:${icsT(new Date())}`,`DTSTART:${icsT(s)}`,`DTEND:${icsT(e)}`,`SUMMARY:${icsE(u.c+' · '+h+' – '+a)}`,x&&x.k?`LOCATION:${icsE(x.v)}`:'',`DESCRIPTION:${icsE((u.uyl?'UEFA Gençlik Ligi':LIG[u.c])+' · FK Maç Merkezi · fkmac.com')}`,'BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:Maç 2 saat sonra','END:VALARM','END:VEVENT'].filter(Boolean).join('\r\n')}
+  return['BEGIN:VEVENT',`UID:${(u.id||(u.c+u.d+u.o)).toString().replace(/[^\w]/g,'')}@fkmac.com`,`DTSTAMP:${icsT(new Date())}`,`DTSTART:${icsT(s)}`,`DTEND:${icsT(e)}`,`SUMMARY:${icsE(u.c+' · '+h+' – '+a)}`,x&&x.k?`LOCATION:${icsE(YERI(x.v)?.ad||x.v)}`:'',`DESCRIPTION:${icsE((u.uyl?'UEFA Gençlik Ligi':LIG[u.c])+' · FK Maç Merkezi · fkmac.com')}`,'BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:Maç 2 saat sonra','END:VALARM','END:VEVENT'].filter(Boolean).join('\r\n')}
 const ICS=evs=>['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//FK Mac Merkezi//TR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:FK Maç Merkezi',...evs,'END:VCALENDAR'].join('\r\n');
 function dlFile(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
-function gcalURL(u){const s=ist(u.d,u.t),e=new Date(s.getTime()+110*60000),h=u.h?'Fenerbahçe':u.o,a=u.h?u.o:'Fenerbahçe',x=VEN(u);return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(u.c+' · '+h+' – '+a)+'&dates='+icsT(s)+'/'+icsT(e)+(x&&x.k?'&location='+encodeURIComponent(x.v):'')+'&details='+encodeURIComponent('FK Maç Merkezi · fkmac.com')}
+function gcalURL(u){const s=ist(u.d,u.t),e=new Date(s.getTime()+110*60000),h=u.h?'Fenerbahçe':u.o,a=u.h?u.o:'Fenerbahçe',x=VEN(u);return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(u.c+' · '+h+' – '+a)+'&dates='+icsT(s)+'/'+icsT(e)+(x&&x.k?'&location='+encodeURIComponent(YERI(x.v)?.ad||x.v):'')+'&details='+encodeURIComponent('FK Maç Merkezi · fkmac.com')}
 function calSheet(k){const u=UPS[+k];if(!u)return;const h=u.h?'Fenerbahçe':u.o,a=u.h?u.o:'Fenerbahçe',dt=pd(u.d),x=VEN(u),host=location.host;
   const sub=c=>ROUTED?`webcal://${host}/takvim/${c}.ics`:'';const tk=[...new Set(FOL.t)].filter(c=>CATS.includes(c));
   const opt=(href,ttl,txt,attr='')=>href?`<a class="copt" href="${href}"${attr}><b>${CALI}${ttl}</b><small>${txt}</small></a>`:`<div class="copt off"><b>${CALI}${ttl}</b><small>${txt}<br><i>Test sürümünde çalışmaz; sitede çalışacak.</i></small></div>`;
