@@ -1180,22 +1180,28 @@ function haftaSon(){const H=haftalar();if(!H.length)return'';const k=H[H.length-
 function haftaVeri(k){const L=allM('ALL').filter(m=>m.fb!=null&&HK(m.d)===k).sort((a,b)=>CATS.indexOf(a.c)-CATS.indexOf(b.c)||dk(a.d).localeCompare(dk(b.d))),W=L.filter(m=>res(m)==='W').length,D=L.filter(m=>res(m)==='D').length,G={};
   L.forEach(m=>golL(m).forEach(x=>{if(x.own)return;const o=G[x.n]=G[x.n]||{n:x.n,g:0,c:[]};o.g++;if(!o.c.includes(m.c))o.c.push(m.c)}));
   return{L,w:W,d:D,l:L.length-W-D,g:L.reduce((s,m)=>s+m.fb,0),cs:L.filter(m=>m.op===0).length,G:Object.values(G).sort((a,b)=>b.g-a.g||a.n.localeCompare(b.n,'tr'))}}
-const golOzet=m=>{const k=[];golL(m).forEach(g=>{const n=g.own?TRE('own goal','own goal'):KAD(g.n);let e=k.find(x=>x.n===n);if(!e)k.push(e={n,g:0});e.g++});return k.map(e=>`<span>${esc(e.n)}${e.g>1?` <b>${e.g}</b>`:''}</span>`).join('')};
-function haftaSatir(m){const h=m.h?'Fenerbahçe':m.o,a=m.h?m.o:'Fenerbahçe',x=pd(m.d),g=golOzet(m);
-  return`<button class="hfm" ${m.uyl?'data-u':'data-m'}="${m.id}" aria-label="${m.c} · ${esc(h)} ${SKR(m)} ${esc(a)}"><span class="hfu"><span class="hcat">${m.c}</span>${CL(m,'cl xs')}<small>${GUN[x.getDay()]} ${m.d.slice(0,5)}</small></span><span class="hfs"><span class="hfn h">${TN(h)}</span>${tb(h,'mini')}<b class="sc ${res(m)}">${SKR(m)}</b>${tb(a,'mini')}<span class="hfn">${TN(a)}</span></span>${g?`<span class="hfg"><i class="ball"></i>${g}</span>`:''}</button>`}
-const haftaUp=u=>{const h=u.h?'Fenerbahçe':u.o,a=u.h?u.o:'Fenerbahçe',x=pd(u.d);return`<button class="hfm" data-up="${UPS.indexOf(u)}" aria-label="${u.c} · ${esc(h)} – ${esc(a)} · ${x.getDate()} ${AYK[x.getMonth()]} ${esc(TT(u.d,u.t))}"><span class="hfu"><span class="hcat">${u.c}</span>${CL(u,'cl xs')}<small>${GUN[x.getDay()]} ${u.d.slice(0,5)}</small></span><span class="hfs"><span class="hfn h">${TN(h)}</span>${tb(h,'mini')}<b class="tim">${esc(TT(u.d,u.t))||'–'}</b>${tb(a,'mini')}<span class="hfn">${TN(a)}</span></span></button>`};
+/* haftanın maç satırı: solda takım ve gün, sağda tek satır maç. Golcüler burada yazmaz, kendi bölümünde durur (kullanıcı: "çok karışık") */
+const hfSatir=(m,at,et,orta)=>{const h=m.h?'Fenerbahçe':m.o,a=m.h?m.o:'Fenerbahçe';return`<button class="hfm" ${at} aria-label="${m.c} · ${et}"><span class="hfu"><span class="hcat">${m.c}</span>${m.uyl?CL(m,'cl xs'):''}<small>${GUN[pd(m.d).getDay()]} ${m.d.slice(0,5)}</small></span><span class="hfs"><span class="hfn h">${TN(h)}</span>${tb(h,'mini')}${orta}${tb(a,'mini')}<span class="hfn">${TN(a)}</span></span></button>`};
+const hfAd=m=>[m.h?'Fenerbahçe':m.o,m.h?m.o:'Fenerbahçe'].map(esc);
+const haftaSatir=m=>hfSatir(m,`${m.uyl?'data-u':'data-m'}="${m.id}"`,hfAd(m).join(` ${SKR(m)} `),`<b class="sc ${res(m)}">${SKR(m)}</b>`);
+const haftaUp=u=>hfSatir(u,`data-up="${UPS.indexOf(u)}"`,hfAd(u).join(' – ')+' · '+esc(TT(u.d,u.t)),`<b class="tim">${esc(TT(u.d,u.t))||'–'}</b>`);
+/* bilgisayarda iki sütun: "Sırada ne var?" kısa kalan sütuna gider, altta boşluk kalmaz */
+function hfDenge(){const a=document.querySelector('.hfsol'),b=document.querySelector('.hfsag'),o=document.querySelector('.hfiki .o5');if(!a||!b||!o||innerWidth<1000)return;o.remove();(a.offsetHeight<=b.offsetHeight?a:b).append(o)}
+addEventListener('resize',()=>{clearTimeout(hfDenge.t);hfDenge.t=setTimeout(hfDenge,150)});
+/* golcüler: eşit boyda hücreler; çok atan önce, sonra takım sırası */
+const haftaGol=G=>`<div class="hfgl">${[...G].sort((a,b)=>b.g-a.g||CATS.indexOf(a.c[0])-CATS.indexOf(b.c[0])||a.n.localeCompare(b.n,'tr')).map(o=>`<button data-p="${esc(o.n)}" aria-label="${esc(o.n)} · ${golAd(o.g)}">${avi(o.n,IKNO(o.n))}<span><b>${esc(KAD(o.n))}</b><small>${o.c.join(' · ')}${o.g>1?` · <i>${golAd(o.g)}</i>`:''}</small></span></button>`).join('')}</div>`;
 function haftaPage(k){const H=haftalar();if(!H.length)return'';const son=haftaSon();k=H.includes(k)?k:son;const i=H.indexOf(k),V=haftaVeri(k),yeni=k===H[H.length-1]||k===son;
-  const top=V.G.filter(o=>o.g>1),bir=V.G.filter(o=>o.g===1),bas=Math.max(Date.now(),+HTAR(k,7)),ln=yeni?UPS.filter(u=>ist(u.d,u.t).getTime()>Date.now()&&ist(u.d,u.t).getTime()<bas+8*864e5).slice(0,8):[];
+  const bas=Math.max(Date.now(),+HTAR(k,7)),ln=yeni?UPS.filter(u=>ist(u.d,u.t).getTime()>Date.now()&&ist(u.d,u.t).getTime()<bas+8*864e5).slice(0,8):[];
   return`<div class="pgnav"><button class="back" data-pback>← Back</button></div>
   <section class="card hfb"><div class="hfbt"><button class="wkb" data-hafta="${i>0?H[i-1]:''}" ${i>0?'':'disabled'} aria-label="Previous week">‹</button><div><h1>Week in review</h1><p>${haftaAd(k)}</p></div><button class="wkb" data-hafta="${i<H.length-1?H[i+1]:''}" ${i<H.length-1?'':'disabled'} aria-label="Next week">›</button></div>
    <div class="big hfbg"><div><b>${V.L.length}</b><span>Matches</span></div><div><b>${V.w}</b><span>Wins</span></div><div><b>${V.g}</b><span>Goals</span></div><div><b>${V.cs}</b><span>Clean sheets</span></div></div>
    <div class="rpl"><button class="btn sm" data-gorsel="h">${IMGI}Share as image</button><button class="btn sm" data-pshare>${SHRI}Share</button></div></section>
-  <div class="hfiki"><div class="hfsol"><div class="o2"><section class="card"><h2>Results<span>${TRE(`${V.w} galibiyet · ${V.d} beraberlik · ${V.l} mağlubiyet`,`${V.w}W ${V.d}D ${V.l}L`)}</span></h2><div class="hfl">${V.L.map(haftaSatir).join('')}</div></section></div>
-   <div class="o6">${ln.length?`<section class="card"><h2>What's next?</h2><div class="hfl">${ln.map(haftaUp).join('')}</div></section>`:''}</div></div>
+  ${yeni?`<section class="card"><h2>Where our teams stand</h2><div class="hfp">${CATS.map(c=>{const R=(ST[c]||{}).r||[],j=R.findIndex(r=>r[0]==='Fenerbahçe');if(j<0)return'';const r=R[j];return`<button data-go="${c}" aria-label="${c} · ${j+1}. · ${r[7]} ${TRE('puan','points')}"><span class="hcat">${c}</span><b>${j+1}.</b><small>${r[7]} ${TRE('puan','pts')}<br>${r[1]} ${TRE('maç','played')}</small></button>`}).join('')}</div></section>`:''}
+  <div class="hfiki"><div class="hfsol"><div class="o2"><section class="card"><h2>Results</h2><div class="hfl">${V.L.map(haftaSatir).join('')}</div></section></div>
+   <div class="o3">${V.G.length?`<section class="card"><h2>This week's scorers</h2>${haftaGol(V.G)}</section>`:''}</div>
+   <div class="o5">${ln.length?`<section class="card"><h2>What's next?</h2><div class="hfl">${ln.map(haftaUp).join('')}</div></section>`:''}</div></div>
    <div class="hfsag"><div class="o1"><div id="h11" data-h="${k}"></div></div>
-   <div class="o3"><div id="hone" data-h="${k}">${haftaOne(k)}</div></div>
-   <div class="o4">${V.G.length?`<section class="card"><h2>This week's scorers</h2>${top.length?`<div class="hrs">${top.map((o,j)=>`<button class="hs" data-p="${esc(o.n)}"><span class="hsr">${top.findIndex(x=>x.g===o.g)+1}</span>${avi(o.n,IKNO(o.n))}<span class="hsn"><b>${esc(o.n)}</b><small>${o.c.join(' · ')}${POS[o.n]?' · '+PNF(o.n):''}</small></span><span class="hsg">${o.g}</span></button>`).join('')}</div>`:''}${bir.length?`<p class="hfb1"><b>${top.length?TRE('Birer gol:','One goal each:'):TRE('Birer gol atanlar:','One goal each:')}</b> ${bir.map(o=>`<button data-p="${esc(o.n)}">${esc(KAD(o.n))}<small>${o.c[0]}</small></button>`).join('')}</p>`:''}</section>`:''}</div>
-   <div class="o5">${yeni?`<section class="card"><h2>Where our teams stand</h2><div class="hfp">${CATS.map(c=>{const R=(ST[c]||{}).r||[],j=R.findIndex(r=>r[0]==='Fenerbahçe');if(j<0)return'';const r=R[j];return`<button data-go="${c}"><span class="hcat">${c}</span><b>${j+1}.</b><small>${r[7]} ${TRE('puan','pts')} · ${r[1]} ${TRE('maç','P')}</small></button>`}).join('')}</div></section>`:''}</div></div></div>
+   <div class="o4"><div id="hone" data-h="${k}">${haftaOne(k)}</div></div></div></div>
   <p class="upd">Last checked: ${esc(SONK)} · Source: TFF and UEFA</p>`}
 /* haftanın öne çıkanları: maçın oyuncuları (oylama) + o hafta ulaşılan kilometre taşları */
 function haftaOne(k){const V=haftaVeri(k),R=[],K=(OYL&&OYL.kazanan)||{};
@@ -1242,8 +1248,8 @@ function haftaKart(){const k=haftaSon();if(!k)return'';const V=haftaVeri(k);retu
 document.addEventListener('click',e=>{const h=e.target.closest('[data-hafta]');if(h&&!h.disabled){e.preventDefault();const k=h.dataset.hafta;if(pg&&pg.k==='h'){pg={k:'h',w:k};if(ROUTED)history.replaceState(history.state,'','/hafta/'+k+'/');const y=scrollY;render();setTimeout(()=>scrollTo(0,Math.min(y,innerHeight*.3)),0);return}return goPage({k:'h',w:k})}
   const t=e.target.closest('[data-kmac]');if(t){t.previousElementSibling.querySelectorAll('.more').forEach(x=>x.classList.remove('more'));t.remove()}});
 /* oylama sonuçları sonradan gelir: ilgili kartları tazele */
-function oyTaze(){const v=document.getElementById('view');if(!v)return;const h=document.getElementById('hone'),p=document.getElementById('kmk');if((!h&&!p)||(h||p).dataset.oy)return;(h||p).dataset.oy=1;
-  oyListe().then(r=>{if(!r||!(Object.keys(r.kazanan||{}).length+Object.keys(r.onbir||{}).length))return;const h2=document.getElementById('hone'),p2=document.getElementById('kmk');if(h2)h2.innerHTML=haftaOne(h2.dataset.h);if(p2&&pg&&pg.k==='p')p2.innerHTML=careerHTML(pg.n)})}
+function oyTaze(){const v=document.getElementById('view');if(!v)return;hfDenge();const h=document.getElementById('hone'),p=document.getElementById('kmk');if((!h&&!p)||(h||p).dataset.oy)return;(h||p).dataset.oy=1;
+  oyListe().then(r=>{if(!r||!(Object.keys(r.kazanan||{}).length+Object.keys(r.onbir||{}).length))return;const h2=document.getElementById('hone'),p2=document.getElementById('kmk');if(h2){h2.innerHTML=haftaOne(h2.dataset.h);hfDenge()}if(p2&&pg&&pg.k==='p')p2.innerHTML=careerHTML(pg.n)})}
 {const v=document.getElementById('view');if(v){new MutationObserver(oyTaze).observe(v,{childList:true});setTimeout(oyTaze,0)}}
 /* story görseli: haftanın özeti */
 async function gorselHafta(g,k){const V=haftaVeri(k);if(!V.L.length)return'';
@@ -1279,7 +1285,7 @@ function h11Ciz(){const e=document.getElementById('h11');if(!e)return;const k=e.
     const gir=!r.giris?'Sign in and submit':!r.adVar?'Choose a username and submit':"Submit my XI";
     e.innerHTML=`<section class="card h11"><h2>⭐ Team of the week <span class="motk">${kalanS(r.bitis)}</span></h2><p class="motp">${ayni?"Your XI is saved. You can change it until voting closes.":tam?"Your XI is ready. Don't forget to submit it.":"Build your own XI from the academy players who played this week. The most-picked players make the team of the week."}</p>${n?h11Saha(v,B,1):''}<div class="h11b">${tam?(ayni?'':`<button class="btn pri" data-h11gonder>${gir}</button>`)+`<button class="btn sm" data-gorsel="o">${IMGI}Share as image</button>`:`<button class="btn pri" data-h11bas>${n?`Continue · ${n}/11`:"Build your XI"}</button>`}</div>${n?'<p class="note motn">Tap a player to swap him for someone else.</p>':''}</section>`}
   else if(r.sonuc)e.innerHTML=`<section class="card h11"><h2>⭐ Team of the week</h2><p class="motp">The XI our members picked most.</p>${h11Saha(r.sonuc,B)}<div class="h11b"><button class="btn sm" data-gorsel="o">${IMGI}Share as image</button></div></section>`;
-  else e.innerHTML='';motSigH(e)}
+  else e.innerHTML='';motSigH(e);hfDenge()}
 const motSigH=e=>e.querySelectorAll('.h11p .ptn').forEach(b=>{b.style.fontSize='';let f=parseFloat(getComputedStyle(b).fontSize);while(b.scrollWidth>b.clientWidth+.5&&f>9){f-=.5;b.style.fontSize=f+'px'}});
 /* seçim listesi: takım takım o mevkide oynayanlar; altta diğer mevkiler */
 let H11L=null;
