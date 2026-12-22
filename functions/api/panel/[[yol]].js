@@ -181,7 +181,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
       if (!canliDogru(q.veri)) return hata("gecersiz");
       const onceki = await db.prepare(`SELECT veri FROM ${tablo(env)} WHERE id=?`).bind(String(q.id)).first().catch(() => null);
       let eskiV = null; try { eskiV = onceki ? JSON.parse(onceki.veri) : null; } catch (e) {}
-      if ((env.PANEL_BILDIRIM === "1" || env.PANEL_DAL === "tema-deneme") && bildirimlik(eskiV, q.veri) && env.PANEL_GITHUB) {
+      if (bildirimlik(eskiV, q.veri) && env.PANEL_GITHUB) {
         const is = githubYaz(env, `otomasyon/bildirim-tetik/${Date.now()}-${q.id}.txt`, String(q.id), `Bildirim: canlı ${q.id} [CF-Pages-Skip]`).catch(() => {});
         if (waitUntil) waitUntil(is);
       }

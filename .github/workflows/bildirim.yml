@@ -1,0 +1,38 @@
+name: Bildirimler
+# İlk 11, canlı skor, maç verisi ya da oylama değişince (ve maça 1 saat kala) sitenin abonelerine bildirim gönderir.
+# main → fkmac.com aboneleri, tema-deneme → test sitesinin aboneleri. Gönderim yalnızca burada yapılır (sırayla), aynı bildirim iki kez gitmez.
+# Ne gönderildiği otomasyon/bildirim-durum.json'a yazılır.
+on:
+  push:
+    branches: [main, tema-deneme]
+    paths: ['ilk11.js', 'canli.js', 'data.js', 'uyl.js', 'otomasyon/bildirim-tetik/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: bildirim-${{ github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  gonder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ github.ref_name }}' }  # her zaman dalın son hâli: bildirim durumu güncel olsun
+      - run: python3 -m pip install -q pywebpush
+      - name: Gönder
+        env:
+          BILDIRIM_ANAHTAR: ${{ secrets.BILDIRIM_ANAHTAR }}
+          VAPID_OZEL: ${{ secrets.VAPID_OZEL }}
+          SITE: ${{ github.ref_name == 'main' && 'https://fkmac.com' || 'https://tema-deneme.fkmac.pages.dev' }}
+        run: python3 otomasyon/bildirim.py --api "$SITE"
+      - name: Durumu kaydet
+        env:
+          DAL: ${{ github.ref_name }}
+        run: |
+          git config user.name "fkmac-bot"; git config user.email "bildirim@fkmac.com"
+          git rm -q -r --ignore-unmatch otomasyon/bildirim-tetik
+          git add otomasyon/bildirim-durum.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Bildirim durumu [CF-Pages-Skip]"
+          for i in 1 2 3; do git pull -q --rebase origin "$DAL" && git push -q origin "HEAD:$DAL" && break; sleep 5; done

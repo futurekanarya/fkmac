@@ -31,9 +31,9 @@ jobs:
           git commit -q -F /tmp/mesaj.txt
           for i in 1 2 3 4 5; do git push -q origin HEAD:${{ github.ref_name }} && exit 0; git pull -q --rebase origin ${{ github.ref_name }}; done
           exit 1
-      - name: Bildirimi başlat (test sitesi)
-        # gönderimi tek bir yer yapar (bildirim-canli, sırayla): aynı bildirim iki kez gitmez
-        if: github.ref_name == 'tema-deneme' && hashFiles('.github/workflows/bildirim-canli.yml') != ''
+      - name: Bildirimi başlat
+        # gönderimi tek bir yer yapar (bildirim.yml, sırayla): aynı bildirim iki kez gitmez
+        if: hashFiles('.github/workflows/bildirim.yml') != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run bildirim-canli.yml --ref tema-deneme
+        run: gh workflow run bildirim.yml --ref ${{ github.ref_name }}
