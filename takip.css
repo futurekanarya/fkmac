@@ -128,7 +128,7 @@ body.kb #ftoast{bottom:96px}
 /* hata düzeltmeleri 3 Aralık */
 .bars i{flex:none}
 .mrow .mid{flex-direction:column;align-items:center;gap:3px}
-.mrow .mid .ert{display:block;font-style:normal;font-size:10px;font-weight:800;color:var(--loss);white-space:nowrap;line-height:1;text-transform:uppercase;letter-spacing:.04em}
+.mrow .mid .ert{display:block;font-style:normal;font-size:11px;font-weight:600;color:var(--mute);white-space:normal;text-align:center;line-height:1.25;text-wrap:balance}
 /* ===== EK 3 Aralık ===== */
 .ic{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .btn.sm{display:inline-flex;align-items:center;gap:6px}
@@ -370,7 +370,7 @@ h2:has(.saatc){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .mon.hft{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.02em;padding:12px 2px 6px;border-bottom:1px solid var(--line);text-transform:none}
 .mon.hft b{color:var(--yel);font-weight:800}
 .mon.hft:first-child{padding-top:2px}
-@media(max-width:520px){.mrow{grid-template-columns:88px minmax(0,1fr) 66px minmax(0,1fr)!important}.mrow .mid .ert{font-size:11px!important;letter-spacing:0}}
+@media(max-width:520px){.mrow{grid-template-columns:88px minmax(0,1fr) 66px minmax(0,1fr)!important}}
 
 /* Ana sayfa listelerinde kategori rozeti (6 Aralık 2026) */
 .mrow .mcat{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:24px;padding:0 6px;border-radius:7px;font-size:12px!important;font-weight:900;color:#06103f;background:var(--yel);margin-right:8px}
@@ -669,3 +669,5 @@ div.txr{border-bottom:0}
 @media(min-width:821px){.vbox{align-items:center}.vbox>div{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;align-items:center}.vbox>div>b,.vbox>div>small{grid-column:1}.vbox .vbt{grid-column:2;grid-row:1/span 2;margin-top:0;flex-wrap:nowrap}}
 
 .msn{font-size:13px;color:var(--mute,#a3a2c2);font-weight:800}
+/* ertelenen maç: uyarı rengi değil, nötr bilgi (22 Aralık) */
+.hmt .hn,p.upn{color:var(--mute)}

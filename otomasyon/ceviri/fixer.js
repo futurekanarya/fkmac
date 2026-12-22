@@ -3,7 +3,7 @@
 const ST=__STATIC__;
 const SUF=/\b(U1[4-9]|UEFA Youth League|[A-ZÇĞİÖŞÜ][A-Za-zçğıöşüÇĞİÖŞÜ]+)['’](?:nda|nde|nın|nin|nun|nün|dan|den|tan|ten|da|de|ta|te|un|ün|in|ın|yi|yı|ye|ya|e|a|i|ı)\b/g;
 const R={
- en:[[/TFF puan durumu · (\d+)\. hafta sonu\.?/g,'TFF standings · after matchday $1.'],[/\b(\d+)\. hafta maçı, ertelenmiş/g,'Matchday $1 match, postponed'],[/\b(\d+)\. dakika\b/g,'minute $1'],[/^lig · /,'league · '],[/\bpenaltı\b/g,'penalty'],[/, ailesi\b/g,', family'],[/\basist:/g,'assist:'],[/\(dep\.\)/g,'(away)'],
+ en:[[/TFF puan durumu · (\d+)\. hafta sonu\.?/g,'TFF standings · after matchday $1.'],[/\b(\d+)\. haftadan ertelenen maç/g,'Rearranged from matchday $1'],[/\b(\d+)\. dakika\b/g,'minute $1'],[/^lig · /,'league · '],[/\bpenaltı\b/g,'penalty'],[/, ailesi\b/g,', family'],[/\basist:/g,'assist:'],[/\(dep\.\)/g,'(away)'],
   [/\b(\d+)\. matchday/gi,'Matchday $1'],[/\bIn the league (\d+)\./g,'#$1 in the league'],[/\b(\d{4}) born and later\b/g,'born $1 or later'],[/\b(\d{4}) born\b/g,'born $1'],[/\b(\d+) under\b/g,'under $1'],
   [/\b1 matches\b/g,'1 match'],[/\b1 goals\b/g,'1 goal'],[/\b1 players\b/g,'1 player'],[/\b1 teams\b/g,'1 team'],[/\b1 leagues\b/g,'1 league'],[/\b1 weeks\b/g,'1 week'],[/\b1 players selected\b/g,'1 player selected'],[/\b1 substitutions\b/g,'1 substitution']],
  de:[[/\bIn der Liga (\d+)\./g,'Platz $1 in der Liga'],[/\b(\d{4}) und jünger\b/g,'Jahrgang $1 und jünger'],[/\b(\d{4}) (?:geboren|Geborene)\b/g,'Jahrgang $1'],[/\b(\d+) unter\b/g,'unter $1'],

@@ -12,10 +12,13 @@ const ist = (d, t) => { const [a, b, c] = d.split("."); const [h, mi] = (t || "1
 const T = (x) => x.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
 const E = (s) => String(s).replace(/([,;\\])/g, "\\$1");
 
+// Haritanın TFF adıyla bulamadığı sahalar: elle doğrulanan yer (app.js YER ile aynı)
+const YER = [{ b: "Ekrem Karaberbero", ad: "Ekrem Karaberberoğlu Altyapı Tesisleri, Serdivan, Sakarya" }];
+
 function ev(u, now) {
   const s = ist(u.d, u.t), e = new Date(s.getTime() + ((u.c === "U14" || u.c === "U15") && !u.uyl ? 100 : 110) * 60000);
   const h = u.h ? "Fenerbahçe" : u.o, a = u.h ? u.o : "Fenerbahçe";
-  const v = u.v || ""; // yalnızca TFF'den okunan saha; tahmin yok
+  const tv = u.v || "", v = YER.find((y) => tv.startsWith(y.b))?.ad || tv; // yalnızca TFF'den okunan saha; tahmin yok
   const sc = u.fb != null ? ` (${u.h ? u.fb + "-" + u.op : u.op + "-" + u.fb})` : "";
   return [
     "BEGIN:VEVENT",

@@ -20,5 +20,6 @@ const MILEK={
 const ASEK={
 "359278":{"Enes Aker":"Umut Kaya","Utku Efe Özkan":"Umut Kaya","Osman Kurumahmut":"Mustafa Osman Saymaz"},
 "359308":{"Kerem Güç":"Ayaz Özbuğutu","Ayaz Özbuğutu":"Ahmet Eymen Sert"},
-"359311":{"Yunus Emre Alkan":"Muhammet Salih İlbars","Kaan Özacar":"Utku Efe Özkan"}
+"359311":{"Yunus Emre Alkan":"Muhammet Salih İlbars","Kaan Özacar":"Utku Efe Özkan"},
+"365192":{"Salih Küçükosmanoğlu":"İnanç Kayihan"}
 };
