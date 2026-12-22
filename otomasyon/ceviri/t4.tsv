@@ -122,7 +122,6 @@ Oylama kapanana kadar değiştirebilirsin.	You can change it until voting closes
 Profil sahiplerinin oylarıyla seçildi.	Chosen by votes from profile holders.	∅	∅	∅
 Oylama kapandı.	Voting is closed.	∅	∅	∅
 Oy kaydedilemedi, tekrar dener misin?	Couldn't save your vote, please try again.	∅	∅	∅
-<b>Maçın oyuncusu oylaması</b> hesap gerektirir. Verdiğin oy kullanıcı adınla birlikte saklanır; kime oy verdiğini yalnızca site yöneticisi görebilir, ziyaretçilere yalnızca kazanan gösterilir. Hesabını silersen oyların isimsiz kalır.	<b>Player-of-the-match voting</b> requires an account. Your vote is stored with your username; only the site admin can see who you voted for, and visitors only see the winner. If you delete your account, your votes stay without a name.	∅	∅	∅
 Gol yemeden biten maç	Clean sheets	∅	∅	∅
 tamamını oynadığı maçlar	full matches played	∅	∅	∅
 Maç başına yenen gol	Goals conceded per match	∅	∅	∅
@@ -187,3 +186,29 @@ Takip ettiğin oyuncular	Players you follow	∅	∅	∅
 <b>⭐ Oyuncularımdan haber ver</b>	<b>⭐ Alerts for my players</b>	∅	∅	∅
 İlk 11'de olunca, oyuna girince, gol atınca ya da asist yapınca	In the line-up, coming on, scoring or assisting	∅	∅	∅
 Oyuncu sayfasındaki ☆ Takip et düğmesiyle oyuncu seçersen burası açılır.	Follow players with the ☆ Follow button on their page to switch this on.	∅	∅	∅
+Haftanın özeti	Week in review	∅	∅	∅
+Haftanın özeti | FK Maç Merkezi	Week in review | FK Maç Merkezi	∅	∅	∅
+<b>Haftanın özeti</b>	<b>Week in review</b>	∅	∅	∅
+Haftanın golcüleri	This week's scorers	∅	∅	∅
+Takımlarımızın sırası	Where our teams stand	∅	∅	∅
+Sırada ne var?	What's next?	∅	∅	∅
+Haftanın öne çıkanları	Highlights of the week	∅	∅	∅
+Maç öncesi üç bilgi	Three things before kick-off	∅	∅	∅
+⭐ Haftanın 11'i	⭐ Team of the week	∅	∅	∅
+11'ini kur	Build your XI	∅	∅	∅
+Devam et ·	Continue ·	∅	∅	∅
+11'imi gönder	Submit my XI	∅	∅	∅
+Giriş yap ve gönder	Sign in and submit	∅	∅	∅
+Kullanıcı adı seç ve gönder	Choose a username and submit	∅	∅	∅
+11'in kaydedildi. Seçim kapanana kadar değiştirebilirsin.	Your XI is saved. You can change it until voting closes.	∅	∅	∅
+11'in hazır, göndermeyi unutma.	Your XI is ready. Don't forget to submit it.	∅	∅	∅
+Bu hafta oynayan gençlerimizden kendi 11'ini kur. En çok seçilenler haftanın 11'i olacak.	Build your own XI from the academy players who played this week. The most-picked players make the team of the week.	∅	∅	∅
+Bir oyuncuya dokunursan yerine başkasını seçebilirsin.	Tap a player to swap him for someone else.	∅	∅	∅
+Kimin kimi seçtiğini yalnızca site yöneticisi görebilir.	Only the site admin can see who picked whom.	∅	∅	∅
+Site üyelerinin en çok seçtiği 11.	The XI our members picked most.	∅	∅	∅
+Diğer mevkilerden seç	Pick from other positions	∅	∅	∅
+Bu bölge dolu, önce birini çıkar.	This line is full. Remove someone first.	∅	∅	∅
+11'in kaydedildi	Your XI is saved	∅	∅	∅
+Seçim kapandı.	Voting has closed.	∅	∅	∅
+11'in kaydedilemedi, tekrar dener misin?	Couldn't save your XI. Try again?	∅	∅	∅
+<b>Maçın oyuncusu ve haftanın 11’i</b> hesap gerektirir. Seçimin kullanıcı adınla birlikte saklanır; kimi seçtiğini yalnızca site yöneticisi görebilir, ziyaretçilere yalnızca sonuç gösterilir. Hesabını silersen seçimlerin isimsiz kalır.	<b>Player of the match and team of the week</b> need an account. Your picks are stored with your username; only the site admin can see who you picked, and visitors only see the result. If you delete your account, your picks stay without a name.	∅	∅	∅

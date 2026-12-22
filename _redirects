@@ -5,3 +5,5 @@
 /oyuncu/:slug/ /oyuncu/ 200
 /mac/:id /mac/ 200
 /mac/:id/ /mac/ 200
+/hafta/:hafta /hafta/ 200
+/hafta/:hafta/ /hafta/ 200

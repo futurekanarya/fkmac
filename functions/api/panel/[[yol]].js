@@ -193,7 +193,8 @@ export async function onRequest({ request, env, params, waitUntil }) {
       const [oy, ol] = env.PANEL_DAL === "main" ? ["oy_ana", "oylama_ana"] : ["oy", "oylama"];
       const O = (await db.prepare(`SELECT mid, acilis, kapanis, sonuc, n FROM ${ol} ORDER BY acilis DESC LIMIT 60`).all().catch(() => ({}))).results || [];
       const L = (await db.prepare(`SELECT o.mid, o.oyuncu, o.zaman, u.ad FROM ${oy} o LEFT JOIN uye u ON u.id=o.uid ORDER BY o.zaman DESC LIMIT 5000`).all().catch(() => ({}))).results || [];
-      return json({ ok: true, simdi: simdi(), oylama: O, oylar: L.map((x) => [x.mid, x.oyuncu, x.zaman, x.ad || ""]) });
+      const h11 = ((await db.prepare(`SELECT o.h, o.v, o.z, u.ad FROM ${env.PANEL_DAL === "main" ? "h11_ana" : "h11"} o LEFT JOIN uye u ON u.id=o.uid ORDER BY o.h DESC, o.z DESC LIMIT 1500`).all().catch(() => ({}))).results || []).map((x) => ({ h: x.h, v: JSON.parse(x.v), z: x.z, ad: x.ad || "" }));
+      return json({ ok: true, simdi: simdi(), oylama: O, oylar: L.map((x) => [x.mid, x.oyuncu, x.zaman, x.ad || ""]), h11 });
     }
     if (yol === "istek" && m === "POST") {
       if (Number(request.headers.get("content-length") || 0) > 420000) return hata("buyuk", 413);

@@ -104,3 +104,5 @@ label.dosya{display:block;text-align:center;cursor:pointer;margin-top:14px}
 .oysat em{flex:none;font:800 16px Inter;font-variant-numeric:tabular-nums}
 .oykim{margin-top:8px}.oykim div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
 .oykim b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oykim small{color:var(--mute);font-size:12px;white-space:nowrap}
+.h11z{margin:0;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.55}.h11z b{display:block;font-size:12px;color:var(--mute)}.h11z em{font-style:normal;font-weight:800;color:var(--yel)}.h11z span{color:var(--mute)}
+.oykim11{margin-top:8px}.oykim11 div{padding:10px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5}.oykim11 p{display:flex;justify-content:space-between;gap:8px;margin:0 0 3px}.oykim11 small{color:var(--mute);font-size:12px;white-space:nowrap}.oykim11 span{display:block;color:#c9d1ff}

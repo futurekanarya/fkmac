@@ -339,9 +339,9 @@ def main():
 
     # site haritası: tarih yalnızca veriden (son oynanan maç), her güncellemede gereksiz değişiklik olmasın
     son = max(lm.values()) if lm else None
-    for u in ['/', '/u19/', '/u17/', '/u16/', '/u15/', '/u14/']:
+    for u in ['/', '/hafta/', '/u19/', '/u17/', '/u16/', '/u15/', '/u14/']:
         if son: lm[u] = son
-    U_ = ['/', '/u19/', '/u17/', '/u16/', '/u15/', '/u14/', '/sss/', '/gizlilik/']
+    U_ = ['/', '/hafta/', '/u19/', '/u17/', '/u16/', '/u15/', '/u14/', '/sss/', '/gizlilik/']
     U_ += [f'/oyuncu/{s}/' for s in sorted(meta['p'])]
     mlar = sorted(meta['m'], key=lambda i: (not i.startswith('uyl'), i))
     U_ += [f'/mac/{i}/' for i in mlar]

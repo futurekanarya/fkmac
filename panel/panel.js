@@ -211,7 +211,7 @@ function oylarCiz() {
   const O = [...j.oylama.map((o) => ({ ...o, L: G[o.mid] || [] })), ...Object.keys(G).filter((id) => !j.oylama.some((o) => o.mid === id)).map((id) => ({ mid: id, kapanis: 0, L: G[id] }))];
   const sa = (z) => new Date(z * 1000).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   const kal = (z) => { const s = z - t; return s < 3600 ? Math.max(1, Math.round(s / 60)) + ' dk' : Math.round(s / 3600) + ' saat'; };
-  $('#ana').innerHTML = `${ustMenu('oylar')}<p class="not">Kimin kime oy verdiğini yalnızca sen görürsün. Ziyaretçiler oylama kapanınca yalnızca kazananı görür.</p>${O.map((o) => {
+  $('#ana').innerHTML = `${ustMenu('oylar')}<p class="not">Kimin kime oy verdiğini yalnızca sen görürsün. Ziyaretçiler oylama kapanınca yalnızca sonucu görür.</p>${O.map((o) => {
     const m = DATA.M.find((x) => x.id === o.mid), acik = o.kapanis > t, say = {};
     o.L.forEach((x) => { say[x[1]] = (say[x[1]] || 0) + 1; });
     const K = Object.entries(say).sort((a, b) => b[1] - a[1]), en = K.length ? K[0][1] : 1, kz = o.sonuc ? JSON.parse(o.sonuc) : [];
@@ -219,7 +219,19 @@ function oylarCiz() {
       <p class="not" style="margin:2px 0 8px">${m ? esc(m.d.slice(0, 5)) + ' · ' : ''}${acik ? `<b class="acik">Açık</b> · ${kal(o.kapanis)} kaldı` : 'Kapandı'} · ${o.L.length} oy${!acik && kz.length ? ` · Kazanan: <b>${kz.map(esc).join(', ')}</b>` : !acik && o.L.length && o.kapanis ? ' · yeterli oy çıkmadı' : ''}</p>
       ${K.map(([n, c]) => `<div class="oysat">${av(n)}<span><b>${esc(n)}</b><i style="width:${Math.round(c / en * 100)}%"></i></span><em>${c}</em></div>`).join('')}
       ${o.L.length ? `<button class="ikinci" data-oykim="${esc(o.mid)}">${OYAC.has(o.mid) ? 'Gizle' : 'Kim kime oy verdi?'}</button>${OYAC.has(o.mid) ? `<div class="oykim">${o.L.map((x) => `<div><b>${x[3] ? esc(x[3]) : 'Silinmiş hesap'}</b><span>${esc(x[1])}</span><small>${sa(x[2])}</small></div>`).join('')}</div>` : ''}` : ''}</div>`;
-  }).join('') || '<div class="kart"><p class="not">Henüz oylama yok. Maçın sonucu ve kadrosu siteye gelince kendiliğinden açılır.</p></div>'}`;
+  }).join('') || '<div class="kart"><p class="not">Henüz oylama yok. Maçın sonucu ve kadrosu siteye gelince kendiliğinden açılır.</p></div>'}${onbirler(j.h11 || [], sa)}`;
+}
+// haftanın 11'i: hafta hafta en çok seçilenler ve kimin kimi seçtiği
+const H11AD = { KL: 'Kaleci', DF: 'Defans', OS: 'Orta saha', FV: 'Forvet' };
+function onbirler(L, sa) {
+  const G = {}; for (const x of L) (G[x.h] = G[x.h] || []).push(x);
+  const hf = (h) => { const [y, a, g] = h.split('-').map(Number), f = (n) => new Date(Date.UTC(y, a - 1, g + n)).toLocaleDateString('tr-TR', { timeZone: 'UTC', day: 'numeric', month: 'long' }); return f(0) + ' – ' + f(6); };
+  return Object.keys(G).sort().reverse().map((h) => {
+    const X = G[h], b = Date.parse(h + 'T00:00:00Z') / 1000 + 9 * 86400 + 18 * 3600, acik = Date.now() / 1000 < b, k = 'h' + h;
+    return `<div class="kart oyk"><div class="oybas"><span class="kt">11</span><b>Haftanın 11'i · ${hf(h)}</b></div><p class="not" style="margin:2px 0 8px">${acik ? '<b class="acik">Açık</b> · ' + sa(b) + "'e kadar" : 'Kapandı'} · ${X.length} üye seçti</p>
+      ${Object.keys(H11AD).map((z) => { const say = {}; X.forEach((x) => (x.v[z] || []).forEach((n) => { say[n] = (say[n] || 0) + 1; })); const S = Object.entries(say).sort((p, q) => q[1] - p[1] || p[0].localeCompare(q[0], 'tr')); return `<p class="h11z"><b>${H11AD[z]}</b> ${S.slice(0, 8).map(([n, c]) => `${esc(n)} <em>${c}</em>`).join(', ')}${S.length > 8 ? ` <span>+${S.length - 8} oyuncu</span>` : ''}</p>`; }).join('')}
+      <button class="ikinci" data-oykim="${k}">${OYAC.has(k) ? 'Gizle' : 'Kim kimi seçti?'}</button>${OYAC.has(k) ? `<div class="oykim11">${X.map((x) => `<div><p><b>${x.ad ? esc(x.ad) : 'Silinmiş hesap'}</b><small>${sa(x.z)}</small></p>${Object.keys(H11AD).map((z) => `<span>${(x.v[z] || []).map(esc).join(', ')}</span>`).join('')}</div>`).join('')}</div>` : ''}</div>`;
+  }).join('');
 }
 
 // --- canlı ---

@@ -32,6 +32,8 @@
   Cache-Control: no-store
 /sss/
   Cache-Control: no-store
+/hafta/*
+  Cache-Control: no-store
 /gizlilik/
   Cache-Control: no-store
 /panel/*
