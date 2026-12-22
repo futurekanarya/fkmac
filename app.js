@@ -173,9 +173,9 @@ function genel(){
 function puan(){const cs=cat==='ALL'?CATS:[cat];return cs.map(c=>{const t=`<section class="card"><h2>${LIG[c]}${fBtn('l',c)}</h2>${tableHTML(c,false)}</section>`;return c==='U19'?`<div class="ptwin">${t}<section class="card"><h2>UEFA Gençlik Ligi 2026/27 <span style="font-size:12px;color:var(--mute);font-weight:500">lig aşaması · 5. hafta sonu</span>${fBtn('l','UYL')}</h2>${uylTable(false,ST.U19.r.length)}</section></div>`:t}).join('')}
 function mrow(m,up){
   const h=m.h?'Fenerbahçe':m.o,a=m.h?m.o:'Fenerbahçe';
-  const mid=up?`<span class="vs">-</span>${m.n?`<em class="ert" title="${esc(m.n)}">ertelenen maç</em>`:''}`:`<span class="sc ${res(m)}">${m.fb==null?'?':m.h?m.fb+' - '+m.op:m.op+' - '+m.fb}</span>`;
+  const mid=up?'<span class="vs">-</span>':`<span class="sc ${res(m)}">${m.fb==null?'?':m.h?m.fb+' - '+m.op:m.op+' - '+m.fb}</span>`;
   const bg=BUGUNMU(m.d),ust=up?(bg?'Bugün':DS(m.d)):(bg&&m.t?TT(m.d,m.t):DS(m.d)),alt=up?(TT(m.d,m.t)||'-'):'';
-  return`<button class="mrow" ${up?`data-up="${UPS.indexOf(m)}"`:`${m.uyl?'data-u':'data-m'}="${m.id}"`}><span class="dt" title="${day(m.d)} ${m.d}${m.w?' · '+m.w+'. hafta':''}">${cat==='ALL'?`<span class="hcat mcat${m.uyl?' uy':''}">${m.c}</span>`:CL(m)}<span class="dd"><b>${esc(ust)}</b><small>${up?esc(alt):`<i class="ms">MS</i>`}</small></span></span><span class="h ${m.h?'me':''}"><span class="mn">${TN(h)}</span>${tb(h,'mlg')}</span><span class="mid">${mid}</span><span class="a ${m.h?'':'me'}">${tb(a,'mlg')}<span class="mn">${TN(a)}</span></span></button>`;
+  return`<button class="mrow" ${up?`data-up="${UPS.indexOf(m)}"`:`${m.uyl?'data-u':'data-m'}="${m.id}"`}><span class="dt" title="${day(m.d)} ${m.d}${m.w?' · '+m.w+'. hafta':''}">${cat==='ALL'?`<span class="hcat mcat${m.uyl?' uy':''}">${m.c}</span>`:CL(m)}<span class="dd"><b>${esc(ust)}</b><small>${up?esc(alt):`<i class="ms">MS</i>`}</small></span></span><span class="h ${m.h?'me':''}"><span class="mn">${TN(h)}</span>${tb(h,'mlg')}</span><span class="mid">${mid}</span><span class="a ${m.h?'':'me'}">${tb(a,'mlg')}<span class="mn">${TN(a)}</span></span>${up&&m.n?`<em class="ert">${esc(m.n)}</em>`:''}</button>`;
 }
 function maclar(){
   const f=x=>cat==='ALL'||x.c===cat;
