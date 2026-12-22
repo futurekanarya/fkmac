@@ -8,5 +8,5 @@ const YAY={
 "12.12.2026 Başakşehir":["FB TV"],
 "17.12.2026 Başakşehir":["FB TV","https://www.youtube.com/live/IYt0oN08y-c"],
 "20.12.2026 Kasımpaşa":["FB TV · YouTube","https://www.youtube.com/live/X0xdJjEDxGA?si=Z-04sGo0EiaDRpxw"],
-"22.12.2026 Başakşehir":["FB TV · YouTube"]
+"22.12.2026 Başakşehir":["FB TV · YouTube","https://www.youtube.com/live/JnbQ6O6zdPQ?si=OQDsEXWLvroIkz9b"]
 };
