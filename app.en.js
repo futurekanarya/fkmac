@@ -1201,6 +1201,14 @@ const haftaUp=u=>hfSatir(u,`data-up="${UPS.indexOf(u)}"`,hfAd(u).join(' – ')+'
 /* bilgisayarda iki sütun: "Sırada ne var?" kısa kalan sütuna gider, altta boşluk kalmaz */
 function hfDenge(){const a=document.querySelector('.hfsol'),b=document.querySelector('.hfsag'),o=document.querySelector('.hfiki .o5');if(!a||!b||!o||innerWidth<1000)return;o.remove();(a.offsetHeight<=b.offsetHeight?a:b).append(o)}
 addEventListener('resize',()=>{clearTimeout(hfDenge.t);hfDenge.t=setTimeout(hfDenge,150)});
+/* Eksik maç: ligin oynadığı haftalardan bizim henüz oynamadıklarımız. Bay geçtiğimiz hafta eksik sayılmaz.
+   Yeni tarihi belli olan ertelemeler UPS'ten; tarihi belli olmayanlar haftada oynamayan takımlardan anlaşılır */
+function eksikMac(c){const T=((ST[c]||{}).r||[]).map(r=>norm(r[0])),fb=norm('Fenerbahçe'),H={};if(!T.length)return 0;
+  (FORM[c]||[]).forEach(r=>{(H[r[0]]=H[r[0]]||new Set()).add(norm(r[1])).add(norm(r[2]))});
+  const tek=T.length%2,yari=tek?T.length:T.length-1,biz=new Set(M.filter(m=>m.c===c&&m.fb!=null).map(m=>+m.w)),bay={},bel={};let n=0;
+  Object.keys(H).map(Number).forEach(w=>{const o=H[w];if(o.size<T.length/2||biz.has(w)||o.has(fb))return;const y=Math.ceil(w/yari);
+    if(UPS.some(u=>!u.uyl&&u.c===c&&+u.w===w))n++;else if(tek&&T.filter(t=>!o.has(t)).length===1)bay[y]=1;else bel[y]=(bel[y]||0)+1});
+  Object.keys(bel).forEach(y=>{n+=Math.max(0,bel[y]-(tek&&!bay[y]?1:0))});return n}
 /* golcüler: eşit boyda hücreler; çok atan önce, sonra takım sırası */
 const haftaGol=G=>`<div class="hfgl">${[...G].sort((a,b)=>b.g-a.g||CATS.indexOf(a.c[0])-CATS.indexOf(b.c[0])||a.n.localeCompare(b.n,'tr')).map(o=>`<button data-p="${esc(o.n)}" aria-label="${esc(o.n)} · ${golAd(o.g)}">${avi(o.n,IKNO(o.n))}<span><b>${esc(KAD(o.n))}</b><small>${o.c.join(' · ')}${o.g>1?` · <i>${golAd(o.g)}</i>`:''}</small></span></button>`).join('')}</div>`;
 function haftaPage(k){const H=haftalar();if(!H.length)return'';const son=haftaSon();k=H.includes(k)?k:son;const i=H.indexOf(k),V=haftaVeri(k),yeni=k===H[H.length-1]||k===son;
@@ -1209,7 +1217,7 @@ function haftaPage(k){const H=haftalar();if(!H.length)return'';const son=haftaSo
   <section class="card hfb"><div class="hfbt"><button class="wkb" data-hafta="${i>0?H[i-1]:''}" ${i>0?'':'disabled'} aria-label="Previous week">‹</button><div><h1>Week in review</h1><p>${haftaAd(k)}</p></div><button class="wkb" data-hafta="${i<H.length-1?H[i+1]:''}" ${i<H.length-1?'':'disabled'} aria-label="Next week">›</button></div>
    <div class="big hfbg"><div><b>${V.L.length}</b><span>Matches</span></div><div><b>${V.w}</b><span>Wins</span></div><div><b>${V.g}</b><span>Goals</span></div><div><b>${V.cs}</b><span>Clean sheets</span></div></div>
    <div class="rpl"><button class="btn sm" data-gorsel="h">${IMGI}Share as image</button><button class="btn sm" data-pshare>${SHRI}Share</button></div></section>
-  ${yeni?`<section class="card"><h2>Where our teams stand</h2><div class="hfp">${CATS.map(c=>{const R=(ST[c]||{}).r||[],j=R.findIndex(r=>r[0]==='Fenerbahçe');if(j<0)return'';const r=R[j];return`<button data-go="${c}" aria-label="${c} · ${j+1}. · ${r[7]} ${TRE('puan','points')}"><span class="hcat">${c}</span><b>${j+1}.</b><small>${r[7]} ${TRE('puan','pts')}<br>${r[1]} ${TRE('maç','played')}</small></button>`}).join('')}</div></section>`:''}
+  ${yeni?`<section class="card"><h2>Where our teams stand</h2><div class="hfp">${CATS.map(c=>{const R=(ST[c]||{}).r||[],j=R.findIndex(r=>r[0]==='Fenerbahçe');if(j<0)return'';const r=R[j],ek=eksikMac(c);return`<button data-go="${c}" aria-label="${c} · ${j+1}. · ${r[7]} ${TRE('puan','points')} · ${r[1]} ${TRE('maç','played')}${ek?' · '+TRE(ek+' eksik maç',ek+' in hand'):''}"><span class="hcat">${c}</span><b>${j+1}.</b><small>${r[7]} ${TRE('puan','pts')}<br>${r[1]} ${TRE('maç','played')}</small>${ek?`<em>${ek} ${TRE('eksik','in hand')}</em>`:''}</button>`}).join('')}</div></section>`:''}
   <div class="hfiki"><div class="hfsol"><div class="o2"><section class="card"><h2>Results</h2><div class="hfl">${V.L.map(haftaSatir).join('')}</div></section></div>
    <div class="o3">${V.G.length?`<section class="card"><h2>This week's scorers</h2>${haftaGol(V.G)}</section>`:''}</div>
    <div class="o5">${ln.length?`<section class="card"><h2>What's next?</h2><div class="hfl">${ln.map(haftaUp).join('')}</div></section>`:''}</div></div>

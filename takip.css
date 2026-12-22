@@ -716,7 +716,9 @@ div.txr{border-bottom:0}
 .hfp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .hfp button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:10px 2px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04);color:var(--ink);font-family:inherit;cursor:pointer}
 .hfp b{font-size:22px;font-weight:900;color:var(--yel);line-height:1.1}.hfp small{font-size:12px;color:var(--mute);text-align:center;line-height:1.35;white-space:nowrap}
-@container (max-width:290px){.hfp{gap:4px}.hfp small{font-size:11px}.hfp b{font-size:20px}}
+.hfp em{padding:3px 8px;border-radius:999px;background:rgba(253,185,30,.14);color:var(--yel);font:700 11.5px/1.25 Inter,sans-serif;white-space:nowrap}
+@container (max-width:330px){.hfp small{font-size:11px;letter-spacing:-.02em}.hfp em{padding:0;background:none;font-size:11px;letter-spacing:-.02em}}
+@container (max-width:290px){.hfp{gap:4px}.hfp small,.hfp em{font-size:10.5px}.hfp b{font-size:20px}}
 .kml{display:grid}
 .kmr{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}
 .kmr:first-child{border-top:0;padding-top:2px}
