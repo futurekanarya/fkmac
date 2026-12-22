@@ -1,4 +1,4 @@
-// Ortak yardımcılar (rota değildir): cevap, oturum, data.js okuma. api/oy ve api/h11 kullanır.
+// Ortak yardımcılar (rota değildir): cevap, oturum, data.js okuma, oylama sonucu. api/oy, api/h11 ve api/panel kullanır.
 export const json = (o, s = 200) => new Response(JSON.stringify(o), {
   status: s,
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
@@ -38,4 +38,48 @@ export async function veri(req, env) {
   }
   VERI = L; VERI_T = Date.now();
   return L;
+}
+
+// Ana site ile test sitesi aynı veritabanını kullanır; oylar ayrı tablolarda durur. az: sonuç için en az oy
+export const site = (env) => {
+  const ana = env.PANEL_DAL === "main", e = ana ? "_ana" : "";
+  return { oy: "oy" + e, ol: "oylama" + e, h11: "h11" + e, h11s: "h11s" + e, ip: "oyiptal" + e, az: ana ? 5 : 1 };
+};
+// Yöneticinin panelden geçersiz saydığı oylar. tur 'm': maçın oyuncusu (k = maç), 'h': haftanın 11'i (k = haftanın pazartesisi)
+export const iptalTablo = (db, a) => db.prepare(`CREATE TABLE IF NOT EXISTS ${a.ip} (tur TEXT NOT NULL, k TEXT NOT NULL, uid INTEGER NOT NULL, z INTEGER NOT NULL, PRIMARY KEY (tur, k, uid))`);
+
+// Maçın oyuncusu: geçerli oylardan kazanan(lar)
+export async function macSonuc(db, a, mid) {
+  const r = (await db.prepare(`SELECT oyuncu, COUNT(*) c FROM ${a.oy} WHERE mid=?1 AND uid NOT IN (SELECT uid FROM ${a.ip} WHERE tur='m' AND k=?1) GROUP BY oyuncu ORDER BY c DESC`).bind(mid).all()).results || [];
+  const n = r.reduce((s, y) => s + y.c, 0);
+  return { n, k: n && n >= a.az ? r.filter((y) => y.c === r[0].c).map((y) => y.oyuncu) : [] };
+}
+
+// ---- haftanın 11'i ----
+export const SAYI = { KL: 1, DF: 4, OS: 3, FV: 3 };
+export const PZT = (h) => { const [y, a, g] = h.split("-").map(Number); return Date.UTC(y, a - 1, g) / 1000; };
+export const haftaBitis = (h) => PZT(h) + 9 * 86400 + 18 * 3600;   // çarşamba 21.00 (Türkiye)
+// O hafta süre alan oyuncularımız ve dakikaları
+export function haftaAday(V, h) {
+  const a = PZT(h) - 3 * 3600, b = a + 7 * 86400, o = {};
+  for (const m of Object.values(V)) if (m.bas >= a && m.bas < b) for (const [n, d] of Object.entries(m.dk)) o[n] = (o[n] || 0) + d;
+  return o;
+}
+function onbir(L, dk) {
+  const say = {};
+  for (const v of L) for (const k in SAYI) for (const n of v[k] || []) { const x = k + "|" + n; say[x] = (say[x] || 0) + 1; }
+  const S = Object.entries(say).map(([x, c]) => { const i = x.indexOf("|"); return { k: x.slice(0, i), n: x.slice(i + 1), c }; })
+    .sort((a, b) => b.c - a.c || (dk[b.n] || 0) - (dk[a.n] || 0) || a.n.localeCompare(b.n, "tr"));
+  const R = { KL: [], DF: [], OS: [], FV: [] }, var_ = new Set();
+  for (const x of S) if (R[x.k].length < SAYI[x.k] && !var_.has(x.n)) { R[x.k].push(x.n); var_.add(x.n); }
+  // Bir oyuncu iki ayrı bölgede seçildiyse bir bölge eksik kalabilir: en çok seçilen boştakilerle tamamla
+  for (const k in SAYI) for (const x of S) if (R[k].length < SAYI[k] && !var_.has(x.n)) { R[k].push(x.n); var_.add(x.n); }
+  return R;
+}
+// Geçerli seçimlerden haftanın 11'ini hesaplayıp yazar (yeterli seçim yoksa {})
+export async function haftaSonuc(req, env, db, a, h) {
+  const L = ((await db.prepare(`SELECT v FROM ${a.h11} WHERE h=?1 AND uid NOT IN (SELECT uid FROM ${a.ip} WHERE tur='h' AND k=?1)`).bind(h).all()).results || []).map((y) => JSON.parse(y.v));
+  const v = L.length && L.length >= a.az ? onbir(L, haftaAday(await veri(req, env), h)) : {};
+  await db.prepare(`INSERT INTO ${a.h11s} (h, v, n) VALUES (?1,?2,?3) ON CONFLICT(h) DO UPDATE SET v=?2, n=?3`).bind(h, JSON.stringify(v), L.length).run();
+  return v;
 }

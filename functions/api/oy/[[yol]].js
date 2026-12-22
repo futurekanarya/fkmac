@@ -4,14 +4,11 @@
 // Ziyaretçi oy sayısını görmez; oylama kapanınca yalnızca kazanan görünür. Kimin kime oy verdiğini yalnızca yönetici, panelden görür (/api/panel/oylar).
 
 import { tetikle } from "../../_tetik.js";
-import { json, hata, simdi, kimOturum, ayniKaynak, veri } from "../../_ortak.js";
+import { json, hata, simdi, kimOturum, ayniKaynak, veri, site, iptalTablo, macSonuc } from "../../_ortak.js";
 
 const SURE = 24 * 3600;      // oylama süresi
 const TAZE = 4 * 86400;      // bu kadar eski maça yeni oylama açılmaz
-// Ana site ile test sitesi aynı veritabanını kullanır; oylar ayrı tablolarda durur.
-const ayar = (env) => env.PANEL_DAL === "main"
-  ? { oy: "oy_ana", ol: "oylama_ana", az: 5, ilk: "20261222" }   // az: kazanan ilanı için en az oy · ilk: bu tarihten önceki maçlara açılmaz
-  : { oy: "oy", ol: "oylama", az: 1, ilk: "20261218" };
+const ayar = (env) => ({ ...site(env), ilk: env.PANEL_DAL === "main" ? "20261222" : "20261218" });   // ilk: bu tarihten önceki maçlara oylama açılmaz
 
 let semaHazir = false;
 async function sema(db, a) {
@@ -19,6 +16,7 @@ async function sema(db, a) {
   await db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS ${a.oy} (mid TEXT NOT NULL, uid INTEGER NOT NULL, oyuncu TEXT NOT NULL, zaman INTEGER NOT NULL, PRIMARY KEY (mid, uid))`),
     db.prepare(`CREATE TABLE IF NOT EXISTS ${a.ol} (mid TEXT PRIMARY KEY, acilis INTEGER NOT NULL, kapanis INTEGER NOT NULL, sonuc TEXT, n INTEGER)`),
+    iptalTablo(db, a),
   ]);
   semaHazir = true;
 }
@@ -33,9 +31,8 @@ async function oylamalar(req, env, db, a, waitUntil) {
   if (yeni.length || bitti.length) {
     const is = yeni.map((id) => db.prepare(`INSERT OR IGNORE INTO ${a.ol} (mid, acilis, kapanis) VALUES (?,?,?)`).bind(id, t, t + SURE));
     for (const x of bitti) {
-      const r = (await db.prepare(`SELECT oyuncu, COUNT(*) c FROM ${a.oy} WHERE mid=? GROUP BY oyuncu ORDER BY c DESC`).bind(x.mid).all()).results || [];
-      const n = r.reduce((s, y) => s + y.c, 0);
-      is.push(db.prepare(`UPDATE ${a.ol} SET sonuc=?, n=? WHERE mid=?`).bind(JSON.stringify(n >= a.az ? r.filter((y) => y.c === r[0].c).map((y) => y.oyuncu) : []), n, x.mid));
+      const r = await macSonuc(db, a, x.mid);
+      is.push(db.prepare(`UPDATE ${a.ol} SET sonuc=?, n=? WHERE mid=?`).bind(JSON.stringify(r.k), r.n, x.mid));
     }
     await db.batch(is);
     if (waitUntil) waitUntil(tetikle(env, "oylama").catch(() => {})); // "oylama açıldı" / "kazanan belli oldu" bildirimi
@@ -62,7 +59,7 @@ export async function onRequest({ request: req, env, params, waitUntil }) {
         for (const x of r) { const y = acik.find((z) => z.mid === x.mid); if (y) y.benim = x.oyuncu; }
       }
       // haftanın 11'leri (api/h11 yazar; tablo daha yoksa boş)
-      const onbir = Object.fromEntries(((await db.prepare(`SELECT h, v FROM ${env.PANEL_DAL === "main" ? "h11s_ana" : "h11s"} WHERE n>0`).all().catch(() => ({}))).results || []).map((x) => [x.h, Object.values(JSON.parse(x.v)).flat()]).filter((x) => x[1].length));
+      const onbir = Object.fromEntries(((await db.prepare(`SELECT h, v FROM ${a.h11s} WHERE n>0`).all().catch(() => ({}))).results || []).map((x) => [x.h, Object.values(JSON.parse(x.v)).flat()]).filter((x) => x[1].length));
       return json({ ok: true, giris: !!ben, adVar: !!(ben && ben.ad), acik, kazanan: K, onbir });
     }
 

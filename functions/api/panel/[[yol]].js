@@ -6,6 +6,8 @@
 // Panel yalnızca otomasyon/panel/istek/ altına istek dosyası yazar; dosyaları GitHub Actions (panel.yml) işler.
 // Canlı skor D1'deki "canli" tablosunda durur, sitede /api/canli ile anında görünür.
 
+import { site, iptalTablo, macSonuc, haftaSonuc } from "../../_ortak.js";
+
 const GOOGLE_CLIENT_ID_SABIT = "1097890867763-78n1u5369ebec9u1b543g4pq75jptet4.apps.googleusercontent.com";
 const PANEL_GUN = 14;
 const DEPO = "futurekanarya/fkmac";
@@ -190,11 +192,30 @@ export async function onRequest({ request, env, params, waitUntil }) {
     }
     // Maçın oyuncusu: kim kime oy verdi (yalnızca yönetici)
     if (yol === "oylar" && m === "GET") {
-      const [oy, ol] = env.PANEL_DAL === "main" ? ["oy_ana", "oylama_ana"] : ["oy", "oylama"];
-      const O = (await db.prepare(`SELECT mid, acilis, kapanis, sonuc, n FROM ${ol} ORDER BY acilis DESC LIMIT 60`).all().catch(() => ({}))).results || [];
-      const L = (await db.prepare(`SELECT o.mid, o.oyuncu, o.zaman, u.ad FROM ${oy} o LEFT JOIN uye u ON u.id=o.uid ORDER BY o.zaman DESC LIMIT 5000`).all().catch(() => ({}))).results || [];
-      const h11 = ((await db.prepare(`SELECT o.h, o.v, o.z, u.ad FROM ${env.PANEL_DAL === "main" ? "h11_ana" : "h11"} o LEFT JOIN uye u ON u.id=o.uid ORDER BY o.h DESC, o.z DESC LIMIT 1500`).all().catch(() => ({}))).results || []).map((x) => ({ h: x.h, v: JSON.parse(x.v), z: x.z, ad: x.ad || "" }));
-      return json({ ok: true, simdi: simdi(), oylama: O, oylar: L.map((x) => [x.mid, x.oyuncu, x.zaman, x.ad || ""]), h11 });
+      const a = site(env);
+      await iptalTablo(db, a).run();
+      const O = (await db.prepare(`SELECT mid, acilis, kapanis, sonuc, n FROM ${a.ol} ORDER BY acilis DESC LIMIT 60`).all().catch(() => ({}))).results || [];
+      const L = (await db.prepare(`SELECT o.mid, o.oyuncu, o.zaman, o.uid, u.ad, u.olus, i.z AS gec FROM ${a.oy} o LEFT JOIN uye u ON u.id=o.uid LEFT JOIN ${a.ip} i ON i.tur='m' AND i.k=o.mid AND i.uid=o.uid ORDER BY o.zaman DESC LIMIT 5000`).all().catch(() => ({}))).results || [];
+      const h11 = ((await db.prepare(`SELECT o.h, o.v, o.z, o.uid, u.ad, u.olus, i.z AS gec FROM ${a.h11} o LEFT JOIN uye u ON u.id=o.uid LEFT JOIN ${a.ip} i ON i.tur='h' AND i.k=o.h AND i.uid=o.uid ORDER BY o.h DESC, o.z DESC LIMIT 1500`).all().catch(() => ({}))).results || [])
+        .map((x) => ({ h: x.h, v: JSON.parse(x.v), z: x.z, uid: x.uid, ad: x.ad || "", olus: x.olus || 0, gec: x.gec ? 1 : 0 }));
+      return json({ ok: true, simdi: simdi(), oylama: O, oylar: L.map((x) => ({ mid: x.mid, o: x.oyuncu, z: x.zaman, uid: x.uid, ad: x.ad || "", olus: x.olus || 0, gec: x.gec ? 1 : 0 })), h11 });
+    }
+    // Bir oyu geçersiz say (ya da geri al). Kapanmış oylamada sonuç hemen yeniden hesaplanır.
+    if (yol === "oy-gecersiz" && m === "POST") {
+      const q = await request.json().catch(() => null), a = site(env), t = simdi();
+      if (!q || !["m", "h"].includes(q.tur) || typeof q.k !== "string" || !/^[a-z0-9-]{1,20}$/i.test(q.k) || !Number.isSafeInteger(q.uid) || q.uid < 1) return hata("gecersiz");
+      const v = await db.prepare(q.tur === "m" ? `SELECT 1 FROM ${a.oy} WHERE mid=? AND uid=?` : `SELECT 1 FROM ${a.h11} WHERE h=? AND uid=?`).bind(q.k, q.uid).first().catch(() => null);
+      if (!v) return hata("oy-yok", 404);
+      await iptalTablo(db, a).run();
+      await db.batch([
+        q.gec ? db.prepare(`INSERT OR IGNORE INTO ${a.ip} (tur,k,uid,z) VALUES (?,?,?,?)`).bind(q.tur, q.k, q.uid, t) : db.prepare(`DELETE FROM ${a.ip} WHERE tur=? AND k=? AND uid=?`).bind(q.tur, q.k, q.uid),
+        db.prepare(`INSERT INTO panel_log (z,tur,ozet) VALUES (?,?,?)`).bind(t, q.gec ? "oy-gecersiz" : "oy-gerial", `${q.tur} ${q.k} ${q.uid}`),
+      ]);
+      if (q.tur === "m") {
+        const o = await db.prepare(`SELECT kapanis, sonuc FROM ${a.ol} WHERE mid=?`).bind(q.k).first();
+        if (o && o.kapanis <= t && o.sonuc != null) { const r = await macSonuc(db, a, q.k); await db.prepare(`UPDATE ${a.ol} SET sonuc=?, n=? WHERE mid=?`).bind(JSON.stringify(r.k), r.n, q.k).run(); }
+      } else if (await db.prepare(`SELECT 1 FROM ${a.h11s} WHERE h=?`).bind(q.k).first().catch(() => null)) await haftaSonuc(request, env, db, a, q.k);
+      return json({ ok: true });
     }
     if (yol === "istek" && m === "POST") {
       if (Number(request.headers.get("content-length") || 0) > 420000) return hata("buyuk", 413);
