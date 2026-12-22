@@ -205,16 +205,16 @@ const compChips=()=>cat==='U19'||cat==='ALL'?`<div class="ctab">${[['lig',cat===
 const cpx=()=>cat==='U19'||cat==='ALL'?comp:'lig';
 function gkSay(c,cp){const R={},get=n=>R[n]||(R[n]={n,y:0,cs:0,mp:0,min:0}),okC=m=>c==='ALL'||m.c===c;
   if(cp!=='uyl')for(const a of DATA.A){if(!a[7]||POS[a[1]]!=='KL')continue;const m=MID[a[0]];if(!m||m.op==null||!okC(m))continue;const r=get(a[1]);r.mp++;r.min+=+a[6]||0;
-    const full=a[3]&&!a[5];const y=full?m.op:DATA.G.filter(g=>g.m===m.id&&!g.fb&&g.n!=null&&g.n>(a[3]?0:(+a[4]||0))&&g.n<=(a[5]?+a[5]:200)).length;r.y+=y;if(full&&!m.op)r.cs++}
+    const full=a[3]&&!a[5];const y=full?m.op:DATA.G.filter(g=>g.m===m.id&&!g.fb&&g.n!=null&&g.n>(a[3]?0:(+a[4]||0))&&g.n<=(a[5]?+a[5]:200)).length;r.y+=y;if(gkTemiz(full,+a[6]||0,y,m.op,gkBil(m.id)))r.cs++}
   if(cp!=='lig'&&(c==='U19'||c==='ALL')&&typeof UYL!=='undefined')for(const m of UYL.M){if(m.op==null)continue;for(const n of new Set([...(m.xi||[]),...(m.sub||[]).map(x=>x[2])])){if(POS[n]!=='KL')continue;
     const xi=(m.xi||[]).includes(n),inS=(m.sub||[]).find(x=>x[2]===n),outS=(m.sub||[]).find(x=>x[1]===n),s0=xi?0:inS[0],e0=outS?outS[0]:90,full=xi&&!outS;const r=get(n);r.mp++;r.min+=Math.max(0,Math.min(90,e0)-s0);
-    r.y+=full?m.op:(m.g||[]).filter(g=>!g[2]&&g[0]>s0&&g[0]<=e0).length;if(full&&!m.op)r.cs++}}
+    const y=full?m.op:(m.g||[]).filter(g=>!g[2]&&g[0]>s0&&g[0]<=e0).length;r.y+=y;if(gkTemiz(full,Math.min(90,e0)-s0,y,m.op,(m.g||[]).filter(g=>!g[2]).length))r.cs++}}
   const P=Object.fromEntries(players(c,cp).map(p=>[p.n,p]));return Object.values(R).filter(r=>P[r.n]).map(r=>({...r,p:P[r.n],y90:r.min?r.y*90/r.min:0}))}
 function gkBoard(c,k,t,cap,L,fmt){const all=open[k+c],show=all?Math.min(L.length,20):5;
   return`<section class="card lb gkb"><h2>${t} <span style="font-size:12px;color:var(--mute);font-weight:500">${cap}</span></h2>${L.slice(0,show).map((r,i)=>`<button class="row" data-p="${esc(r.n)}"><span class="rk">${i+1}</span>${avi(r.n,r.p.no)}<span class="nm">${esc(r.n)}<small>${[...r.p.cats].sort().join(', ')} · ${r.mp} maç</small></span><span class="vv">${fmt(r)}</span></button>`).join('')||'<p class="note">Veri yok.</p>'}${L.length>5?`<button class="lnk" data-more="${k+c}">${all?'Daha az':'Tümünü gör ('+L.length+')'}</button>`:''}</section>`}
 function gkBoards(cp){const K=gkSay(cat,cp);if(!K.length)return'';
   const cs=K.filter(r=>r.cs>0).sort((a,b)=>b.cs-a.cs||a.y90-b.y90),ort=K.filter(r=>r.mp>=3&&r.min>=180).sort((a,b)=>a.y90-b.y90||b.mp-a.mp);
-  return gkBoard(cat,'gky90','Maç başına en az gol yeme','90 dk\'ya göre · en az 3 maç',ort,r=>r.y90.toFixed(2))+gkBoard(cat,'gkcs','Gol yemedi','tamamını oynadığı maçlar',cs,r=>r.cs)}
+  return gkBoard(cat,'gky90','Maç başına en az gol yeme','90 dk\'ya göre · en az 3 maç',ort,r=>r.y90.toFixed(2))+gkBoard(cat,'gkcs','Gol yemedi','en az 60 dakika oynadığı maçlar',cs,r=>r.cs)}
 function oyuncu(){return`${compChips()}<div class="boards">${BOARDS.map(([k,t,f,ok,cap])=>board(cat,k,t,f,ok,cap||(cpx()==='uyl'?'UEFA Gençlik Ligi':cpx()==='all'?'lig + UEFA':cat==='ALL'?'tüm kategoriler':cat),0,cpx())).join('')}${gkBoards(cpx())}</div>`}
 function takim(){
   const cs=cat==='ALL'?CATS:[cat],s=summary(cat),dur=c=>(c==='U14'||c==='U15')?80:90;
@@ -628,13 +628,16 @@ function pMatches(n){
     return`<tr data-m="${m.id}"><td>${m.c}</td><td>${m.d.slice(0,5)}</td><td>${opp(m.o,m.h,m.fb==null?'?':m.fb+'-'+m.op,res(m))}</td><td class="hide-s">${!a?'kadro yok':a.xi?'İlk 11':a.pl?'Girdi '+a.in+"'":'Yedek'}</td><td>${a&&a.pl?a.min:''}</td><td><b>${g||''}</b></td><td>${c.map(k=>`<span class="${k.k==='sarı'?'yc':'rcd'}"></span>`).join(' ')}</td></tr>`}).join('');
   const urows=UYL.M.filter(m=>UA.some(a=>a.m===m.id&&a.p===n)).slice().reverse().map(m=>{const a=UA.find(x=>x.m===m.id&&x.p===n),g=UG.filter(x=>x.m===m.id&&x.pid===n).length,c=UC.filter(x=>x.m===m.id&&x.p===n);return`<tr data-u="${m.id}"><td>UYL</td><td>${m.d.slice(0,5)}</td><td>${opp(m.o,m.h,m.fb+'-'+m.op,ures(m))}</td><td class="hide-s">${a.xi?'İlk 11':a.pl?'Girdi '+a.in+"'":'Yedek'}</td><td>${a.pl?a.min:''}</td><td><b>${g||''}</b></td><td>${c.map(k=>`<span class="${k.k==='sarı'?'yc':'rcd'}"></span>`).join(' ')}</td></tr>`}).join('');
   return`<section class="card"><h2>Maçlar</h2>${MILL(n)?PSEG():''}<div class="ppn" data-pp="l"><div class="scroll"><table class="pmt"><thead><tr><th>Kat.</th><th>Tarih</th><th>Rakip · Skor</th><th class="hide-s">Durum</th><th>Dk</th><th>Gol</th><th>Kart</th></tr></thead><tbody>${rows}${urows}</tbody></table></div></div>${milliRows(n)}</section>`}
+// gol yenmeyen maç: maçın tamamında ya da en az 60 dakika sahada kalıp o sürede gol yemeyen kaleci (dakikası bilinmeyen rakip golü varsa sayılmaz)
+const gkTemiz=(full,dk,y,op,bilinen)=>!y&&(full||dk>=60)&&(!op||(!full&&bilinen>=op));
+const gkBil=id=>DATA.G.filter(g=>g.m===id&&!g.fb&&g.n!=null).length;
 function gkSt(n,u){const r={y:0,cs:0,mp:0};
   if(!u)for(const a of DATA.A){if(a[1]!==n||!a[7])continue;const m=DATA.M.find(x=>x.id===a[0]);if(!m||m.op==null)continue;r.mp++;
     const full=a[3]&&!a[5];let y;if(full)y=m.op;else{const s=a[3]?0:(+a[4]||0),e=a[5]?+a[5]:200;y=DATA.G.filter(g=>g.m===m.id&&!g.fb&&g.n!=null&&g.n>s&&g.n<=e).length}
-    r.y+=y;if(full&&!m.op)r.cs++}
+    r.y+=y;if(gkTemiz(full,+a[6]||0,y,m.op,gkBil(m.id)))r.cs++}
   if(u&&typeof UYL!=='undefined')for(const m of UYL.M){const xi=(m.xi||[]).includes(n),inS=(m.sub||[]).find(x=>x[2]===n),outS=(m.sub||[]).find(x=>x[1]===n);if(!xi&&!inS)continue;r.mp++;
-    const full=xi&&!outS;let y;if(full)y=m.op;else{const s=xi?0:inS[0],e=outS?outS[0]:200;y=(m.g||[]).filter(g=>!g[2]&&g[0]>s&&g[0]<=e).length}
-    r.y+=y;if(full&&!m.op)r.cs++}
+    const full=xi&&!outS;const s=xi?0:inS[0],e=outS?outS[0]:200,y=full?m.op:(m.g||[]).filter(g=>!g[2]&&g[0]>s&&g[0]<=e).length;
+    r.y+=y;if(gkTemiz(full,Math.min(90,e)-s,y,m.op,(m.g||[]).filter(g=>!g[2]).length))r.cs++}
   return r}
 const MILL=n=>{const L=typeof MIL!=='undefined'&&MIL[n];return Array.isArray(L)&&L.length?L:null};
 const MTR=x=>/^T[üu]rkiye$/i.test(x);
