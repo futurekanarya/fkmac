@@ -24,7 +24,7 @@ LIG = {'U19': 'U19 PAF Ligi', 'U17': 'U17 Gelişim Ligi', 'U16': 'U16 Gelişim L
 HF = lambda m: f"{m['w']}. hafta · " if m.get('w') else ''
 
 def node_json(code):
-    r = subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True, cwd=ROOT)
+    r = subprocess.run(['node', '-'], input=code, capture_output=True, text=True, check=True, cwd=ROOT)
     return json.loads(r.stdout)
 
 
