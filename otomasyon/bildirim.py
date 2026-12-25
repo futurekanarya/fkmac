@@ -24,7 +24,7 @@ TR = dt.timezone(dt.timedelta(hours=3))
 
 def js(dosya, ad):
     kod = open(os.path.join(ROOT, dosya), encoding='utf-8').read() + f'\nprocess.stdout.write(JSON.stringify({ad}));'
-    return json.loads(subprocess.run(['node', '-e', kod], capture_output=True, text=True, check=True).stdout)
+    return json.loads(subprocess.run(['node', '-'], input=kod, capture_output=True, text=True, check=True).stdout)
 
 
 def tarih(d):
