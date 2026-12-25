@@ -33,15 +33,14 @@ Fenerbahçe akademisinin maç ve oyuncu sitesi (FutureKanarya hayran sayfası). 
 - node'a büyük metin `-e` ile değil stdin ile verilir (128 KB sınırı).
 
 ## Değişiklik adımları
-0. **Deneme paketi depoda yok.** `kur.sh`, `/home/claude/...` araçları kullanıcıdaki `fkmac-claude-code-devir.zip` içinde; bulut oturumunda yoksa istenir ya da işi elle yap (`bust.sh`: bütün js ve css'in md5'inin ilk 8 harfi, sayfalardaki `?v=` değerine yazılır).
-1. `bash kur.sh` (pakette): `/home/claude/mn` (ana), `/home/claude/td` (test) ve deneme araçları.
+1. Her yeni oturumda bir kez `bash otomasyon/devir/kur.sh`: `/home/claude/mn` (ana), `/home/claude/td` (test) ve deneme araçları kurulur. Araçların aslı `otomasyon/devir/araclar/` içinde (iki dalda aynı); kalıcı değişiklik orada yapılır, `/home/claude` altındakiler kopyadır.
 2. Yeni arayüz metni: `otomasyon/ceviri/t4.tsv` satırı `tr<TAB>en<TAB>∅<TAB>∅<TAB>∅`, sonra `ACORN=/home/claude/devtest/node_modules/acorn python3 otomasyon/ceviri/build.py .` Çevrilmemişler: `REF=HEAD python3 /home/claude/devtest/eksik.py /home/claude/td`
 3. Veri değiştiyse `python3 otomasyon/sayfalar.py` ve `python3 otomasyon/dogrula.py`; ardından `rm -f otomasyon/dogrulama.*`
 4. Yerel deneme (`/home/claude/turtest`): ana `./sync.sh` + `srv.sh` (8810), test `./yenile_td.sh` + `srv_td.sh` (8820). `python3 ghm.py` sahte GitHub (8899). `PORT=8820 SM=/home/claude/td/sitemap.xml python3 crawl.py tr 440 /tmp/c.json` bütün sayfaları gezer. Oylama denemeleri (hh3, gz1, oy2) yalnızca açık oylama varken çalışır.
 5. Yayın: test `/home/claude/devtest/td_yayin.sh "mesaj"`. Ana: `sed 's#home/claude/td#home/claude/mn#' /home/claude/devtest/bust.sh | bash`, commit, `git push github HEAD:main`, Cloudflare kontrolünü bekle.
 6. `python3 /home/claude/devtest/veri_kars.py` (mn ya da td içinde): bekleyen otomatik güncellemenin ana siteden farkı.
 
-Story şablonu: `/home/claude/story/` (1080×1920). `ph/` içine oyuncu fotoğrafları depodaki `photos/` klasöründen konur.
+Story şablonu: `otomasyon/devir/araclar/story/` (kurulumdan sonra `/home/claude/story/`, 1080×1920). `ph/` içine oyuncu fotoğrafları depodaki `photos/` klasöründen konur.
 
 ## 26 Aralık 2026 durumu
 Yalnızca test sitesinde olanlar (ana siteye geçiş için kullanıcı onayı bekleniyor):
@@ -57,9 +56,8 @@ Yalnızca test sitesinde olanlar (ana siteye geçiş için kullanıcı onayı be
 10. Telefon bildirimleri
 Sonra: yalnızca geçenleri gösteren kısa "Yenilikler" turu.
 
-Geçiş: test sitesinin **kodu** alınır; ana sitenin veri dosyaları korunur. Alınmaz: `otomasyon/bildirim-durum.json`, `otomasyon/bildirim-test.*`, `bildirim-test.yml`, `otomasyon/panel/*`. Bildirimler geçerse ana sitedeki `guncelle.yml`e `guncelle-bildirim.patch` uygulanır ve `otomasyon/bildirim-tetik/` içine bir dosya konur (ilk çalıştırma durumu kurar, bildirim göndermez).
+Geçiş: test sitesinin **kodu** alınır; ana sitenin veri dosyaları korunur. Alınmaz: `otomasyon/bildirim-durum.json`, `otomasyon/bildirim-test.*`, `bildirim-test.yml`, `otomasyon/panel/*`. Bildirimler geçerse ana sitedeki `guncelle.yml`e `otomasyon/devir/araclar/guncelle-bildirim.patch` uygulanır ve `otomasyon/bildirim-tetik/` içine bir dosya konur (ilk çalıştırma durumu kurar, bildirim göndermez).
 
 Bilinen eksikler:
 - Bildirim: robotun yazdığı TFF verisi göndericiyi başlatmadığı için test sitesinde 23 Aralık sonuçları ertesi gece gitti. Çözümü yukarıdaki yama; canlıda denenmedi. "1 saat kala" hatırlatması, o sırada siteyi açan biri ya da çalışan bir güncelleme olmasına bağlı.
-- 26 Aralık'ta iki dalda düzeltildi: `panel.py` süreleri (kırmızı ve çift sarı kart, U14/U15 80 dakika), U15 İstanbulspor (368828) 13. hafta.
 - Denenmeyen: gerçek Safari, gerçek Google girişi.
