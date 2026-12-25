@@ -265,8 +265,8 @@ def bitir(q, oz):
             n = dk_n(x[0]) or 0
             cik[x[1]] = n
             gir.append((x[2], n))
-        for x in cv.get('k') or []:  # kırmızı kart gören oyuncunun süresi o dakikada biter
-            if len(x) > 2 and x[2] == 'kırmızı' and dk_n(x[0]) is not None:
+        for x in cv.get('k') or []:  # kırmızı kart (çift sarı da) gören oyuncunun süresi o dakikada biter
+            if len(x) > 2 and x[2] != 'sarı' and dk_n(x[0]) is not None:
                 cik[x[1]] = dk_n(x[0])
         sure = SURE.get(u['c'], 90)
         for p in [p for row in dz for p in row]:
