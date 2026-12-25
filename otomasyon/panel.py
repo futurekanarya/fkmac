@@ -17,6 +17,7 @@ HATA = os.path.join(ROOT, 'otomasyon', 'panel', 'hata')
 SONUC = os.path.join(ROOT, 'otomasyon', 'panel', 'sonuc.json')
 DOSYALAR = ['data.js', 'ilk11.js', 'canli.js', 'yayin.js', 'kariyer-ek.js', 'pos.js', 'foto.js']
 TD0 = {'U19': 'Mustafa Ertem', 'U17': 'Cengiz Aydın', 'U16': 'Tayfun Seven', 'U15': 'Oğuz Mataracı', 'U14': 'Hakan Tecimer'}
+SURE = {'U14': 80, 'U15': 80}  # maç süresi (dakika); diğer yaş grupları 90
 J = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))
 
 
@@ -264,13 +265,14 @@ def bitir(q, oz):
             n = dk_n(x[0]) or 0
             cik[x[1]] = n
             gir.append((x[2], n))
+        for x in cv.get('k') or []:  # kırmızı kart (çift sarı da) gören oyuncunun süresi o dakikada biter
+            if len(x) > 2 and x[2] != 'sarı' and dk_n(x[0]) is not None:
+                cik[x[1]] = dk_n(x[0])
+        sure = SURE.get(u['c'], 90)
         for p in [p for row in dz for p in row]:
-            if p in cik:
-                A.append([mid, p, None, 1, 0, cik[p], cik[p], 1])
-            else:
-                A.append([mid, p, None, 1, 0, None, 90, 1])
+            A.append([mid, p, None, 1, 0, cik.get(p), cik.get(p, sure), 1])
         for p, n in gir:
-            A.append([mid, p, None, 0, n, None, max(90 - n, 1), 1])
+            A.append([mid, p, None, 0, n, cik.get(p), max(cik.get(p, sure) - n, 1), 1])
     C = []
     for x in cv.get('k') or []:
         if x[1] == 'rakip':
