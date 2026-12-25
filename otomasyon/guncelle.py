@@ -214,7 +214,7 @@ def js_load(path, names):
     out = {}
     import subprocess
     code = s + '\nprocess.stdout.write(JSON.stringify({' + ','.join(f'{n}:{n}' for n in names) + '}));'
-    res = subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True)
+    res = subprocess.run(['node', '-'], input=code, capture_output=True, text=True, check=True)
     return json.loads(res.stdout), s
 
 def jd(x):
