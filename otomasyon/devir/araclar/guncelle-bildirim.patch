@@ -1,0 +1,27 @@
+diff --git a/.github/workflows/guncelle.yml b/.github/workflows/guncelle.yml
+index 9d6d3fc..343a960 100644
+--- a/.github/workflows/guncelle.yml
++++ b/.github/workflows/guncelle.yml
+@@ -17,6 +17,7 @@ on:
+ permissions:
+   contents: write
+   pull-requests: write
++  actions: write
+ concurrency:
+   group: otomatik-guncelleme
+   cancel-in-progress: false
+@@ -77,6 +78,14 @@ jobs:
+             git add data.js form.js uyl.js kariyer.js milli.js otomasyon/kisi.json 2>/dev/null
+             git commit -q -m "Otomatik veri (yayınla aynı)" && git push -q origin tema-deneme || true
+           fi
++      - name: Telefon bildirimi varsa göndericiyi başlat
++        # robotun yazdığı veri diğer iş akışlarını kendiliğinden başlatmaz; maça 1 saat kala hatırlatması da buradan yakalanır
++        if: ${{ !cancelled() && !inputs.kontrol && hashFiles('.github/workflows/bildirim.yml') != '' }}
++        run: |
++          git fetch -q origin main && git worktree add -q --detach /tmp/ana origin/main
++          N=$(cd /tmp/ana && python3 otomasyon/bildirim.py --say --api https://fkmac.com | tail -1) || N=0
++          echo "gidecek bildirim: $N"
++          case "$N" in ''|*[!0-9]*|0) ;; *) gh workflow run bildirim.yml --ref main ;; esac
+       - name: Değişiklikleri dala yaz ve istek aç
+         if: ${{ !inputs.kontrol && steps.g.outputs.degisti == '1' && steps.d.outputs.guvenli != '1' }}
+         run: |
