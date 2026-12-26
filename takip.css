@@ -979,3 +979,9 @@ html.kab body:has(input:focus,textarea:focus,select:focus){overscroll-behavior-y
 .hak p:last-child{margin:0}
 /* haftanın golcüleri: dar telefonda skor ismin altında, isim tam görünür */
 @media(max-width:389px){.hs.bm{grid-template-columns:14px 34px minmax(0,1fr) auto;row-gap:5px}.hpair2>.card:last-child>.hss>.hs.bm{flex:none;max-height:none}.hs.bm>:is(.hsr,.av,.hsg){grid-row:1/3}.hs.bm>.hsg{grid-column:4}.hs.bm>.bms{grid-area:2/3;justify-self:start;height:26px}}
+/* Yenilikler penceresi: kapat düğmesi sarı kartın köşesinde, kartlar tam genişlikte */
+.ph.yph.kpv{padding-right:18px!important;padding-left:18px!important}
+.yph>.kpx{right:26px;top:26px;background:#0a1356}.yph>.kpx:focus-visible{outline:2px solid #0a1356;outline-offset:2px}
+.kpx{background:#202860}.yph>.kpx{background:#0a1356}
+@media(hover:hover){.kpx:hover{background:#363d70}}
+@media(min-width:400px) and (max-width:520px){.yph .yhd h3{padding:0 40px}}
