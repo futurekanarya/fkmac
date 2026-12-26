@@ -28,6 +28,14 @@ if(document.body)basla();else document.addEventListener('DOMContentLoaded',basla
 let _t=document.title;setInterval(()=>{if(document.title!==_t){const w=fx(document.title);if(w!==document.title)document.title=w;_t=document.title}},400);
 })();
 
+/* iPhone'da ana ekrandan açılan uygulama: iOS sayfayı görünen alandan durum çubuğu kadar uzun sayıyor, kaydırınca üst başlıkla alt menü yerinden oynuyordu.
+   Bu yüzden yalnızca orada sayfanın kendisi değil, görünen alan boyundaki body kayar; aşağıdaki kaydırma komutları ona yönlenir. */
+const KAB=navigator.standalone===true&&/iPhone/.test(navigator.userAgent)?document.body:null;
+if(KAB){const H=document.documentElement,yaz=()=>!!document.activeElement?.matches('input,textarea,select'),dis=scrollTo.bind(window),kay=n=>(x,y)=>typeof x==='object'?KAB[n](x):KAB[n](x||0,y||0);
+  const boy=()=>{if(!yaz())H.style.setProperty('--kab',innerHeight+'px')},don=()=>{if(!yaz()&&(visualViewport?.scale||1)<1.01)dis(0,0)};
+  H.classList.add('kab');boy();for(const k of['scrollY','pageYOffset'])Object.defineProperty(window,k,{configurable:true,get:()=>KAB.scrollTop});
+  window.scrollTo=window.scroll=kay('scrollTo');window.scrollBy=kay('scrollBy');KAB.addEventListener('scroll',()=>dispatchEvent(new Event('scroll')),{passive:true});
+  addEventListener('resize',boy);addEventListener('focusout',()=>setTimeout(()=>{boy();don()},300));visualViewport?.addEventListener('scroll',don)}
 if(typeof ASEK!=='undefined')for(const g of DATA.G){const k=ASEK[g.m];if(!k||g.as||!g.fb||g.own)continue;const v=k[g.pid||g.p];if(!v)continue;if(Array.isArray(v)){const L=DATA.G.filter(x=>x.m===g.m&&(x.pid||x.p)===(g.pid||g.p)).sort((a,b)=>(a.n??999)-(b.n??999));g.as=v[L.indexOf(g)]||''}else g.as=v}
 if(typeof MIL!=='undefined'&&typeof MILEK!=='undefined')for(const n in MILEK)(MIL[n]||[]).forEach(r=>{const g=MILEK[n][r[6]];if(g)r[7]=[...new Set([...(r[7]||[]),...g])]});
 
@@ -1242,7 +1250,7 @@ const evde=()=>!pg&&cat==='ALL'&&tab==='genel';
 /* altK: çubuk küçük mü; altY son kaydırma yeri, altD yön değişen yer, altZ bu ana kadar kaydırma sayılmaz (sayfa kendisi kayarken) */
 let altK=false,altY=0,altD=0,altAsagi=false,altZ=0,altYer='';
 function altKc(v){v=!!v;const e=document.getElementById('alt');if(!e||v===altK)return;altK=v;e.classList.toggle('kc',v)}
-function altKay(){const y=Math.max(0,Math.min(scrollY,document.documentElement.scrollHeight-innerHeight));
+function altKay(){const y=Math.max(0,Math.min(scrollY,(KAB||document.documentElement).scrollHeight-innerHeight));
   if(Date.now()<altZ||TI>=0){altY=altD=y;return}
   if(y!==altY){const a=y>altY;if(a!==altAsagi){altAsagi=a;altD=altY}altY=y}
   if(y<60)altKc(0);else if(altAsagi?y-altD>24:altD-y>10)altKc(altAsagi)}

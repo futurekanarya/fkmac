@@ -952,3 +952,9 @@ button.kis{position:relative;border:0;background:none;padding:2px 0;color:inheri
 .osl{white-space:nowrap}.hlast .osat{--osl:42px}
 @media(max-width:389px){.hlast .osat{--osl:41px}}
 @media(max-width:350px){.hlast .osat{--osl:38px;gap:3px;font-size:11.5px}}
+/* iPhone uygulaması (app.js, KAB): sayfa görünen alan boyundaki body'nin içinde kayar; html'deki transform sabit öğeleri bu alana bağlar */
+html.kab{height:var(--kab,100svh);overflow:hidden;transform:translateZ(0);scrollbar-gutter:auto}
+html.kab body{height:100%;min-height:0;box-sizing:border-box;overflow:hidden auto;overscroll-behavior-y:contain}
+html.kab body>*{flex-shrink:0}
+html.kab body:has(dialog[open]){overflow:hidden}
+html.kab body:has(input:focus,textarea:focus,select:focus){overscroll-behavior-y:auto}
