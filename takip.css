@@ -590,7 +590,7 @@ html:root{--ball:url("img/gol.webp")}
 .tkf{display:flex;align-items:center;justify-content:space-between;margin:12px 0 0;gap:10px}.tkf small{color:#c9c8e6;font-size:12px}
 .tkf span{display:flex;gap:5px}
 .tkr{width:26px;height:26px;border-radius:7px;border:0;font:800 12px Inter,sans-serif;color:#fff;cursor:pointer}
-.tkr.W{background:#1fa463}.tkr.D{background:var(--draw)}.tkr.L{background:var(--loss)}
+.tkr.W{background:var(--win)}.tkr.D{background:var(--draw)}.tkr.L{background:var(--loss)}
 .tkn{display:block;width:100%;text-align:left;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(5,8,40,.45);border:1px solid rgba(255,255,255,.08);color:#fff;cursor:pointer;font:inherit}
 .tkn>small{display:block;color:#c9c8e6;font-size:11px;margin-bottom:6px}
 .tkv{display:flex;align-items:center;gap:6px;font-size:13px}.tkv b{white-space:nowrap}.tkv i{color:var(--mute);font-style:normal}.tkv .mini{width:20px;height:20px}
@@ -753,3 +753,50 @@ body:has(#kbar.on) :is(#ftoast,#fktoast){bottom:calc(var(--altb,10px) + 148px)}
 }
 @media(max-width:350px){#alt button{font-size:10.5px}#alt svg{width:21px;height:21px}}
 @media print{#alt,#altz{display:none!important}}
+
+/* ===== 26 Aralık düzeltmeleri ===== */
+/* skor kutuları: beyaz yazı en az 4,5 kontrast; koyu zemindeki oklar için açık ton */
+:root{--win:#15803f;--draw:#696d80;--loss:#c9362e;--win-t:#4fd08d;--loss-t:#ff8078}
+.orta{color:#06103f}
+.txsub .in .txp::before,.lus.in b,.pts.in::before{color:var(--win-t)}
+.txsub .out .txp::before,.lus.out b,.pts.out::before{color:var(--loss-t)}
+/* kadro isimleri */
+.ptn i,.ptn b{font:inherit;font-style:normal}
+@media(max-width:520px){.mpitch .pt{max-width:none}.mpitch .ptn{width:100%;line-height:1.2}.mpitch .ptn b{display:block;overflow:hidden;text-overflow:ellipsis}.mpitch .ptn em{margin-right:2px}}
+.pitch{padding:14px 4px 14px}
+.pitch .pl1{top:-1px;bottom:auto;border:2px solid var(--line);border-top:0;border-radius:0 0 6px 6px}
+.pitch .pl2{top:-1px;bottom:auto;border:2px solid var(--line);border-top:0}
+.pitch .pl3{top:auto;bottom:-40px}
+/* küçük yazılar en az 11px */
+.pts,.pts::before,.ptg b,.pas b,.pt small,.ssc,.hlast .hrm .hcat,.fpos small,.tkp small,.tkcd i,.rcc .rcl small,.ana .hcat,.mrow .dd em{font-size:11px}
+.pts{padding-left:15px}
+/* dokunma alanları */
+button.txp{padding:4px 0;min-height:26px}.txsub,.txsub .in,.txsub .out{gap:0}
+.qm,.bl,.card>h2 .lnk{position:relative}
+.qm::after{content:"";position:absolute;inset:-10px}.bl::after{content:"";position:absolute;inset:-12px 0}.card>h2 .lnk::after{content:"";position:absolute;inset:-9px -8px}
+/* oyuncu düğmeleri: takip önde, bildirimler sayfanın altında */
+.pdg .fol:not(.on){background:var(--yel);border-color:var(--yel);color:#06103f}
+.rpl.palt{justify-content:center;flex-wrap:wrap;margin:4px 0 12px}
+/* gol krallığı yarışı */
+.race:not(.has-sel) g.az{opacity:.38}.race:not(.has-sel) g.az polyline{stroke:#b9c4ff;stroke-width:1.6}.race:not(.has-sel) g.az circle{fill:#b9c4ff}.race:not(.has-sel) text.az{fill:#b9c4ff;font-weight:600}
+/* oyuncunun maçları: geniş ekranda rakibin adı da yazar */
+.mvo{display:none}
+@media(min-width:760px){
+.pml{table-layout:fixed}.pml th:nth-child(1){width:8%}.pml th:nth-child(2){width:11%}.pml th:nth-child(4){width:14%}.pml th:nth-child(5),.pml th:nth-child(6),.pml th:nth-child(7){width:8%}
+.pml th:nth-child(3),.pml td:nth-child(3){text-align:left}.pml .mvs{display:grid;grid-template-columns:16px 30px minmax(0,190px) 58px}
+.pml .mvo{display:block;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+}
+@media(min-width:1000px){
+#kmk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--s2);align-items:stretch}#kmk>:only-child{grid-column:1/-1}
+.mcift{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--s2);align-items:start}.mcift>:only-child{grid-column:1/-1}
+}
+/* telefonda ana sayfa: tek menü altta */
+.tlf{display:none}
+@media(max-width:760px){
+.tlf{display:block}.tlf.kis{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-bottom:var(--s2)}.kis .btn{justify-content:center;padding-inline:8px;min-height:44px}
+#tabs.ev,.swrap:has(>#tabs.ev){display:none}
+#hfx[data-f="all"] #s-sonuc{display:none}
+.cats{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:5px;overflow:visible}.cats .cat{justify-content:center;padding:7px 0;min-height:40px;font-size:13px}.cats .cat:first-child{padding-inline:10px}
+}
+@media(max-width:350px){.cats .cat:first-child{padding-inline:6px}}
+@media(max-width:520px){.txb small.txsl{flex-wrap:wrap;gap:0 6px;white-space:normal;max-width:100%}.txb small.txsl>*{min-width:0}.txl .txb small.txsl{justify-content:flex-end}}
