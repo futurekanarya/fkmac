@@ -38,3 +38,11 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -q -m "Bildirim durumu [CF-Pages-Skip]"
           for i in 1 2 3; do git pull -q --rebase origin "$DAL" && git push -q origin "HEAD:$DAL" && break; sleep 5; done
+      - name: Oylamayı aç
+        # yeni sonuç siteye düşünce oylama ilk ziyaretçiyi beklemeden açılır; site "oylama açıldı" bildirimini kendisi başlatır
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          SITE: ${{ github.ref_name == 'main' && 'https://fkmac.com' || 'https://tema-deneme.fkmac.pages.dev' }}
+        run: |
+          for i in $(seq 18); do curl -sf -m 15 "$SITE/data.js?t=$(date +%s)" | cmp -s - data.js && break; sleep 10; done
+          curl -sf -m 20 -o /dev/null "$SITE/api/oy" || true

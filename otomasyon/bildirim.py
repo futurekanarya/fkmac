@@ -55,6 +55,14 @@ def maclar():
     return L
 
 
+def taze(m, simdi):
+    """Sonuç bildirimi yalnızca maçın başlamasından sonraki 6 saat içinde gider; saati belli değilse aynı gün"""
+    if not m['t']:
+        return tarih(m['d']) == simdi.date()
+    bas = dt.datetime.combine(tarih(m['d']), dt.time(int(m['t'][:2]), int(m['t'][3:5])), TR)
+    return simdi - bas <= dt.timedelta(hours=6)
+
+
 def yayin():
     try:
         return js('yayin.js', 'YAY')
@@ -301,11 +309,10 @@ def main():
         else:
             durum.setdefault('saat1', [])
             for m in L:
-                if m['fb'] is not None and m['id'] not in durum['sonuc'] and (bugun - tarih(m['d'])).days <= 3:
-                    gonder.append(('sonuc', m['c'], sonuc_mesaji(m)))
-                    durum['sonuc'].append(m['id'])
-                elif m['fb'] is not None and m['id'] not in durum['sonuc']:
-                    durum['sonuc'].append(m['id'])  # eski maç geç girildi: bildirim yok
+                if m['fb'] is not None and m['id'] not in durum['sonuc']:
+                    if taze(m, simdi):
+                        gonder.append(('sonuc', m['c'], sonuc_mesaji(m)))
+                    durum['sonuc'].append(m['id'])  # geç girilen sonuç: bildirim gitmez, gönderildi sayılır
                 # maçtan yaklaşık 1 saat önce (tetik gecikirse en geç 10 dk kala) bir kez
                 if m['fb'] is None and m['t'] and tarih(m['d']) == bugun and m['id'] not in durum['saat1']:
                     kala = int(m['t'][:2]) * 60 + int(m['t'][3:5]) - saat * 60 - simdi.minute
