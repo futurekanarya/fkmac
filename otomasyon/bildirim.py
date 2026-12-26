@@ -270,6 +270,7 @@ def main():
             g = k[0]; once = gl[:gl.index(g) + 1]
             fb = sum(1 for x in once if x.get('fb')); op = len(once) - fb
             asist = (ASEK.get(m['id'], {}) or {}).get(a.golcu) or g.get('as', '')
+            if isinstance(asist, list): asist = asist[0] if asist else ''  # çok gollüde gol sırasıyla liste; burada ilk gol
             gonder += [('ilk11', m['c'], ilk11_mesaji(m)), ('basla', m['c'], basla_mesaji(m)),
                        ('gol', m['c'], gol_mesaji(m, '', a.golcu, asist, fb, op)), ('sonuc', m['c'], sonuc_mesaji(m))]
             break
