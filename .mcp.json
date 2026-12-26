@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "chrome-devtools": {
+      "command": "npx",
+      "args": ["-y", "chrome-devtools-mcp@1.17.0", "--headless", "--isolated", "--no-usage-statistics", "--no-performance-crux", "--executablePath=/opt/pw-browsers/chromium", "--chrome-arg=--no-sandbox"]
+    }
+  }
+}

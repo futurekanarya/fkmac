@@ -32,6 +32,11 @@ Fenerbahçe akademisinin maç ve oyuncu sitesi (FutureKanarya hayran sayfası). 
 - TFF'ye bu ortamdan ulaşılamayabilir; veri GitHub Actions'ta çekilir: `gh workflow run guncelle.yml --ref main`.
 - node'a büyük metin `-e` ile değil stdin ile verilir (128 KB sınırı).
 
+## Skiller
+- `.claude/skills/` (iki dalda aynı), kaynak ve lisanslar `.claude/skills/_lisanslar/OKU.md`. Chrome DevTools sunucusu `.mcp.json` içinde.
+- Tasarımda ana araç Impeccable. Hallmark, Unslop, Taste Skill, UI UX Pro Max ve frontend-design yalnızca kullanıcı adıyla isteyince.
+- Skill önerisi buradaki kurallarla çelişirse buradaki kurallar geçerli. Kendiliğinden çalışan kancaları kurma.
+
 ## Değişiklik adımları
 1. Her yeni oturumda bir kez `bash otomasyon/devir/kur.sh`: `/home/claude/mn` (ana), `/home/claude/td` (test) ve deneme araçları kurulur. Araçların aslı `otomasyon/devir/araclar/` içinde (iki dalda aynı); kalıcı değişiklik orada yapılır, `/home/claude` altındakiler kopyadır.
 2. Yeni arayüz metni: `otomasyon/ceviri/t4.tsv` satırı `tr<TAB>en<TAB>∅<TAB>∅<TAB>∅`, sonra `ACORN=/home/claude/devtest/node_modules/acorn python3 otomasyon/ceviri/build.py .` Çevrilmemişler: `REF=HEAD python3 /home/claude/devtest/eksik.py /home/claude/td`

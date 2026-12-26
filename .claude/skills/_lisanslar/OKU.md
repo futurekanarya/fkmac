@@ -1,0 +1,21 @@
+# Skill kaynakları (26 Aralık 2026)
+
+Başkalarının açık kaynak skilleri; lisansları bu klasörde. Kancalar (kendiliğinden çalışan komutlar) alınmadı.
+"Yalnızca adıyla" yazanların SKILL.md başlığına `disable-model-invocation: true` eklendi; başka değişiklik yok.
+Tasarımda ana araç Impeccable'dır; benzerleri yalnızca kullanıcı adıyla çağırınca çalışır (/hallmark gibi).
+
+| Kaynak | Sürüm | Alınan |
+|---|---|---|
+| github.com/pbakaus/impeccable | baf94cc | impeccable |
+| github.com/emilkowalski/skills | 82d613b | animasyon ve arayüz skilleri (18; Expo, Swift, Sonner gibi siteye uymayanlar alınmadı) |
+| github.com/vercel-labs/agent-skills, web-interface-guidelines | 18e8440, 434b7f9 | web-design-guidelines |
+| github.com/anthropics/knowledge-work-plugins | cda82fc | accessibility-review, design-critique, design-system, ux-copy |
+| github.com/anthropics/claude-plugins-official | c9308d8 | frontend-design (yalnızca adıyla) |
+| github.com/cloudflare/skills | 632f781 | cloudflare, wrangler, workers-best-practices, web-perf |
+| github.com/email-marketing-skills-hub/seo-ai-visibility-toolkit | f812a61 | 120 skillden siteye uyan 12'si |
+| github.com/ChromeDevTools/chrome-devtools-mcp | 2b6ac50 | chrome-devtools, a11y-debugging, debug-optimize-lcp, troubleshooting; sunucu kökteki .mcp.json içinde |
+| github.com/DietrichGebert/ponytail | c018488 | ponytail, ponytail-review, ponytail-audit |
+| github.com/Nutlope/hallmark | 04977e1 | hallmark (yalnızca adıyla) |
+| github.com/heydamir/unslop (Damir Sokolovsky, CC BY 4.0) | 7b01aa9 | unslop (yalnızca adıyla) |
+| github.com/Leonxlnx/taste-skill | 033b4aa | design-taste-frontend, taste-copywriting (yalnızca adıyla) |
+| github.com/nextlevelbuilder/ui-ux-pro-max-skill | 91feba5 | ui-ux-pro-max (yalnızca adıyla) |
