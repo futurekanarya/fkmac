@@ -18,9 +18,10 @@ const MILEK={
 // Asist kayıtları. TFF verisi gelince maçın golleri yenilenir ve asistler silinir; asistleri buraya yaz, kalıcı olsun.
 //   'TFF maç no':{'Golcü':'Asist yapan'}   (aynı oyuncunun birden çok golü varsa: 'Golcü':['1. golün asisti','2. golün asisti'])
 const ASEK={
+"356198":{"Nazım Demir Akıncı":"Ercan Tuncel","Muhammed Baver Yorulmaz":"Eyüp Çetinkaya"},
 "359278":{"Enes Aker":"Umut Kaya","Utku Efe Özkan":"Umut Kaya","Osman Kurumahmut":"Mustafa Osman Saymaz"},
 "359308":{"Kerem Güç":"Ayaz Özbuğutu","Ayaz Özbuğutu":"Ahmet Eymen Sert"},
 "359311":{"Yunus Emre Alkan":"Muhammet Salih İlbars","Kaan Özacar":"Utku Efe Özkan"},
 "365192":{"Salih Küçükosmanoğlu":"İnanç Kayihan"},
-"356198":{"Nazım Demir Akıncı":"Ercan Tuncel","Muhammed Baver Yorulmaz":"Eyüp Çetinkaya"}
+"359322":{"Deniz Demirci":"Utku Efe Özkan","Muhammet Salih İlbars":"Utku Efe Özkan","Kaan Özacar":"Ayaz Özbuğutu"}
 };
