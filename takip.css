@@ -738,21 +738,24 @@ div.txr{border-bottom:0}
 .h11c{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:800 15px/1 Inter,sans-serif;color:#0b0a19}.h11r.on .h11c{background:var(--yel);border-color:var(--yel)}.h11r:disabled{opacity:.45;cursor:default}
 .h11d{margin-top:14px;border-top:1px solid var(--line)}.h11d summary{padding:14px 0;font-weight:700;cursor:pointer;color:var(--yel)}
 /* telefonda alt menü: ana sayfanın filtreleri her sayfada altta; üstteki çubuk yalnızca geniş ekranda */
-#alt,#altz{display:none}
+#alt{display:none}
 @media(max-width:760px){
 .hfc{display:none}
-#altz{display:block;position:fixed;left:0;right:0;bottom:-60px;height:176px;z-index:54;pointer-events:none;background:linear-gradient(rgba(4,9,43,0),rgba(4,9,43,.93) 48%);view-transition-name:altzemin}
-#alt{position:fixed;left:12px;right:12px;bottom:var(--altb,10px);z-index:55;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:480px;margin:0 auto;padding:6px;border:1px solid rgba(255,255,255,.16);border-radius:26px;background:rgba(10,19,78,.84);-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);box-shadow:0 10px 34px rgba(2,4,32,.6);view-transition-name:altmenu}
-#alt button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:7px 0 6px;border:0;border-radius:19px;background:none;color:rgba(255,255,255,.74);font:600 11.5px/1.2 Inter,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .18s,color .18s}
-#alt button:active{background:rgba(255,255,255,.07)}#alt button.on{color:var(--yel);background:rgba(253,185,30,.13)}
-#alt svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#alt span{max-width:100%;white-space:nowrap}
-body:has(input:focus,textarea:focus,select:focus) :is(#alt,#altz){display:none}
-.foot{padding-bottom:calc(var(--s4) + 96px)!important}
-#ftoast,#fktoast{bottom:calc(var(--altb,10px) + 88px)}#kbar.on{bottom:calc(var(--altb,10px) + 82px)}#dilbar{bottom:calc(var(--altb,10px) + 82px)}
-body:has(#kbar.on) :is(#ftoast,#fktoast){bottom:calc(var(--altb,10px) + 148px)}
+/* X uygulamasındaki gibi: yazısız ince çubuk; .kc iken solda tek yuvarlak simge */
+#alt{--aw:min(100vw - 28px,460px);--bw:calc((var(--aw) - 12px)/5);--ag:.26s cubic-bezier(.22,.9,.3,1);position:fixed;left:calc((100vw - var(--aw))/2);bottom:var(--altb,10px);z-index:55;display:flex;box-sizing:border-box;width:var(--aw);height:56px;padding:0 5px;overflow:hidden;border:1px solid rgba(255,255,255,.16);border-radius:28px;background:rgba(10,19,78,.8);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 8px 26px rgba(2,4,32,.55);transition:width var(--ag);view-transition-name:altmenu}
+#alt button{flex:none;display:grid;place-items:center;width:var(--bw);height:100%;padding:0;border:0;background:none;color:rgba(255,255,255,.86);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform var(--ag),opacity .16s,visibility .16s,color .18s}
+#alt span{position:relative;display:block;transition:transform .14s}#alt button:active span{transform:scale(.88)}
+#alt svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#alt .on{color:var(--yel)}#alt .on .d{fill:currentColor}#alt .on .k{stroke:#0a134e;stroke-width:2.2}#alt .on .c{stroke-width:3.4}
+#alt i{position:absolute;left:16px;top:-5px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--yel);color:#0a134e;font:800 11px/17px Inter,sans-serif;text-align:center}#alt i:empty{left:20px;top:-2px;min-width:9px;width:9px;height:9px;padding:0}#alt i[hidden]{display:none}
+#alt.kc{width:56px}#alt.kc button:not(.bu){opacity:0;visibility:hidden}#alt.kc .bu{transform:translateX(calc(var(--i)*-1*var(--bw) - (var(--bw) - 44px)/2))}
+body:has(input:focus,textarea:focus,select:focus) #alt{display:none}
+.foot{padding-bottom:calc(var(--s4) + 90px)!important}
+#ftoast,#fktoast{bottom:calc(var(--altb,10px) + 78px)}#kbar.on{bottom:calc(var(--altb,10px) + 70px)}#dilbar{bottom:calc(var(--altb,10px) + 70px)}
+body:has(#kbar.on) :is(#ftoast,#fktoast){bottom:calc(var(--altb,10px) + 136px)}
 }
-@media(max-width:350px){#alt button{font-size:10.5px}#alt svg{width:21px;height:21px}}
-@media print{#alt,#altz{display:none!important}}
+@media(prefers-reduced-motion:reduce){#alt,#alt button,#alt span{transition:none}}
+@media print{#alt{display:none!important}}
 
 /* ===== 26 Aralık düzeltmeleri ===== */
 /* skor kutuları: beyaz yazı en az 4,5 kontrast; koyu zemindeki oklar için açık ton */
@@ -945,3 +948,7 @@ button.kis{position:relative;border:0;background:none;padding:2px 0;color:inheri
 .mltr{white-space:nowrap}.mltr small{display:block;font-size:12px;color:var(--mute)}
 @media(max-width:380px){.pmt .mvs.ml{grid-template-columns:16px 88px 46px;column-gap:5px}}
 @media(max-width:340px){.pmt .mvs.ml{grid-template-columns:14px 74px 40px;column-gap:3px}}
+/* "26 Ara" tek satırda */
+.osl{white-space:nowrap}.hlast .osat{--osl:42px}
+@media(max-width:389px){.hlast .osat{--osl:41px}}
+@media(max-width:350px){.hlast .osat{--osl:38px;gap:3px;font-size:11.5px}}

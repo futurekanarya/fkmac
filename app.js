@@ -389,7 +389,7 @@ function tekrarlar(){if(typeof TEK==='undefined')return'';const L=[];
   return`<section class="card ani" data-g="son"><h2>Maç tekrarları<span>tam maç videoları</span></h2><div class="anx">${L.map(({m,kn,u})=>{const hm=m.h?'Fenerbahçe':m.o,aw=m.h?m.o:'Fenerbahçe',dt=pd(m.d);
     return`<a class="tkk" href="${esc(u)}" target="_blank" rel="noopener"><span class="tki"><img src="img/og/m/${m.id}.jpg" alt="" loading="lazy"><i class="tkpl" aria-hidden="true"></i>${kn?`<span class="anl">${esc(kn)}</span>`:''}</span><span class="ana"><span class="hcat">${m.c}</span>${tb(hm,'mini')}<b>${m.fb==null?'':SKR(m)}</b>${tb(aw,'mini')}<small>${dt.getDate()} ${AYK[dt.getMonth()].slice(0,3)}</small></span></a>`}).join('')}</div></section>`}
 addEventListener('scroll',()=>{const h=document.querySelector('.hfc');if(h)h.classList.toggle('stuck',h.getBoundingClientRect().top<=parseFloat(getComputedStyle(h).top)+1)},{passive:true});
-document.addEventListener('click',e=>{const f=e.target.closest('[data-hf]');if(f){if(f.closest('#alt'))return altGit(f.dataset.hf);HF=f.dataset.hf;const x=document.getElementById('hfx');if(x)x.dataset.f=HF;document.querySelectorAll('[data-hf]').forEach(b=>{const on=b.dataset.hf===HF;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});return}
+document.addEventListener('click',e=>{const f=e.target.closest('[data-hf]');if(f){if(f.closest('#alt'))return altK?altKc(0):altGit(f.dataset.hf);HF=f.dataset.hf;const x=document.getElementById('hfx');if(x)x.dataset.f=HF;document.querySelectorAll('[data-hf]').forEach(b=>{const on=b.dataset.hf===HF;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});return}
   const rt=e.target.closest('[data-rtg]');if(rt){ROPEN=!ROPEN;rt.setAttribute('aria-expanded',ROPEN);const sp=rt.closest('section').querySelector('.rsp');sp.hidden=!ROPEN;if(ROPEN&&sp.animate)sp.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});return}
   const s=e.target.closest('[data-ssa]');if(s){SSA=!SSA;s.setAttribute('aria-expanded',SSA);const p=s.closest('.ssr').querySelector('.ssp');p.hidden=!SSA;if(SSA&&p.animate)p.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'})}});
 
@@ -1088,6 +1088,7 @@ const TUR=[
  {v:()=>!altAcik(),sel:'#tabs',t:'Sekmeler',x:'Genel bakış, puan durumu, maçlar ve oyuncu istatistikleri arasında buradan geç.'},
  {sel:'#s-bugun',t:'Sıradaki maç günü',x:'Maç saatleri ve geri sayım. Bir maça dokununca saha, yol tarifi ve takvime ekle çıkar.'},
  {sel:'.jump',t:'Bölümler',x:'Sonuçlar, golcüler, gol krallığı yarışı ve yeni gelenler: ana sayfadaki bölümlere tek dokunuşla git.'},
+ {v:()=>altAcik(),sel:'#alt',sabit:1,t:'Alt menü',x:'Soldan sağa: ana sayfa, takip ettiklerin, sonuçlar, fikstür ve istatistikler. Aşağı kaydırınca küçülür; dokununca ya da yukarı kaydırınca açılır.'},
  {sel:'.search',t:'Arama',x:'Oyuncu, takım ya da maç ara. Bir rakibe dokunursan o takımla bütün maçlarımızı görürsün.'},
  {sel:'#hbtn',t:'Takip et',x:'Oyuncu ve takım sayfalarındaki ☆ ile takip et; ana sayfanın üstünde onların maçlarını görürsün. Giriş yaparsan listen her cihazında aynı olur.'},
  {sel:null,t:'Hazırsın!',x:"Siteyi telefonunun ana ekranına ekleyip uygulama gibi kullanabilirsin. Bu turu istediğin zaman sayfanın altındaki <b>Site turu</b> düğmesinden yeniden açabilirsin.",son:1}
@@ -1095,7 +1096,7 @@ const TUR=[
 /* Yenilikler turu: yeni özellikleri yerinde gösterir; o an sayfada olmayan adımı atlar. git: adımın sayfası (yoksa ana sayfa) */
 const YTUR=[
  {sel:'.ssr',t:'Skor şeridi',x:'Takımlarımızın son sonuçları hep burada. Oka dokununca hepsi açılır, skora dokununca maç sayfası gelir.'},
- {v:()=>altAcik(),sel:'#alt',sabit:1,t:'Alt menü',x:'Takip ettiklerim, sonuçlar, fikstür ve istatistikler hangi sayfada olursan ol hep altta.'},
+ {v:()=>altAcik(),sel:'#alt',sabit:1,t:'Alt menü',x:'Soldan sağa: ana sayfa, takip ettiklerin, sonuçlar, fikstür ve istatistikler. Aşağı kaydırınca küçülür; dokununca ya da yukarı kaydırınca açılır.'},
  {sel:'#s-oy .card',t:'Maçın oyuncusu',x:'Maçtan sonra 24 saat boyunca en iyi oynayanı sen seçersin. Oy vermek için giriş yapman yeterli.'},
  {sel:'.tkb,.tks',t:'Takımların',x:'Takımını seç; formu, sırası ve sıradaki maça kalan süre ana sayfanda dursun.'},
  {git:()=>({k:'h',w:''}),sel:()=>h11Acik(haftaSon())?'#h11 .card':'.hfb',t:'Haftanın özeti ve 11’i',x:"Haftanın bütün sonuçları, golcüleri ve öne çıkanları tek sayfada. Pazar akşamından çarşamba akşamına kadar kendi 11'ini de kurabilirsin."},
@@ -1114,7 +1115,7 @@ function turAc(zorla,yeni){if(document.getElementById('tur'))return;TYENI=yeni?1
   document.body.insertAdjacentHTML('beforeend','<div id="tur" role="dialog" aria-modal="true" aria-labelledby="turT"><div class="tsp"></div><div class="tbx"></div></div>');
   turGoster()}
 function turKapat(){const e=document.getElementById('tur');if(e)e.remove();TI=-1;lsS('fk_tur','1');removeEventListener('resize',turYer);removeEventListener('scroll',turYer);if(TYENI){TYENI=0;turGit(null);return}yeniGoster(900)}
-function turGoster(){const s=TL[TI];if(!s)return turKapat();if(TYENI&&!s.son){turGit(s.git?s.git():null);if(s.git&&!turSel(s)&&(s.bek=(s.bek||0)+1)<30){setTimeout(()=>{if(TL[TI]===s)turGoster()},100);return}s.bek=0}
+function turGoster(){altKc(0);const s=TL[TI];if(!s)return turKapat();if(TYENI&&!s.son){turGit(s.git?s.git():null);if(s.git&&!turSel(s)&&(s.bek=(s.bek||0)+1)<30){setTimeout(()=>{if(TL[TI]===s)turGoster()},100);return}s.bek=0}
   const box=document.querySelector('#tur .tbx'),n=TL.length;if(!box)return;
   box.innerHTML=`<button class="tx" data-tur="gec" aria-label="Turu kapat">✕</button>${s.ilk||(TYENI&&s.son)?'':`<small class="tnum">${TYENI?TI+1:TI} / ${n-1}</small>`}<h3 id="turT">${s.t}</h3><p>${s.x}</p>
    <div class="tbt">${s.ilk?`<button class="btn" data-tur="gec">Geç</button><button class="btn pri" data-tur="ileri">Turu başlat</button>`:s.son&&TYENI?`<button class="btn" data-tur="bil">Bildirimleri aç</button><button class="btn pri" data-tur="bitir">Bitir</button>`:s.son?`${BIP||/iphone|ipad|android/i.test(navigator.userAgent)?'<button class="btn" data-tur="a2hs">Ana ekrana ekle</button>':''}<button class="btn pri" data-tur="bitir">Bitir</button>`:`${TI?'<button class="btn" data-tur="geri">Geri</button>':''}<button class="btn pri" data-tur="ileri">İleri</button>`}</div>
@@ -1205,15 +1206,32 @@ document.addEventListener('click',async e=>{const om=e.target.closest('[data-oym
   if(r.ok){fkToast(`Oyun kaydedildi: ${KAD(n)}`);motmKur(1)}else if(r.s===401){tokYaz('');UYE=null;hBtn();motmKur(1);hesapAc()}else if(r.hata==='ad')hesapAc();else{fkToast(r.hata==='kapali'?'Oylama kapandı.':'Oy kaydedilemedi, tekrar dener misin?');if(r.hata==='kapali')motmKur(1)}},true);
 {const v=document.getElementById('view'),f=()=>{motmKur();const s=document.getElementById('s-oy');if(s&&!s.dataset.k){s.dataset.k=1;oyKart()}};if(v){new MutationObserver(f).observe(v,{childList:true});setTimeout(f,0)}}
 sheet.addEventListener('close',()=>{if(document.getElementById('motm'))motmKur(1)});
-/* ===== Telefonda alt menü (kullanıcı kararı, 22 Aralık: ikonlu) =====
+/* ===== Telefonda alt menü (22 Aralık: ikonlu; 27 Aralık: X uygulamasındaki gibi yazısız, aşağı kaydırınca solda tek simgeye küçülür) =====
    Ana sayfanın filtreleri her sayfada altta durur; başka sayfadayken dokununca ana sayfada o bölüm açılır. Bilgisayarda üstteki çubuk kalır. */
 const TRE=(tr,en)=>DILNOW==='en'?en:tr;
 const evde=()=>!pg&&cat==='ALL'&&tab==='genel';
-function altYaz(){document.querySelectorAll('#alt button').forEach(b=>{const on=evde()&&b.dataset.hf===HF;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
-function altGit(k){const ev=evde();HF=k;if(ev){const x=document.getElementById('hfx');if(x)x.dataset.f=k;document.querySelectorAll('.hfc [data-hf]').forEach(b=>{const on=b.dataset.hf===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}else{const v=render.noVT;render.noVT=1;PGH=[];goHome();render();render.noVT=v}
+/* altK: çubuk küçük mü; altY son kaydırma yeri, altD yön değişen yer, altZ bu ana kadar kaydırma sayılmaz (sayfa kendisi kayarken) */
+let altK=false,altY=0,altD=0,altAsagi=false,altZ=0,altYer='';
+function altKc(v){v=!!v;const e=document.getElementById('alt');if(!e||v===altK)return;altK=v;e.classList.toggle('kc',v)}
+function altKay(){const y=Math.max(0,Math.min(scrollY,document.documentElement.scrollHeight-innerHeight));
+  if(Date.now()<altZ||TI>=0){altY=altD=y;return}
+  if(y!==altY){const a=y>altY;if(a!==altAsagi){altAsagi=a;altD=altY}altY=y}
+  if(y<60)altKc(0);else if(altAsagi?y-altD>24:altD-y>10)altKc(altAsagi)}
+/* simgelerdeki işaret: Sonuçlar'da henüz bakılmamış yeni sonuç sayısı, Fikstür'de bugün maç varsa nokta. fk_gor yalnızca bu cihazda durur. */
+function altRoz(){const yeni=allM('ALL').filter(m=>m.fb!=null&&Date.now()-pd(m.d)<7*864e5).map(m=>String(m.id)),bg=UPS.find(u=>u.t&&BUGUNMU(u.d)&&ist(u.d,u.t)>Date.now()),h=evde()?HF:'';
+  let g=null;try{g=JSON.parse(lsG('fk_gor'))}catch(e){}const ilk=!g||!Array.isArray(g.s);if(ilk)g={s:yeni,f:''};
+  const once=JSON.stringify(g);if(h==='son')g.s=yeni;else if(pg&&pg.k==='m'&&yeni.includes(String(pg.id))&&!g.s.includes(String(pg.id)))g.s.push(String(pg.id));
+  if(h==='fik'&&bg)g.f=bg.d;g.s=g.s.filter(x=>yeni.includes(x));if(ilk||JSON.stringify(g)!==once)lsS('fk_gor',JSON.stringify(g));
+  return{son:yeni.filter(x=>!g.s.includes(x)).length,fik:bg&&g.f!==bg.d?-1:0}}
+function altYaz(){const R=altRoz(),L=[...document.querySelectorAll('#alt button')],ev=evde();
+  L.forEach((b,i)=>{const k=b.dataset.hf,on=ev&&k===HF,n=R[k]||0,z=b.querySelector('i');b.classList.toggle('on',on);b.classList.toggle('bu',on||(!ev&&!i));b.setAttribute('aria-pressed',on);z.hidden=!n;z.textContent=n>0?(n>9?'9+':n):'';
+    b.setAttribute('aria-label',b.dataset.ad+(n>0?', '+n+' '+TRE('yeni','new'):n<0?', '+TRE('bugün maç var','match today'):''))});
+  const y=[location.pathname,cat,tab].join();if(y!==altYer){altYer=y;altZ=Date.now()+500;altKc(0)}}
+function altGit(k){const ev=evde();HF=k;altZ=Date.now()+1200;if(ev){const x=document.getElementById('hfx');if(x)x.dataset.f=k;document.querySelectorAll('.hfc [data-hf]').forEach(b=>{const on=b.dataset.hf===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}else{const v=render.noVT;render.noVT=1;PGH=[];goHome();render();render.noVT=v}
   altYaz();const x=document.getElementById('hfx'),y=k==='all'||!x?0:Math.max(0,x.getBoundingClientRect().top+scrollY-((document.querySelector('.brand')?.offsetHeight||60)+10));scrollTo({top:y,behavior:!ev||RM()||Math.abs(scrollY-y)>innerHeight*1.5?'instant':'smooth'})}
-{const IK={all:'<path d="M4 11.2 12 4.5l8 6.7V19a1.5 1.5 0 0 1-1.5 1.5H15V15H9v5.5H5.5A1.5 1.5 0 0 1 4 19z"/>',tak:'<path d="m12 4 2.5 5.1 5.6.8-4 4 .9 5.6L12 16.9l-5 2.6.9-5.6-4-4 5.6-.8z"/>',son:'<circle cx="12" cy="12" r="8"/><path d="m8.6 12.2 2.3 2.3 4.5-4.8"/>',fik:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',ist:'<path d="M5 20v-7M12 20V5M19 20v-10"/>'};
-  document.body.insertAdjacentHTML('beforeend',`<div id="altz" aria-hidden="true"></div><nav id="alt" aria-label="${TRE('Alt menü','Bottom menu')}">${[['all','Tümü'],['tak',TRE('Takip','Following')],['son','Sonuçlar'],['fik','Fikstür'],['ist',TRE('İstatistik','Stats')]].map(([k,l])=>`<button data-hf="${k}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${IK[k]}</svg><span>${l}</span></button>`).join('')}</nav>`);
+{const IK={all:'<path class="d" d="M4 11.2 12 4.5l8 6.7V19a1.5 1.5 0 0 1-1.5 1.5H15V15H9v5.5H5.5A1.5 1.5 0 0 1 4 19z"/>',tak:'<path class="d" d="m12 4 2.5 5.1 5.6.8-4 4 .9 5.6L12 16.9l-5 2.6.9-5.6-4-4 5.6-.8z"/>',son:'<circle class="d" cx="12" cy="12" r="8.2"/><path class="k" d="m8.6 12.2 2.3 2.3 4.5-4.8"/>',fik:'<rect class="d" x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M8.5 3.5v4M15.5 3.5v4"/><path class="k" d="M4.6 10.4h14.8"/>',ist:'<path class="c" d="M5 20v-7M12 20V5M19 20v-10"/>'};
+  document.body.insertAdjacentHTML('beforeend',`<nav id="alt" aria-label="${TRE('Alt menü','Bottom menu')}">${[['all','Ana sayfa'],['tak',TRE('Takip','Following')],['son','Sonuçlar'],['fik','Fikstür'],['ist',TRE('İstatistik','Stats')]].map(([k,l],i)=>`<button data-hf="${k}" data-ad="${l}" style="--i:${i}" aria-label="${l}" aria-pressed="false"><span><svg viewBox="0 0 24 24" aria-hidden="true">${IK[k]}</svg><i hidden></i></span></button>`).join('')}</nav>`);
+  addEventListener('scroll',altKay,{passive:true});document.getElementById('alt').addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))altKc(0)});
   /* ana ekrana eklenen uygulamada iPhone'un alt çizgisine değmesin: görünen alan o çizginin üstünde bitiyorsa az, bitmiyorsa çok boşluk */
   const yer=()=>{const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;document.documentElement.style.setProperty('--altb',app&&/iPhone/.test(navigator.userAgent)&&screen.height>=780?(screen.height-innerHeight>70?'2px':'22px'):'10px')};yer();addEventListener('resize',yer);
   const v=document.getElementById('view');if(v)new MutationObserver(altYaz).observe(v,{childList:true});setTimeout(altYaz,0)}
