@@ -38,16 +38,16 @@ dialog.sheet::backdrop{background:rgba(2,6,30,.7)}
 
 /* seçili kategori ve sekmeler: sarı hap, lacivert yazı */
 .cat{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
-.cat.on,.cat.on:hover{background:#FDB91E!important;border-color:#FDB91E!important;color:#06103f!important}
+.cat.on{background:#FDB91E!important;border-color:#FDB91E!important;color:#06103f!important}@media(hover:hover){.cat.on:hover{background:#FDB91E!important;border-color:#FDB91E!important;color:#06103f!important}}
 .tab.on{color:#fff;border-color:#FDB91E}
 .btn{border-radius:999px}
-.btn.pri,.btn.pri:hover{background:#FDB91E;border-color:#FDB91E;color:#06103f}
-.btn.rpsend,.btn.rpsend:hover,.btn.rpsend:focus,.btn.rpsend:active{color:#06103f;box-shadow:0 8px 28px rgba(253,185,30,.3)}
+.btn.pri{background:#FDB91E;border-color:#FDB91E;color:#06103f}@media(hover:hover){.btn.pri:hover{background:#FDB91E;border-color:#FDB91E;color:#06103f}}
+.btn.rpsend,.btn.rpsend:focus,.btn.rpsend:active{color:#06103f;box-shadow:0 8px 28px rgba(253,185,30,.3)}@media(hover:hover){.btn.rpsend:hover{color:#06103f;box-shadow:0 8px 28px rgba(253,185,30,.3)}}
 .skip{color:#06103f}
 
 /* sarı zemin üstündeki yazılar */
 .lb .row:first-of-type .vv,.hcat,.hsg,.txr.g .txm,.ptg b{color:#06103f}
-.soc a:hover{color:#fff}
+@media(hover:hover){.soc a:hover{color:#fff}}
 .cmpr b.win{background:rgba(253,185,30,.22)}
 .rpg{border-color:rgba(253,185,30,.35)}
 tr.us td{background:rgba(253,185,30,.12)}
