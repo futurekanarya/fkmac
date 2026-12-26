@@ -216,6 +216,15 @@ def detay(q, oz):
     oz.append(f"{u['c']} {u['o']} maç bilgisi güncellendi")
 
 
+def asistler(goller):
+    """Golcü → asist. Aynı oyuncunun birden çok golü varsa gol sırasıyla liste (asistsiz gol ''); app.js dakikaya göre eşler."""
+    say = {}
+    for g in sorted(goller, key=lambda g: 999 if dk_n(str(g[0]).strip()) is None else dk_n(str(g[0]).strip())):
+        if g[1] not in ('rakip', 'kk'):
+            say.setdefault(g[1], []).append(g[2] if len(g) > 2 and g[2] else '')
+    return {p: L[0] if len(L) == 1 else L for p, L in say.items() if any(L)}
+
+
 def bitir(q, oz):
     s, d, de, up, ue = data_oku()
     mid = q['id']
@@ -291,7 +300,7 @@ def bitir(q, oz):
     if mid in CN:
         CN.pop(mid)
         js_nesne_yaz('canli.js', 'CN', CN)
-    asist = {g[1]: g[2] for g in goller if len(g) > 2 and g[2] and g[1] not in ('rakip', 'kk')}
+    asist = asistler(goller)
     if asist:
         AS = js_nesne('kariyer-ek.js', 'ASEK') or {}
         AS[mid] = {**AS.get(mid, {}), **asist}

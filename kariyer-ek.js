@@ -24,5 +24,5 @@ const ASEK={
 "359311":{"Yunus Emre Alkan":"Muhammet Salih İlbars","Kaan Özacar":"Utku Efe Özkan"},
 "359322":{"Deniz Demirci":"Utku Efe Özkan","Muhammet Salih İlbars":"Utku Efe Özkan","Kaan Özacar":"Ayaz Özbuğutu"},
 "365192":{"Salih Küçükosmanoğlu":"İnanç Kayihan"},
-"356212":{"Muhammed Baver Yorulmaz":"Eyüp Çetinkaya","Uras Gacemer":"Onur Akova"}
+"356212":{"Muhammed Baver Yorulmaz":"Eyüp Çetinkaya","Uras Gacemer":["","Galip Efe Aydın","Onur Akova"]}
 };
