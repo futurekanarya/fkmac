@@ -19,7 +19,7 @@ html{scrollbar-color:#2a3a8f #050c33}
 
 /* üst bar ve alt bilgi */
 .brand{background:rgba(5,12,51,.72)!important;border-bottom:1px solid rgba(255,255,255,.08);backdrop-filter:saturate(1.2) blur(14px);-webkit-backdrop-filter:saturate(1.2) blur(14px)}
-.brand .search input{background-color:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}
+.brand .search input{background-color:#171f45;border-color:#3c4363}
 .brand .search input::placeholder{color:#b9c4ff}
 .brand .search input:focus{border-color:#FDB91E;background-color:#0a1452;box-shadow:0 0 0 3px rgba(253,185,30,.25)}
 .brand .res{background:#0a1452}
@@ -37,7 +37,7 @@ dialog.sheet::backdrop{background:rgba(2,6,30,.7)}
 .ptc{box-shadow:0 0 0 2px #0a1452}
 
 /* seçili kategori ve sekmeler: sarı hap, lacivert yazı */
-.cat{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
+.cat{border-color:#424874;background:#182056}
 .cat.on{background:#FDB91E!important;border-color:#FDB91E!important;color:#06103f!important}@media(hover:hover){.cat.on:hover{background:#FDB91E!important;border-color:#FDB91E!important;color:#06103f!important}}
 .tab.on{color:#fff;border-color:#FDB91E}
 .btn{border-radius:999px}
