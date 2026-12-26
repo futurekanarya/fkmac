@@ -22,6 +22,7 @@ const ASEK={
 "359278":{"Enes Aker":"Umut Kaya","Utku Efe Özkan":"Umut Kaya","Osman Kurumahmut":"Mustafa Osman Saymaz"},
 "359308":{"Kerem Güç":"Ayaz Özbuğutu","Ayaz Özbuğutu":"Ahmet Eymen Sert"},
 "359311":{"Yunus Emre Alkan":"Muhammet Salih İlbars","Kaan Özacar":"Utku Efe Özkan"},
+"359322":{"Deniz Demirci":"Utku Efe Özkan","Muhammet Salih İlbars":"Utku Efe Özkan","Kaan Özacar":"Ayaz Özbuğutu"},
 "365192":{"Salih Küçükosmanoğlu":"İnanç Kayihan"},
-"359322":{"Deniz Demirci":"Utku Efe Özkan","Muhammet Salih İlbars":"Utku Efe Özkan","Kaan Özacar":"Ayaz Özbuğutu"}
+"356212":{"Muhammed Baver Yorulmaz":"Eyüp Çetinkaya","Uras Gacemer":"Onur Akova"}
 };
