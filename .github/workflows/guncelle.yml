@@ -17,6 +17,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 concurrency:
   group: otomatik-guncelleme
   cancel-in-progress: false
@@ -67,16 +68,6 @@ jobs:
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 10; done
           # açık onay isteği varsa artık gereksiz: kapat
           PR=$(gh pr list --head "$DAL" --state open --json number -q '.[0].number'); [ -n "$PR" ] && gh pr close "$PR" -c "Yeni veri denetimden geçti ve doğrudan yayına alındı." || true
-          # test sürümü de güncel veriyle çalışsın
-          cp data.js form.js uyl.js kariyer.js milli.js /tmp/ 2>/dev/null; cp otomasyon/kisi.json /tmp/kisi.json 2>/dev/null || true
-          mkdir -p /tmp/pay; cp sitemap.xml paylas.json /tmp/pay/ 2>/dev/null; cp otomasyon/og.json /tmp/pay/ 2>/dev/null; [ -d img/og ] && cp -r img/og /tmp/pay/og || true
-          if git fetch -q origin tema-deneme; then
-            git checkout -q -B tema-deneme FETCH_HEAD
-            cp /tmp/data.js /tmp/form.js /tmp/uyl.js /tmp/kariyer.js . ; cp /tmp/milli.js . 2>/dev/null || true; cp /tmp/kisi.json otomasyon/kisi.json 2>/dev/null || true
-            if [ -f /tmp/pay/paylas.json ] && [ -f otomasyon/sayfalar.py ]; then cp /tmp/pay/sitemap.xml /tmp/pay/paylas.json . ; cp /tmp/pay/og.json otomasyon/og.json; rm -rf img/og; cp -r /tmp/pay/og img/og; git add -A img/og sitemap.xml paylas.json otomasyon/og.json; fi
-            git add data.js form.js uyl.js kariyer.js milli.js otomasyon/kisi.json 2>/dev/null
-            git commit -q -m "Otomatik veri (yayınla aynı)" && git push -q origin tema-deneme || true
-          fi
       - name: Değişiklikleri dala yaz ve istek aç
         if: ${{ !inputs.kontrol && steps.g.outputs.degisti == '1' && steps.d.outputs.guvenli != '1' }}
         run: |
@@ -102,6 +93,9 @@ jobs:
           fi
           echo "PR=$PR" >> "$GITHUB_ENV"
           echo "YENI=1" >> "$GITHUB_ENV"
+      - name: Test sitesine kopyala ve bildirimi başlat
+        if: ${{ !cancelled() && !inputs.kontrol }}
+        run: bash otomasyon/teste_aktar.sh
       - name: Mail gönder
         if: ${{ !inputs.kontrol && (env.YENI == '1' || (steps.g.outputs.hata == '1' && github.event.schedule == '30 18 * * *')) }}
         run: |

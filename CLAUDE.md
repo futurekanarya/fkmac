@@ -28,7 +28,7 @@ Fenerbahçe akademisinin maç ve oyuncu sitesi (FutureKanarya hayran sayfası). 
 - U14 ve U15 maçı 80 dakika, diğerleri 90.
 - Gol yenmeyen maç: kaleci tamamını ya da en az 60 dakika oynayıp o sürede gol yemediyse.
 - `functions/` Cloudflare işlevleri (hesap, oy, haftanın 11'i, panel, bildirim, canlı). Ana ve test aynı D1 veritabanını paylaşır; ana sitenin tabloları `_ana` ile biter.
-- `otomasyon/guncelle.py` TFF güncellemesi (iş akışı `guncelle.yml`), `panel.py` panel istekleri, `bildirim.py` telefon bildirimleri, `dogrula.py` güvenlik denetimi, `sayfalar.py` önizleme görselleri ve site haritası.
+- `otomasyon/guncelle.py` TFF güncellemesi (iş akışı `guncelle.yml`), `panel.py` panel istekleri, `bildirim.py` telefon bildirimleri, `dogrula.py` güvenlik denetimi, `sayfalar.py` önizleme görselleri ve site haritası, `teste_aktar.sh` yayındaki veriyi ve asistleri test dalına kopyalar ve bekleyen bildirim varsa göndericiyi başlatır (robot ve panel çağırır).
 - TFF'ye bu ortamdan ulaşılamayabilir; veri GitHub Actions'ta çekilir: `gh workflow run guncelle.yml --ref main`.
 - node'a büyük metin `-e` ile değil stdin ile verilir (128 KB sınırı).
 
@@ -64,5 +64,5 @@ Sonra: yalnızca geçenleri gösteren kısa "Yenilikler" turu.
 Geçiş: test sitesinin **kodu** alınır; ana sitenin veri dosyaları korunur. Alınmaz: `otomasyon/bildirim-durum.json`, `otomasyon/bildirim-test.*`, `bildirim-test.yml`, `otomasyon/panel/*`. Bildirimler geçerse ana sitedeki `guncelle.yml`e `otomasyon/devir/araclar/guncelle-bildirim.patch` uygulanır ve `otomasyon/bildirim-tetik/` içine bir dosya konur (ilk çalıştırma durumu kurar, bildirim göndermez).
 
 Bilinen eksikler:
-- Bildirim: robotun yazdığı TFF verisi göndericiyi başlatmadığı için test sitesinde 23 Aralık sonuçları ertesi gece gitti. Çözümü yukarıdaki yama; canlıda denenmedi. "1 saat kala" hatırlatması, o sırada siteyi açan biri ya da çalışan bir güncelleme olmasına bağlı.
+- Bildirim: test sitesinde geç kalma `teste_aktar.sh` ile giderildi (26 Aralık); maç başladıktan 6 saat sonra sonuç bildirimi gitmez. Ana sitede aynı iş için yukarıdaki yama gerekir. Panelden girilen ilk 11, yayın ve canlı skor test sitesine kopyalanmaz.
 - Denenmeyen: gerçek Safari, gerçek Google girişi.
