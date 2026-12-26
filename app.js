@@ -483,8 +483,18 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='hadi')hAdKaydet();
   if(e.key==='Escape'){const m=document.querySelector('.shm:not([hidden])');if(m){m.hidden=true;const b=m.previousElementSibling;b.setAttribute('aria-expanded','false');b.focus()}}});
 async function hesapBasla(){hBtn();if(!TOK)return;const r=await hapi('ben').catch(()=>null);if(r&&r.ok){UYE=r.uye;const yerel=FOL;FOL=temizF(r.uye.takip);fsave();hBtn();if(JSON.stringify(yerel)!==JSON.stringify(FOL))render()}}
-function kAdd(e,strict){if(e.target.id!=='kadd')return;const v=e.target.value.trim(),n=pNames().find(x=>x.toLocaleLowerCase('tr')===v.toLocaleLowerCase('tr'));if(n){e.target.value='';if(!KAR.includes(n)&&KAR.length<4){KAR.push(n);ksave();render();setTimeout(()=>document.getElementById('kadd')?.focus(),50)}}else if(strict&&v)ftoast('Listeden bir oyuncu seç')}
-document.addEventListener('input',e=>kAdd(e,0));document.addEventListener('change',e=>kAdd(e,1));
+/* karşılaştırmaya oyuncu ekleme: öneriler kutunun altında (tarayıcının hazır listesi iPhone'da yalnızca klavye şeridinde görünüyordu) */
+function kAra(){const i=document.getElementById('kadd'),k=document.getElementById('kres');if(!i||!k)return;const v=norm(i.value.trim()),L=v?isimAra(players('ALL').filter(p=>!KAR.includes(p.n)),v).slice(0,8):[];
+  k.innerHTML=L.map(p=>`<button type="button" data-kek="${esc(p.n)}">${avi(p.n,p.no,'mini')}<span>${esc(p.n)}</span><small>${[...p.cats].sort().join(', ')}${POS[p.n]?' · '+PNF(p.n):''}</small></button>`).join('')||'<p class="note">Bulunamadı.</p>';k.hidden=!v;i.setAttribute('aria-expanded',String(!!v))}
+function kEkle(n){if(!KAR.includes(n)&&KAR.length<4)KAR.push(n);ksave();render();const t=document.querySelector('.kscroll');if(t)t.scrollLeft=t.scrollWidth;if(matchMedia('(hover:hover)').matches)document.getElementById('kadd')?.focus()}
+document.addEventListener('input',e=>{if(e.target.id==='kadd')kAra()});
+document.addEventListener('focusin',e=>{if(e.target.id==='kadd'&&e.target.value.trim())kAra()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kek]');if(b)return kEkle(b.dataset.kek);const k=document.getElementById('kres');if(k&&!k.hidden&&!e.target.closest('.kadd')){k.hidden=true;document.getElementById('kadd').setAttribute('aria-expanded','false')}});
+document.addEventListener('keydown',e=>{const k=e.target.closest&&e.target.closest('.kadd')&&document.getElementById('kres');if(!k||k.hidden||e.isComposing)return;const i=document.getElementById('kadd'),L=[...k.querySelectorAll('button')],x=L.indexOf(document.activeElement);
+  if(e.key==='Escape'){e.preventDefault();i.focus();k.hidden=true;i.setAttribute('aria-expanded','false')}
+  else if(e.key==='Enter'&&e.target===i&&L[0]){e.preventDefault();i.blur();kEkle(L[0].dataset.kek)}
+  else if(e.key==='ArrowDown'&&L.length){e.preventDefault();L[Math.min(x+1,L.length-1)].focus()}
+  else if(e.key==='ArrowUp'&&x>=0){e.preventDefault();(L[x-1]||i).focus()}});
 const TIT={ALL:'FK Maç Merkezi · Fenerbahçe altyapısı maçları ve istatistikleri'};
 function _render(){render.ready=1;const hc=document.querySelector('.card.head'),v0=document.getElementById('view');kbar();
   if(pg){hc.style.display='none';if(pg.k==='m'){v0.innerHTML=matchPage(pg);document.title=matchTitle(pg);kbar();return}if(pg.k==='h'){v0.innerHTML=haftaPage(pg.w);document.title='Haftanın özeti | FK Maç Merkezi';kbar();return}if(pg.k==='s'){v0.innerHTML=sssPage();document.title='Sık sorulan sorular | FK Maç Merkezi';kbar();return}v0.innerHTML=pg.k==='p'?playerPage(pg.n):cmpPage();document.title=pg.k==='p'?(pg.n?pg.n+' · Fenerbahçe '+[...(players('ALL').find(p=>p.n===pg.n)||{cats:new Set()}).cats].join(', ')+' | FK Maç Merkezi':'Oyuncu bulunamadı | FK Maç Merkezi'):'Oyuncu karşılaştır | FK Maç Merkezi';kbar();return}
@@ -699,8 +709,7 @@ function kbar(){let b=document.getElementById('kbar');if(!b){b=document.createEl
 function cmpPage(){
   if(pg.q&&pg.q.length){KAR=pg.q.slice(0,4);pg.q=null;ksave()}
   const PA=players('ALL'),U=players('U19','uyl'),L=KAR.map(n=>({n,P:PA.find(p=>p.n===n),U:U.find(p=>p.n===n)})).filter(x=>x.P);
-  const dl=`<datalist id="kdl">${pNames().filter(n=>!KAR.includes(n)).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
-  const add=KAR.length<4?`<div class="kadd"><input id="kadd" list="kdl" placeholder="Oyuncu ekle (adını yaz)…" autocomplete="off" aria-label="Karşılaştırmaya oyuncu ekle">${dl}</div>`:'';
+  const add=KAR.length<4?`<div class="kadd"><input id="kadd" placeholder="Oyuncu ekle (adını yaz)…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Karşılaştırmaya oyuncu ekle" aria-expanded="false" aria-controls="kres"><div id="kres" class="kres" hidden></div></div>`:'';
   const top=`<div class="pgnav"><button class="back" data-pback>← Geri</button></div><h1 class="gzl">Oyuncu karşılaştır</h1><section class="card"><h2>Oyuncu karşılaştır<span>${L.length?L.length+' / 4 oyuncu':'en fazla 4 oyuncu'}</span></h2>${add}`;
   if(!L.length){const S=PA.filter(p=>p.g>0&&POS[p.n]!=='AY').sort((a,b)=>b.g-a.g||a.min-b.min),E=[];for(const a of S){if(E.length>1)break;if(E.flat().includes(a.n))continue;const b=S.find(x=>x.n!==a.n&&!E.flat().includes(x.n)&&[...x.cats].some(c=>a.cats.has(c)));if(b)E.push([a.n,b.n])}
     return top+`${E.length?`<h3 class="orb">Örneğin</h3>${E.map(([a,b])=>`<button class="ors" data-kor="${esc(a)}|${esc(b)}"><span>${esc(a)} <i>${TRE('ve','and')}</i> ${esc(b)}</span><b>Karşılaştır</b></button>`).join('')}`:''}</section>`}
@@ -709,7 +718,7 @@ function cmpPage(){
   if(L.some(x=>x.U&&x.U.mp))R_.push(['UEFA maç',x=>x.U?x.U.mp:0,1],['UEFA gol',x=>x.U?x.U.g:0,1]);
   const body=R_.map(([lb,f,best,fmt])=>{const v=L.map(f),mx=best?Math.max(...v):null,tie=best&&v.every(x=>x===mx);
     return`<tr><th>${lb}</th>${L.map((x,i)=>`${best&&!tie&&v[i]===mx&&mx>0?`<td class="best"><b>${esc(String(fmt?fmt(x):v[i]))}</b></td>`:`<td>${esc(String(fmt?fmt(x):v[i]))}</td>`}`).join('')}</tr>`}).join('');
-  return top+`<div class="scroll kscroll"><table class="kt${L.length===2?' kt2':''}"><thead><tr><th></th>${L.map(x=>`<td><button class="kx" data-krm="${esc(x.n)}" aria-label="${esc(x.n)} çıkar">✕</button><button class="kpl" data-p="${esc(x.n)}">${avi(x.n,x.P.no,'av','width:56px;height:56px;font-size:18px')}<b>${esc(x.n)}</b></button></td>`).join('')}</tr></thead><tbody>${body}</tbody></table></div><p class="note">Sarıyla işaretli değer o satırdaki en yüksek. Rakamlar lig maçlarından; UEFA ayrı satırda.</p><div class="rpl"><button class="btn sm" data-kshare>🔗 Bağlantıyı paylaş</button><button class="btn sm" data-kclr>Temizle</button></div></section>`}
+  return top+`<div class="scroll kscroll"><table class="kt${L.length<4?' kt'+L.length:''}"><thead><tr><th></th>${L.map(x=>`<td><button class="kx" data-krm="${esc(x.n)}" aria-label="${esc(x.n)} çıkar">✕</button><button class="kpl" data-p="${esc(x.n)}">${avi(x.n,x.P.no,'av','width:56px;height:56px;font-size:18px')}<b>${esc(x.n)}</b></button></td>`).join('')}</tr></thead><tbody>${body}</tbody></table></div><p class="note">Sarıyla işaretli değer o satırdaki en yüksek. Rakamlar lig maçlarından; UEFA ayrı satırda.</p><div class="rpl"><button class="btn sm" data-kshare>🔗 Bağlantıyı paylaş</button><button class="btn sm" data-kclr>Temizle</button></div></section>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tfm]');if(!b)return;const l=b.closest('.tfl');const o=l.classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'Daha az göster ▴':`Tümünü gör (${l.querySelectorAll('.hs.tf').length}) ▾`});
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-pback]')){if(ROUTED&&history.state&&history.state.fk)history.back();else{const st=PGH.pop();if(st)back2(st);else{goHome();render();window.scrollTo({top:0})}}return}
@@ -746,6 +755,8 @@ if(!('closedBy' in HTMLDialogElement.prototype))sheet.addEventListener('click',e
 
 const q=document.getElementById('q'),rs=document.getElementById('res'),ALLP=players('ALL');
 const norm=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i');
+const adPuan=(n,v)=>{const t=norm(n);if(t.startsWith(v))return 0;if(t.split(/\s+/).some(w=>w.startsWith(v)))return 1;return t.includes(v)?2:9};
+const isimAra=(P,v)=>P.map(p=>[adPuan(p.n,v),p]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||b[1].min-a[1].min).map(x=>x[1]);
 /* Puan durumu: TFF Fenerbahçe'nin son maçlarını henüz işlemediyse sitedeki sonuçları (FB ve rakip satırına) ekle */
 (function(){if(typeof ST==='undefined')return;for(const c in ST){const R=ST[c]&&ST[c].r;if(!R)continue;const F=R.find(r=>r[0]==='Fenerbahçe');if(!F)continue;
   const L=DATA.M.filter(m=>m.c===c&&m.fb!=null).sort((a,b)=>dk(a.d).localeCompare(dk(b.d))),k=L.length-F[1];if(k<=0||k>3)continue;
@@ -753,8 +764,8 @@ const norm=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g,'').
   L.slice(-k).forEach(m=>{ad(F,m.fb,m.op);const n=norm(m.o),o=R.find(r=>norm(r[0])===n)||R.find(r=>r[0]!=='Fenerbahçe'&&(norm(r[0]).startsWith(n)||n.startsWith(norm(r[0]))));if(o)ad(o,m.op,m.fb)});
   R.sort((a,b)=>b[7]-a[7]||(b[5]-b[6])-(a[5]-a[6])||b[5]-a[5]);ST[c].ek=k}})();
 q.addEventListener('input',()=>{const v=norm(q.value.trim());if(v.length<2){rs.hidden=true;return}
-  const rk=n=>{const t=norm(n);if(t.startsWith(v))return 0;if(t.split(/\s+/).some(w=>w.startsWith(v)))return 1;return t.includes(v)?2:9};
-  const L=ALLP.map(p=>[rk(p.n),p]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||b[1].min-a[1].min).map(x=>x[1]).slice(0,5);
+  const rk=n=>adPuan(n,v);
+  const L=isimAra(ALLP,v).slice(0,5);
   const TM=TEAMS().map(t=>[rk(t),t]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,3).map(x=>x[1]);
   const MS=TM.length?allM('ALL').filter(m=>m.fb!=null&&TM.some(t=>norm(t)===norm(m.o))).reverse().slice(0,4):[];
   const US=TM.length?UPS.filter(u=>TM.some(t=>norm(t)===norm(u.o))).slice(0,2):[];
