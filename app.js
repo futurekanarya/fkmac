@@ -1048,7 +1048,7 @@ const SSS=[
  ['Site hakkında',[
   ['FK Maç Merkezi nedir?',`Fenerbahçe altyapısının U14'ten U19'a bütün maçlarını, skorlarını, puan durumlarını ve oyuncu istatistiklerini tek yerde topluyoruz. <b>Resmî bir Fenerbahçe sitesi değildir</b>; FutureKanarya'nın taraftar projesidir.`],
   ['Bilgiler nereden geliyor?',`Maçlar, kadrolar ve goller TFF'nin maç sayfalarından, UEFA Gençlik Ligi maçları UEFA'dan alınır. TFF'de eksik ya da hatalı bir bilgi olduğunda kulübün resmî paylaşımlarını esas alırız.`],
-  ['Ne sıklıkla güncelleniyor?',`Kendiliğinden güncellenir: maçımız bittikten sonra TFF sonucu yayımlayınca sonuç siteye gelir, bunun dışında her sabah ve akşam bütün maçlar kontrol edilir. Son kontrolün saati sayfanın en altında yazar${typeof GUNCEL!=='undefined'?` (şu an: <b>${esc(KTS(SONK))}</b>)`:''}.`],
+  ['Ne sıklıkla güncelleniyor?',`Kendiliğinden güncellenir: maçımız bittikten sonra TFF sonucu yayımlayınca sonuç siteye gelir, bunun dışında her sabah ve akşam bütün maçlar kontrol edilir. Son kontrolün saatini görmek için sayfanın en altındaki <b>FK Maç Merkezi</b> yazısına dokun${typeof GUNCEL!=='undefined'?` (şu an: <b>${esc(KTS(SONK))}</b>)`:''}.`],
   ['Sitede nerede ne var?',`Kısa bir site turu hazırladık: <button class="lnk" data-turac>Site turunu başlat ›</button>`],
   ['Site başka dillerde var mı?',`Evet, İngilizce de var. Dili sayfanın altındaki 🌐 düğmesinden değiştirebilirsin. <button class="lnk" data-dilac>Dil seç ›</button>`],
   ['Uygulaması var mı?',`Ayrı bir uygulama yok ama siteyi telefonunun ana ekranına ekleyebilirsin; uygulama gibi açılır. <button class="lnk" data-a2hs>Nasıl eklenir? ›</button>`],
@@ -1468,7 +1468,9 @@ document.addEventListener('click',e=>{const t=e.target;
   const fs=t.closest('[data-fgsend]');if(fs)return fotoYolla(fs.dataset.fgsend,fs);
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.fdi[data-opp]')){e.preventDefault();showOpp(e.target.dataset.opp)}});
-{const ft=document.querySelector('.foot .fw');if(ft&&typeof GUNCEL!=='undefined')ft.insertAdjacentHTML('beforeend',`<p class="upd">Son kontrol: ${esc(KTS(SONK))} · Kaynak: TFF ve UEFA</p>`)}
+/* alt kısımdaki logoya dokununca: resmî site olmadığı, veri kaynağı ve son kontrol saati */
+function hakAc(){openSheet(`<div class="ph"><button class="back" data-hkapat>✕ Kapat</button><h3 style="margin:14px 0 4px">FK Maç Merkezi hakkında</h3></div><div class="pb"><section class="card hsc hak"><p>Resmî bir Fenerbahçe sitesi değildir; FutureKanarya'nın taraftar projesidir. Veriler TFF ve UEFA'dan alınır, kulüp logoları ilgili kulüplere aittir.</p>${typeof GUNCEL!=='undefined'?`<p>Son kontrol: <b>${esc(KTS(SONK))}</b></p>`:''}</section></div>`)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-hakac]'))hakAc()});
 
 try{if(/[?&]ilkkez\b/.test(location.search)){localStorage.removeItem('fk_intro');localStorage.removeItem('fk_tur')}}catch(e){}
 const KALQ=/[?&]kaldir\b/.test(location.search);if(KALQ){SSSAC='kaldir';try{localStorage.setItem('fk_tur','1')}catch(e){}}

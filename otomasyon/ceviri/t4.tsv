@@ -293,3 +293,6 @@ Bu maçta en iyi oynayan kimdi? Oy vermek için giriş yap.	Who played best in t
 <b>Bildirim izni kapalı.</b>	<b>Notifications are blocked.</b>	∅	∅	∅
 Bildirim izni verilmedi.	Permission was not given.	∅	∅	∅
 Soldan sağa: ana sayfa, takip ettiklerin, sonuçlar, fikstür ve istatistikler. Aşağı kaydırınca küçülür; dokununca ya da yukarı kaydırınca açılır.	From left to right: home, your follows, results, fixtures and stats. It shrinks when you scroll down; tap it or scroll up to open it.	∅	∅	∅
+Sorular	FAQ	∅	∅	∅
+FK Maç Merkezi hakkında	About FK Maç Merkezi	∅	∅	∅
+Kendiliğinden güncellenir: maçımız bittikten sonra TFF sonucu yayımlayınca sonuç siteye gelir, bunun dışında her sabah ve akşam bütün maçlar kontrol edilir. Son kontrolün saatini görmek için sayfanın en altındaki <b>FK Maç Merkezi</b> yazısına dokun	It updates itself: after our match, the result appears once the TFF publishes it, and every morning and evening all matches are checked again. To see when the last check was, tap <b>FK Maç Merkezi</b> at the bottom of the page	∅	∅	∅
