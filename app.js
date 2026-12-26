@@ -937,7 +937,7 @@ const SSS=[
  ]],
  ['Maçlar',[
   ['U14, U17, U19 ne demek?',`Yaş grubu demek: U16, 16 yaş altı takımı. Her kategoride hangi doğum yılının oynadığını görmek için <button class="lnk" data-catinfo>buraya dokun ›</button>`],
-  ['Skor ne zaman gelir? Canlı skor var mı?',`Canlı skor yok. Maç bittikten sonra TFF sonucu ve kadroyu yayımlayınca siteye kendiliğinden gelir; bu genelde 1–2 saat sürer. O arada maç kartında “Maç bitti · skor yakında” yazar.`],
+  ['Skor ne zaman gelir? Canlı skor var mı?',`Evet. Bilgi bize ulaştıkça skoru ve golleri maç sırasında yazıyoruz. Canlı bilgi gelmezse sonuç, TFF yayımlayınca eklenir.`],
   ['Maçlar nerede oynanıyor?',`Her maçın sahasını TFF'deki maç sayfasından alıp maç sayfasında <b>son kontrol saatiyle</b> yazıyoruz; <b>Yol tarifi</b> düğmesi haritada açar. Saha son anda değişebildiği için maça gitmeden önce maç sayfasındaki <b>TFF maç sayfasında kontrol et</b> bağlantısından bakmanı öneririz.`],
   ['Maç saatleri hangi saate göre?',`Varsayılan olarak <b>Türkiye saati</b>. Başka bir ülkedeysen maç kartlarının başlığındaki saat düğmesiyle (⇄) kendi saatine çevirebilirsin; seçimin bu cihazda hatırlanır. Takvime eklediğin maçlar zaten kendi saatine göre görünür.`],
   ['Maçları takvimime ekleyebilir miyim?',`Evet. Sıradaki maçta <b>Takvime ekle</b>'ye dokun: tek maçı ekleyebilir ya da takımın bütün maçlarına abone olabilirsin. Abone olursan yeni maçlar ve saat değişiklikleri takvimine kendiliğinden gelir.`],
