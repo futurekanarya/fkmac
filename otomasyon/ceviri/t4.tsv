@@ -275,3 +275,20 @@ beraberlik	draws	∅	∅	∅
 mağlubiyet	losses	∅	∅	∅
 Saat henüz belli değil	Kick-off time not set yet	∅	∅	∅
 saat belli değil	kick-off time not set	∅	∅	∅
+Evet. Bilgi bize ulaştıkça skoru ve golleri maç sırasında yazıyoruz. Canlı bilgi gelmezse sonuç, TFF yayımlayınca eklenir.	Yes. We post the score and goals during the match as information reaches us. If we get no live information, the result is added once the TFF publishes it.	∅	∅	∅
+Fotoğraf çok büyük. En fazla 30 MB olabilir.	Photo is too large. The limit is 30 MB.	∅	∅	∅
+Her maçın sahasını TFF'deki maç sayfasından alıp maç sayfasında <b>son kontrol saatiyle</b> yazıyoruz; <b>Yol tarifi</b> düğmesi haritada açar. Saha son anda değişebildiği için maça gitmeden önce maç sayfasındaki <b>TFF maç sayfası</b> linkinden bak.	We take each venue from the match page on the TFF site and show it on our match page <b>with the time it was last checked</b>; the <b>Directions</b> button opens it in maps. Venues can change at the last minute, so before you go we recommend checking via the <b>TFF match page</b> link on the match page.	∅	∅	∅
+Karşılaştırma sayfasında oyuncuların adını yaz ya da oyuncu sayfasında <b>Karşılaştır</b>'a dokun. En fazla 4 oyuncu seçebilirsin.	Type the players' names on the comparison page, or tap <b>Compare</b> on a player page. You can pick up to 4 players.	∅	∅	∅
+Bir takımı ya da oyuncuyu takip edersen ana sayfanın üstünde “Takip ettiklerim” kartında onların maçlarını ve son durumlarını görürsün.	If you follow a team or player, you'll see their matches and latest news in the “Following” card at the top of the home page.	∅	∅	∅
+Bildirimleri nasıl açarım?	How do I turn on notifications?	∅	∅	∅
+Sayfanın en altındaki <b>Bildirimler</b>'e dokun, takımlarını ve hangi bildirimleri istediğini seç. iPhone'da önce siteyi ana ekrana eklemen gerekir.	Tap <b>Notifications</b> at the very bottom of the page, then choose your teams and which notifications you want. On iPhone you need to add the site to your home screen first.	∅	∅	∅
+Bildirimleri aç ›	Turn on notifications ›	∅	∅	∅
+Maçın oyuncusunu kim seçiyor?	Who picks the player of the match?	∅	∅	∅
+Site üyeleri. Maçtan sonra 24 saat oy verilir, en çok oy alan oyuncu seçilir. Oy vermek için giriş yapman gerekir; oylama kapanana kadar oyunu değiştirebilirsin.	Our members. Voting is open for 24 hours after the match and the player with the most votes is picked. You need to sign in to vote, and you can change your vote until voting closes.	∅	∅	∅
+Haftanın 11'i nasıl belli oluyor?	How is the team of the week decided?	∅	∅	∅
+O hafta oynayan oyunculardan herkes kendi 11'ini kurar, en çok seçilenler haftanın 11'i olur. Seçim pazar 20.00'de açılır, çarşamba 21.00'de kapanır (Türkiye saati). Seçim yapmak için giriş yapman gerekir.	Everyone builds their own XI from the players who played that week, and the most picked players make the team of the week. Picks open on Sunday at 20:00 and close on Wednesday at 21:00 (Turkey time). You need to sign in to pick.	∅	∅	∅
+Fenerbahçe altyapısının U14'ten U19'a bütün maçları, skorları ve oyuncuları burada. Siteyi 1 dakikada gezdirelim mi?	All of Fenerbahçe's academy matches, scores and players from U14 to U19 are here. Shall we show you around in 1 minute?	∅	∅	∅
+Takip ettiklerim, sonuçlar, fikstür ve istatistikler hangi sayfada olursan ol hep altta.	Your follows, results, fixtures and stats are always at the bottom, whatever page you are on.	∅	∅	∅
+Bu maçta en iyi oynayan kimdi? Oy vermek için giriş yap.	Who played best in this match? Sign in to vote.	∅	∅	∅
+<b>Bildirim izni kapalı.</b>	<b>Notifications are blocked.</b>	∅	∅	∅
+Bildirim izni verilmedi.	Permission was not given.	∅	∅	∅
