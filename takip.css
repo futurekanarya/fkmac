@@ -527,3 +527,12 @@ div.txr{border-bottom:0}
 .msn{font-size:13px;color:var(--mute,#a3a2c2);font-weight:800}
 /* ertelenen maç: uyarı rengi değil, nötr bilgi (22 Aralık) */
 .hmt .hn,p.upn{color:var(--mute)}
+/* karşılaştırma: oyuncu önerileri kutunun altında; klavye açıkken de görünsün diye alçak ve kaydırılır */
+.kadd{position:relative}.card:has(.kres:not([hidden])){position:relative;z-index:5}
+.kres{position:absolute;z-index:6;top:calc(100% + 6px);left:0;right:0;max-height:320px;overflow-y:auto;overscroll-behavior:contain;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:#0a1452;box-shadow:0 14px 34px rgba(0,0,14,.6)}
+@media(pointer:coarse){.kres{max-height:214px}}
+.kres button{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:600 15px/1.25 Inter,sans-serif;text-align:left;cursor:pointer}
+.kres button:last-child{border-bottom:0}.kres button:focus-visible,.kres button:active{background:rgba(255,255,255,.1);outline:0}@media(hover:hover){.kres button:hover{background:rgba(255,255,255,.08)}}
+.kres .mini{width:30px;height:30px;margin:0}.kres small{font-size:12px;font-weight:500;color:var(--mute);text-align:right}.kres .note{margin:0;padding:14px 12px}
+@media(max-width:520px){.kres button{grid-template-columns:30px minmax(0,1fr);gap:0 10px}.kres .mini{grid-row:1/3}.kres small{grid-column:2;text-align:left}}
+.kadd input{font-size:16px}
