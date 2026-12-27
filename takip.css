@@ -958,6 +958,8 @@ html.kab{height:var(--kab,100svh);overflow:hidden;transform:translateZ(0);scroll
 html.kab body{height:100%;min-height:0;box-sizing:border-box;overflow:hidden auto;overscroll-behavior-y:contain}
 html.kab body>*{flex-shrink:0}
 html.kab body:has(dialog[open]){overflow:hidden}
+/* pencere en üst katmandadır, html'e bağlı değildir: iOS boyu fazla sayarsa farkı alttan düş */
+html.kab dialog.sheet{bottom:var(--kfark,0px);max-height:calc(var(--kab,100svh) - 2*var(--s3))}
 html.kab body:has(input:focus,textarea:focus,select:focus){overscroll-behavior-y:auto}
 /* "İçeriğe geç" yalnızca klavyeyle gelince görünür; sayfa aşağı çekilince üstten çıkmasın */
 .skip:not(:focus){opacity:0;pointer-events:none}

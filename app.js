@@ -2,11 +2,16 @@
 {/* iPhone'da ana ekrandan açılan uygulama: iOS sayfayı görünen alandan durum çubuğu kadar uzun sayıyor, kaydırınca üst başlıkla alt menü yerinden oynuyordu.
    Bu yüzden yalnızca orada sayfanın kendisi değil, görünen alan boyundaki body kayar; aşağıdaki kaydırma komutları ona yönlenir. */
 const KAB=navigator.standalone===true&&/iPhone/.test(navigator.userAgent)?document.body:null;
+let KBOY=0;const EBOY=()=>KBOY||innerHeight; /* görünen alanın gerçek boyu */
 if(KAB){const H=document.documentElement,yaz=()=>!!document.activeElement?.matches('input,textarea,select'),dis=scrollTo.bind(window),kay=n=>(x,y)=>typeof x==='object'?KAB[n](x):KAB[n](x||0,y||0);
-  const boy=()=>{if(!yaz())H.style.setProperty('--kab',innerHeight+'px')},don=()=>{if(!yaz()&&(visualViewport?.scale||1)<1.01)dis(0,0)};
+  /* iOS uygulamayı bazen saat şeridi yokmuş gibi boylar: innerHeight ekranın tamamını verir (956), oysa görünen yer 894'tür; yenilemek düzeltmez, alt menü ekranın altında kalırdı.
+     Uygulama hiçbir zaman ekranın tamamını kaplamaz: o değer gelirse bu telefonda daha önce ölçülen doğru boy, yoksa saat şeridi çıkarılmış boy kullanılır. */
+  const E=screen.height;let iyi=0;try{const[e,b]=(localStorage.getItem('fk_boy')||'').split(':').map(Number);if(e===E&&b<E-19)iyi=b}catch(e){}
+  const boy=()=>{if(yaz())return;const h=innerHeight,f=E-h;if(f>=20&&f<=110&&h>iyi){iyi=h;try{localStorage.setItem('fk_boy',E+':'+h)}catch(e){}}
+    KBOY=f<20?iyi||E-(E<780?20:E===912?68:62):h;H.style.setProperty('--kab',KBOY+'px');H.style.setProperty('--kfark',h-KBOY+'px')},don=()=>{if(!yaz()&&(visualViewport?.scale||1)<1.01)dis(0,0)};
   H.classList.add('kab');boy();for(const k of['scrollY','pageYOffset'])Object.defineProperty(window,k,{configurable:true,get:()=>KAB.scrollTop});
   window.scrollTo=window.scroll=kay('scrollTo');window.scrollBy=kay('scrollBy');KAB.addEventListener('scroll',()=>dispatchEvent(new Event('scroll')),{passive:true});
-  addEventListener('resize',boy);addEventListener('focusout',()=>setTimeout(()=>{boy();don()},300));visualViewport?.addEventListener('scroll',don)}
+  for(const k of['resize','pageshow'])addEventListener(k,boy);document.addEventListener('visibilitychange',()=>{boy();setTimeout(boy,400)});addEventListener('focusout',()=>setTimeout(()=>{boy();don()},300));visualViewport?.addEventListener('scroll',don)}
 if(typeof ASEK!=='undefined')for(const g of DATA.G){const k=ASEK[g.m];if(!k||g.as||!g.fb||g.own)continue;const v=k[g.pid||g.p];if(!v)continue;if(Array.isArray(v)){const L=DATA.G.filter(x=>x.m===g.m&&(x.pid||x.p)===(g.pid||g.p)).sort((a,b)=>(a.n??999)-(b.n??999));g.as=v[L.indexOf(g)]||''}else g.as=v}
 if(typeof MIL!=='undefined'&&typeof MILEK!=='undefined')for(const n in MILEK)(MIL[n]||[]).forEach(r=>{const g=MILEK[n][r[6]];if(g)r[7]=[...new Set([...(r[7]||[]),...g])]});
 
@@ -1130,7 +1135,7 @@ function turGoster(){altKc(0);const s=TL[TI];if(!s)return turKapat();if(TYENI&&!
    <div class="tbt">${s.ilk?`<button class="btn" data-tur="gec">Geç</button><button class="btn pri" data-tur="ileri">Turu başlat</button>`:s.son&&TYENI?`<button class="btn" data-tur="bil">Bildirimleri aç</button><button class="btn pri" data-tur="bitir">Bitir</button>`:s.son?`${BIP||/iphone|ipad|android/i.test(navigator.userAgent)?'<button class="btn" data-tur="a2hs">Ana ekrana ekle</button>':''}<button class="btn pri" data-tur="bitir">Bitir</button>`:`${TI?'<button class="btn" data-tur="geri">Geri</button>':''}<button class="btn pri" data-tur="ileri">İleri</button>`}</div>
    ${!s.ilk&&!s.son?'<button class="lnk tgec" data-tur="gec">Turu geç</button>':''}`;
   /* sayfa sonradan uzayabilir (oylama, resimler): adım görünür kalana kadar birkaç kez bak */
-  const gor=()=>{if(TL[TI]!==s)return;const el=!s.sabit&&turSel(s);if(el){const r=el.getBoundingClientRect();const bh=TYENI?(document.querySelector('#tur .tbx')?.offsetHeight||200)+20:220,az=innerHeight-r.height-bh<90;if(r.top<70||r.bottom>innerHeight-(az?20:bh))scrollTo({top:scrollY+r.top-(az?78:Math.max(80,innerHeight*.22)),behavior:'instant'})}turYer()};
+  const gor=()=>{if(TL[TI]!==s)return;const el=!s.sabit&&turSel(s);if(el){const r=el.getBoundingClientRect();const bh=TYENI?(document.querySelector('#tur .tbx')?.offsetHeight||200)+20:220,az=EBOY()-r.height-bh<90;if(r.top<70||r.bottom>EBOY()-(az?20:bh))scrollTo({top:scrollY+r.top-(az?78:Math.max(80,EBOY()*.22)),behavior:'instant'})}turYer()};
   gor();if(TYENI)[200,600,1200].forEach(t=>setTimeout(gor,t));
   turYer();addEventListener('resize',turYer);addEventListener('scroll',turYer,{passive:true});
   box.querySelector('[data-tur="ileri"],[data-tur="bitir"]')?.focus({preventScroll:true})}
@@ -1139,7 +1144,7 @@ function turKoy(){const s=TL[TI];if(!s)return;const sp=document.querySelector('#
   if(!el){sp.style.cssText='left:50%;top:50%;width:0;height:0';box.style.cssText='left:50%;top:50%;transform:translate(-50%,-50%)';box.classList.add('mid');return}
   box.classList.remove('mid');const r=el.getBoundingClientRect(),p=6;sp.style.cssText=`left:${r.left-p}px;top:${r.top-p}px;width:${r.width+2*p}px;height:${r.height+2*p}px`;
   const bw=Math.min(340,innerWidth-24),bh=box.offsetHeight,lx=Math.min(Math.max(12,r.left+r.width/2-bw/2),innerWidth-bw-12);
-  let ty=r.bottom+p+12;if(ty+bh>innerHeight-12){ty=r.top-p-12-bh;if(ty<12)ty=innerHeight-bh-12}
+  let ty=r.bottom+p+12;if(ty+bh>EBOY()-12){ty=r.top-p-12-bh;if(ty<12)ty=EBOY()-bh-12}
   box.style.cssText=`left:${lx}px;top:${ty}px;width:${bw}px`}
 let turSon=null;
 function turYer(){const E=['.tsp','.tbx'].map(x=>document.querySelector('#tur '+x)),ayni=turSon===TL[TI];turSon=TL[TI]||null;if(RM()||ayni||!E[0]||!E[0].animate)return turKoy();
@@ -1232,7 +1237,7 @@ const evde=()=>!pg&&cat==='ALL'&&tab==='genel';
 /* altK: çubuk küçük mü; altY son kaydırma yeri, altD yön değişen yer, altZ bu ana kadar kaydırma sayılmaz (sayfa kendisi kayarken) */
 let altK=false,altY=0,altD=0,altAsagi=false,altZ=0,altYer='';
 function altKc(v){v=!!v;const e=document.getElementById('alt');if(!e||v===altK)return;altK=v;e.classList.toggle('kc',v)}
-function altKay(){const y=Math.max(0,Math.min(scrollY,(KAB||document.documentElement).scrollHeight-innerHeight));
+function altKay(){const y=Math.max(0,Math.min(scrollY,(KAB||document.documentElement).scrollHeight-EBOY()));
   if(Date.now()<altZ||TI>=0){altY=altD=y;return}
   if(y!==altY){const a=y>altY;if(a!==altAsagi){altAsagi=a;altD=altY}altY=y}
   if(y<60)altKc(0);else if(altAsagi?y-altD>24:altD-y>10)altKc(altAsagi)}
@@ -1247,12 +1252,12 @@ function altYaz(){const R=altRoz(),L=[...document.querySelectorAll('#alt button'
     b.setAttribute('aria-label',b.dataset.ad+(n>0?', '+n+' '+TRE('yeni','new'):n<0?', '+TRE('bugün maç var','match today'):''))});
   const y=[location.pathname,cat,tab].join();if(y!==altYer){altYer=y;altZ=Date.now()+500;altKc(0)}}
 function altGit(k){const ev=evde();HF=k;altZ=Date.now()+1200;if(ev){const x=document.getElementById('hfx');if(x)x.dataset.f=k;document.querySelectorAll('.hfc [data-hf]').forEach(b=>{const on=b.dataset.hf===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}else{PGH=[];goHome();render()}
-  altYaz();const x=document.getElementById('hfx'),y=k==='all'||!x?0:Math.max(0,x.getBoundingClientRect().top+scrollY-((document.querySelector('.brand')?.offsetHeight||60)+10));scrollTo({top:y,behavior:!ev||RM()||Math.abs(scrollY-y)>innerHeight*1.5?'instant':'smooth'})}
+  altYaz();const x=document.getElementById('hfx'),y=k==='all'||!x?0:Math.max(0,x.getBoundingClientRect().top+scrollY-((document.querySelector('.brand')?.offsetHeight||60)+10));scrollTo({top:y,behavior:!ev||RM()||Math.abs(scrollY-y)>EBOY()*1.5?'instant':'smooth'})}
 {const IK={all:'<path class="d" d="M4 11.2 12 4.5l8 6.7V19a1.5 1.5 0 0 1-1.5 1.5H15V15H9v5.5H5.5A1.5 1.5 0 0 1 4 19z"/>',tak:'<path class="d" d="m12 4 2.5 5.1 5.6.8-4 4 .9 5.6L12 16.9l-5 2.6.9-5.6-4-4 5.6-.8z"/>',son:'<circle class="d" cx="12" cy="12" r="8.2"/><path class="k" d="m8.6 12.2 2.3 2.3 4.5-4.8"/>',fik:'<rect class="d" x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M8.5 3.5v4M15.5 3.5v4"/><path class="k" d="M4.6 10.4h14.8"/>',ist:'<path class="c" d="M5 20v-7M12 20V5M19 20v-10"/>'};
   document.body.insertAdjacentHTML('beforeend',`<nav id="alt" aria-label="${TRE('Alt menü','Bottom menu')}">${[['all','Ana sayfa'],['tak',TRE('Takip','Following')],['son','Sonuçlar'],['fik','Fikstür'],['ist',TRE('İstatistik','Stats')]].map(([k,l],i)=>`<button data-hf="${k}" data-ad="${l}" style="--i:${i}" aria-label="${l}" aria-pressed="false"><span><svg viewBox="0 0 24 24" aria-hidden="true">${IK[k]}</svg><i hidden></i></span></button>`).join('')}</nav>`);
   addEventListener('scroll',altKay,{passive:true});document.getElementById('alt').addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))altKc(0)});
   /* ana ekrana eklenen uygulamada iPhone'un alt çizgisine değmesin: görünen alan o çizginin üstünde bitiyorsa az, bitmiyorsa çok boşluk */
-  const yer=()=>{const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;document.documentElement.style.setProperty('--altb',app&&/iPhone/.test(navigator.userAgent)&&screen.height>=780?(screen.height-innerHeight>70?'2px':'22px'):'10px')};yer();addEventListener('resize',yer);
+  const yer=()=>{const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;document.documentElement.style.setProperty('--altb',app&&/iPhone/.test(navigator.userAgent)&&screen.height>=780?(screen.height-EBOY()>70?'2px':'22px'):'10px')};yer();addEventListener('resize',yer);
   const v=document.getElementById('view');if(v)new MutationObserver(altYaz).observe(v,{childList:true});setTimeout(altYaz,0)}
 /* ===== Haftanın özeti, kilometre taşları, maç öncesi üç bilgi ===== */
 /* hafta = pazartesi–pazar; anahtar pazartesinin tarihi (2026-12-14) */
@@ -1339,7 +1344,7 @@ function ucBilgi(u){const c=u.c,L=[],ek=(s,k,i,tr,en)=>L.push({s,k,i,t:TRE(tr,en
 function ucKart(u){if(CNB(u)||(u.t?ist(u.d,u.t).getTime()+9e5:macSon(u))<Date.now())return'';const L=ucBilgi(u);return L.length<2?'':`<section class="card uck"><h2>Maç öncesi üç bilgi</h2>${L.map(x=>`<p>${CIZ(x.i,36)}<span>${esc(x.t)}</span></p>`).join('')}</section>`}
 const siraKart=(git='go')=>`<section class="card"><h2>Takımlarımızın sırası</h2><div class="hfp">${CATS.map(c=>{const R=(ST[c]||{}).r||[],j=R.findIndex(r=>r[0]==='Fenerbahçe');if(j<0)return'';const r=R[j],ek=eksikMac(c);return`<button data-${git}="${c}" aria-label="${c} · ${j+1}. · ${r[7]} ${TRE('puan','points')} · ${r[1]} ${TRE('maç','played')}${ek?' · '+TRE(ek+' eksik maç',ek+' in hand'):''}"><span class="hcat">${c}</span><b>${j+1}.</b><small>${r[7]} ${TRE('puan','pts')}<br>${r[1]} ${TRE('maç','played')}</small>${ek?`<em>${ek} ${TRE('eksik','in hand')}</em>`:''}</button>`}).join('')}</div></section>`;
 function haftaKart(){const k=haftaSon();if(!k)return'';const V=haftaVeri(k);return`<button class="card hfkart" data-hafta="${k}" data-g="son"><i aria-hidden="true">📋</i><span><b>Haftanın özeti</b><small>${haftaAd(k)} · ${TRE(`${V.L.length} maç, ${V.w} galibiyet, ${V.g} gol`,`${V.L.length} matches, ${V.w} wins, ${V.g} goals`)}</small>${h11Acik(k)?`<small class="hfsec">⭐ ${h11Oldu(k)?TRE("11'in kaydedildi, sonuç çarşamba akşamı",'Your XI is saved, result on Wednesday evening'):TRE("Haftanın 11'ini seç",'Pick your XI of the week')+' · '+kalanS(h11Zaman(k)[1]/1000)}</small>`:''}</span><em aria-hidden="true">›</em></button>`}
-document.addEventListener('click',e=>{const h=e.target.closest('[data-hafta]');if(h&&!h.disabled){e.preventDefault();const k=h.dataset.hafta;if(pg&&pg.k==='h'){pg={k:'h',w:k};if(ROUTED)history.replaceState(history.state,'','/hafta/'+k+'/');const y=scrollY;render();setTimeout(()=>scrollTo(0,Math.min(y,innerHeight*.3)),0);return}return goPage({k:'h',w:k})}
+document.addEventListener('click',e=>{const h=e.target.closest('[data-hafta]');if(h&&!h.disabled){e.preventDefault();const k=h.dataset.hafta;if(pg&&pg.k==='h'){pg={k:'h',w:k};if(ROUTED)history.replaceState(history.state,'','/hafta/'+k+'/');const y=scrollY;render();setTimeout(()=>scrollTo(0,Math.min(y,EBOY()*.3)),0);return}return goPage({k:'h',w:k})}
   const t=e.target.closest('[data-kmac]');if(t){t.previousElementSibling.querySelectorAll('.more').forEach(x=>x.classList.remove('more'));t.remove()}});
 /* oylama sonuçları sonradan gelir: ilgili kartları tazele */
 function oyTaze(){const v=document.getElementById('view');if(!v)return;hfDenge();const h=document.getElementById('hone'),p=document.getElementById('kmk');if((!h&&!p)||(h||p).dataset.oy)return;(h||p).dataset.oy=1;
