@@ -34,8 +34,14 @@ Fenerbahçe akademisinin maç ve oyuncu sitesi (FutureKanarya hayran sayfası). 
 
 ## Skiller
 - `.claude/skills/` (iki dalda aynı), kaynak ve lisanslar `.claude/skills/_lisanslar/OKU.md`. Chrome DevTools sunucusu `.mcp.json` içinde.
-- Tasarımda ana araç Impeccable. Hallmark, Unslop, Taste Skill, UI UX Pro Max ve frontend-design yalnızca kullanıcı adıyla isteyince.
+- Tasarımda ana araç Impeccable. Hallmark, Unslop, Taste Skill, UI UX Pro Max, frontend-design, 21st ve Astryx yalnızca kullanıcı adıyla isteyince. Çizim (boş ekran, 404) için Hairline; örnek test sitesindeki `saha.js`.
+- Kullanıcının önerdiği skill "siteye uymuyor" diye geri çevrilmez: tamamı okunur, denenir, işe yarayan parçaları çıkarılıp önerilir. Gerçekten kullanılamayan kısmı varsa nedeni söylenir.
 - Skill önerisi buradaki kurallarla çelişirse buradaki kurallar geçerli. Kendiliğinden çalışan kancaları kurma.
+
+## Limit tasarrufu
+- Ucuz modele (haiku) yalnızca sonucu betikle doğrulanabilen işler verilir: sayfa taraması, ekran görüntüsü toplama, uzun dosyada yer arama. Yazma yeri yalnızca geçici klasör. İş bir iki komutla bitiyorsa verilmez, asıl model yapar.
+- Ucuz modelin saydıkları ham çıktıyla karşılaştırılır; yorumu kanıt sayılmaz (27 Aralık denemesi: liste ve sayılar eksiksiz, bir yorum yanlıştı). Tarama sürerken site dosyaları değiştirilmez.
+- Veri, skor, tasarım kararı, kod, güvenlik, kullanıcıya yazı ve yayın her zaman asıl modelde kalır.
 
 ## Değişiklik adımları
 1. Her yeni oturumda bir kez `bash otomasyon/devir/kur.sh`: `/home/claude/mn` (ana), `/home/claude/td` (test) ve deneme araçları kurulur. Araçların aslı `otomasyon/devir/araclar/` içinde (iki dalda aynı); kalıcı değişiklik orada yapılır, `/home/claude` altındakiler kopyadır.
