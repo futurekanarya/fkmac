@@ -804,7 +804,7 @@ button.txp{padding:4px 0;min-height:26px}.txsub,.txsub .in,.txsub .out{gap:0}
 .cats{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:5px;overflow:visible}.cats .cat{justify-content:center;padding:7px 0;min-height:40px;font-size:13px}.cats .cat:first-child{padding-inline:10px}
 }
 @media(max-width:350px){.cats .cat:first-child{padding-inline:6px}}
-@media(max-width:520px){.txb small.txsl{flex-wrap:wrap;gap:0 6px;white-space:normal;max-width:100%}.txb small.txsl>*{min-width:0}.txl .txb small.txsl{justify-content:flex-end}}
+.txb small.txsl{flex-wrap:wrap;gap:0 6px;white-space:normal;max-width:100%}.txb small.txsl>*{min-width:0}.txl .txb small.txsl{justify-content:flex-end}
 
 /* ===== 26 Aralık: seçilen öneriler ===== */
 @font-face{font-family:'FKSayi';font-weight:900;font-display:swap;src:url(fonts/sayi.woff2) format('woff2')}/* yalnızca rakam: Sofia Sans Extra Condensed, OFL (fonts/sayi-LISANS.txt) */
@@ -1014,3 +1014,57 @@ html.kab body:has(input:focus,textarea:focus,select:focus){overscroll-behavior-y
 @media(max-width:760px){.i-sr2{display:none!important}.isk .i-ob{min-height:246px}}
 
 .srg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* ===== 27 Aralık: bilgisayar düzeni ===== */
+.kct{color:var(--mute);font-size:12px}.ups i{font-style:normal}
+@media(min-width:761px){
+/* toplu değişiklik tek satır: "Girdi: A, B" */
+.top .in,.top .out{display:block!important;font-size:14px;line-height:1.5}
+.txsub.top .txp{display:inline;padding:0;min-height:0;font-size:14px;white-space:normal;text-align:inherit}.txsub.top .txp::before{content:none!important}.top .txp:not(:last-child){margin-right:.3em}.top .txp:not(:last-child)::after{content:','}.top small{display:none}
+.top :is(.in,.out)::before{content:attr(data-e)': ';font-weight:700}.top .in::before{color:var(--win-t)}.top .out::before{color:var(--loss-t)}
+.txsub.top .in .txp{color:var(--ink);font-weight:600}.txl .txsub.top{text-align:right}
+/* saha kartı: düğme adresin sağında */
+#hfx .vyer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 var(--s3);align-items:center}#hfx .vyer>:not(.btn){grid-column:1}#hfx .vyer>.btn.tsy{grid-area:1/2/4/3;width:auto;padding-inline:22px}#hfx .vyer .tsp{margin-bottom:6px}#hfx .vyer .note{margin:0}
+/* puan durumu: sayılar isme yakın, eşit aralıklı */
+.card:not(.ptwin>.card) .pdt{table-layout:fixed;width:100%;font-size:15px}
+.card:not(.ptwin>.card) .pdt :is(th,td):nth-child(n+3){text-align:center!important;padding-inline:4px;width:9%}.card:not(.ptwin>.card) .pdt :is(th,td):nth-child(1){width:5%}.card:not(.ptwin>.card) .pdt :is(th,td):nth-child(2){width:32%}
+/* büyük skor */
+.bsk .upt{gap:20px;align-items:start}
+.bsk .upt .tm{min-height:clamp(96px,10.5vw,136px);flex-direction:row;gap:20px;justify-content:flex-end;text-align:right}.bsk .upt .tm:first-child{flex-direction:row-reverse;justify-content:flex-start}.bsk .upt .tm:last-child{justify-content:flex-start;text-align:left}
+.bsk .upt .tm .tb{width:clamp(72px,8vw,104px);height:clamp(72px,8vw,104px);flex:none}.bsk .upt .tm b{font-size:clamp(20px,2.3vw,30px);line-height:1.15;letter-spacing:-.02em;font-weight:800;min-width:0;overflow-wrap:break-word}
+.bsk .upc{font-size:15px;gap:6px;min-width:190px}.bsk .ups{font:900 clamp(104px,11.5vw,150px)/.86 FKSayi,Inter,sans-serif;letter-spacing:0;white-space:nowrap;padding-bottom:6px}.bsk .ups i{color:rgba(255,255,255,.35)}
+.bsk .upm{font-size:15px}.bsk .rsb{font-size:13px;padding:3px 12px}
+.mcift>div>.card:last-child{margin-bottom:var(--s2)}
+}
+@media(min-width:1200px){
+/* ana sayfa iki sütun: solda sıradaki maç, sağda son sonuçlar ve golcüler */
+#hfx[data-f="all"] .ana2{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:0 var(--s2);align-items:start}
+#hfx[data-f="all"] .ana3{grid-area:2/1/3/3}#hfx[data-f="all"] .ana2 .hpair{grid-area:1/2;grid-template-columns:minmax(0,1fr)}.ana2 .hpair .osat{gap:8px}.ana2 .hpair .osn{font-size:15px!important}
+/* kadro iki sütun, fotoğraflı */
+.kad2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;align-items:start}
+.kfo{display:flex;gap:12px;align-items:center;min-width:0}.kfo>span:last-child{min-width:0}.kfo .av{flex:none;width:36px;height:36px;margin:0;font-size:12px}.kad2 .kad td:nth-child(2) b{white-space:normal;font-size:15px;line-height:1.25}
+.kad2 .kad :is(th,td){padding:6px 4px}.kad2 .kad .c-no{width:34px}.kad2 .kad .c-n{width:52px}.kad2 .kad .c-n2{width:62px}.kad2 .kad .sa{width:7px}.kad2 .kad th:nth-child(n+3) .srt::before{width:7px}.kad2 .kad .srt{gap:2px}.kad2 .kad .c-k{width:62px}.kad2 .kad .c-e{width:34px}.kad2 .kad .pgh td{padding-inline:4px!important}.kad2 .srt{white-space:normal;line-height:1.2}
+}
+@media(min-width:1000px){
+/* küçük yazılar bir boy büyük */
+.card>h2{font-size:19px}.card>h2>span:not(.wkn){font-size:14px!important}
+.hrd,.hs small,.tfc small,.hcat,.tg,.rcx,.lvl,.fdm .ha,.txm,.txs span,.txb small,.txsub small,.dd small,.tfr small,.fl2 small,.orec span,.note,.kv,.kct,.hfkart small,.nxs small,.zrs small,.row .nm small,.kmr small,.oyks small,.hfgl small,.tkt small,.tkf small{font-size:14px!important}
+.osl,.osl *,.osk .hcat{font-size:14px!important}.osn,.hsn b,.kv b,.hfgl b,.kmr b{font-size:16px}.hlast .osat{--osl:52px}.oss{font-size:20px}.txp{font-size:15px}.faq summary{font-size:16px}.faq .fa{font-size:15px}
+.big span,.hfu small,.kti small,.hfp small,.fm>span:last-child,.szn span,.lnk,#view .btn.sm,.card .sc{font-size:14px}.hfn{font-size:15px}.ptn,.ptn *,.pleg>span,.bars,.bars b,.bars div,.ert,.mrow .dd b,.snip th,.pmt th{font-size:13px!important}.pt small{font-size:12px}
+}
+/* fare hangi satırdaysa belli olsun */
+@media(hover:hover){
+.oyks,.kmr,.fkr,.row,.hs,.hfgl button,.hfp button,.ssi,.hfc button,.faq summary,.back{transition:background-color .15s}
+:is(.oyks,.kmr,.hfgl button,.lb .row,#s-gol .hs,.faq summary):hover{background:rgba(255,255,255,.07)!important}
+:is(.oyks,.kmr,.hfgl button):hover{box-shadow:0 0 0 6px rgba(255,255,255,.07);border-radius:4px}
+:is(.fkr,.hs:not(#s-gol .hs),.hfp button):hover{background:#222c6b;border-color:rgba(253,185,30,.6)}
+.ssi:not(.lv):hover,.hfc button:not(.on):hover{background:rgba(255,255,255,.1)}.back:hover{border-color:var(--yel)}
+.pt:hover .ptn{text-decoration:underline;text-underline-offset:3px}
+:is(.oyks,.kmr)>i{transition:transform .15s}:is(.oyks,.kmr):hover>i{transform:translateX(4px)}
+}
+/* yıldız dolar, fotoğraf büyür */
+@media(prefers-reduced-motion:no-preference){
+.fol.dol{animation:folz .32s ease-out}.fol.dol svg{animation:foly .42s cubic-bezier(.23,1,.32,1)}
+@keyframes folz{from{background-color:#182056;color:#fff}}@keyframes foly{from{fill-opacity:0;transform:scale(.7)}}
+}
+.fbuyu::view-transition-old(root),.fbuyu::view-transition-new(root){mix-blend-mode:normal;animation:none}.fbuyu::view-transition-new(root){animation:fkgel .22s ease-out}@keyframes fkgel{from{opacity:0}}
+.fbuyu::view-transition-group(foto){animation-duration:.32s;animation-timing-function:cubic-bezier(.23,1,.32,1)}.fbuyu::view-transition-old(foto){display:none}.fbuyu::view-transition-new(foto){animation:none}::view-transition{pointer-events:none}
