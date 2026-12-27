@@ -298,3 +298,4 @@ FK Maç Merkezi hakkında	About FK Maç Merkezi	∅	∅	∅
 Kendiliğinden güncellenir: maçımız bittikten sonra TFF sonucu yayımlayınca sonuç siteye gelir, bunun dışında her sabah ve akşam bütün maçlar kontrol edilir. Son kontrolün saatini görmek için sayfanın en altındaki <b>FK Maç Merkezi</b> yazısına dokun	It updates itself: after our match, the result appears once the TFF publishes it, and every morning and evening all matches are checked again. To see when the last check was, tap <b>FK Maç Merkezi</b> at the bottom of the page	∅	∅	∅
 çift sarı kart	second yellow card	∅	∅	∅
 Bugünlük fotoğraf sınırı doldu, yarın tekrar dene.	The daily photo limit has been reached. Try again tomorrow.	∅	∅	∅
+Test sitesinden mesaj gitmiyor.	Messages can’t be sent from the test site.	∅	∅	∅

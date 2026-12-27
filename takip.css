@@ -1012,3 +1012,5 @@ html.kab body:has(input:focus,textarea:focus,select:focus){overscroll-behavior-y
 .isk .i-ob{min-height:205px;align-content:center;gap:20px}.isk .i-ob .i-o{width:84px;height:84px}.isk .i-dg{height:46px;border-radius:12px}
 .isk .i-ks{grid-template-columns:repeat(3,minmax(0,1fr))}.isk .i-ks i{height:64px;border-radius:12px}.isk .i-uz{min-height:230px;align-content:start}
 @media(max-width:760px){.i-sr2{display:none!important}.isk .i-ob{min-height:246px}}
+
+.srg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

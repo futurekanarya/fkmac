@@ -288,7 +288,7 @@ def main():
         bilgi = ' · '.join(x for x in [' · '.join(kats), p['pos'], (f"{T['y']} doğumlu" if T.get('y') else None)] if x)
         meta['p'][sl] = dict(
             t=f"{n} · {' · '.join(kats)} | FK Maç Merkezi",
-            d=f"{bilgi}. 2026-27: {', '.join(parca)}. Fenerbahçe altyapısı maçları, dakikaları ve golleri.",
+            d=f"{bilgi}. 2026-27{' (lig ve UEFA)' if p['uyl'] else ''}: {', '.join(parca)}. Fenerbahçe altyapısı maçları, dakikaları ve golleri.",
             i=f"/img/og/p/{sl}.jpg?v={oz}")
         resim = '/photos/' + urllib.parse.quote(os.path.basename(foto)) if foto else meta['p'][sl]['i']
         meta['p'][sl]['j'] = [{'@context': 'https://schema.org', '@type': 'ProfilePage', 'url': f'{SITE}/oyuncu/{sl}/', 'inLanguage': 'tr',
