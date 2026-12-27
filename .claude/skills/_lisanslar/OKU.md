@@ -20,3 +20,6 @@ Tasarımda ana araç Impeccable'dır; benzerleri yalnızca kullanıcı adıyla �
 | github.com/Leonxlnx/taste-skill | 033b4aa | design-taste-frontend, taste-copywriting (yalnızca adıyla) |
 | github.com/nextlevelbuilder/ui-ux-pro-max-skill | 91feba5 | ui-ux-pro-max (yalnızca adıyla) |
 | github.com/vercel-labs/skills | cf40f6e | find-skills |
+| github.com/lucasmarkes/hairline (MIT) | 034f4bf | hairline-create, hairline-adopt; test sitesindeki boş saha çizimi (`saha.js`) bununla yapıldı |
+| github.com/21st-dev/skill (Apache-2.0) | f52b228 | 21st, 21st-registry, 21st-design-sync, 21st-video (yalnızca adıyla). `21st check` girişsiz çalışır; parça aramak ve indirmek için kullanıcının 21st.dev girişi gerekir |
+| github.com/meta/astryx (MIT) | 47c6325 | astryx (yalnızca adıyla). Tasarım belgeleri `npx @astryxdesign/cli docs <konu>` ile okunur; React gerektiren parçaları kullanılmaz |

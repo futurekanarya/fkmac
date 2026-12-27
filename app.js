@@ -529,9 +529,16 @@ function render(){const hc=document.querySelector('.card.head'),v0=document.getE
 const sheet=document.getElementById('sheet'),panel=document.getElementById('panel'),stack=[];
 /* kapatma düğmesi her pencerede sağ üstte; "Geri" yalnızca önceki pencereye dönülecekse */
 const KPX='<button class="kpx" data-kapat aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
-function openSheet(h){panel.innerHTML=h;const p=panel.querySelector('.ph');
+/* boş ekranlardaki saha çizimi (saha.js) yalnızca gerekince yüklenir */
+const SAHAK='<div class="bsaha" data-saha></div>';let sahaP=null;
+function sahaKur(){const L=[...document.querySelectorAll('[data-saha]:empty')];if(!L.length)return;if(window.FKSAHA)return L.forEach(window.FKSAHA);if(sahaP)return;
+  sahaP=document.createElement('script');sahaP.src='/saha.js'+((document.querySelector('script[src*="app."]')?.src.match(/\?v=\w+/)||[''])[0]);sahaP.onerror=()=>{sahaP=null};document.head.appendChild(sahaP)}
+{const v=document.getElementById('view');if(v){new MutationObserver(sahaKur).observe(v,{childList:true});queueMicrotask(sahaKur)}}
+function openSheet(h){panel.innerHTML=h;sahaKur();const p=panel.querySelector('.ph');
   if(p){p.querySelector('[data-hkapat]')?.remove();if(stack.length<2)p.querySelector('#bk')?.remove();p.insertAdjacentHTML('beforeend',KPX);p.classList.add('kpv');p.classList.toggle('gvar',!!p.querySelector('.back'))}
-  if(!sheet.open)sheet.showModal();sheet.scrollTop=0;panel.querySelector('.back,.kpx')?.focus({preventScroll:true})}
+  if(!sheet.open)sheet.showModal();sheet.scrollTop=0;panel.querySelector('.back,.kpx')?.focus({preventScroll:true});
+  /* telefonda uzun pencerenin sonunda da büyük kapatma düğmesi: başparmak yukarıdaki çarpıya uzanmasın */
+  if(innerWidth<=820&&sheet.scrollHeight>sheet.clientHeight*1.15&&!panel.querySelector('.h11r,input,.pb .btn.wide'))panel.insertAdjacentHTML('beforeend','<div class="kpal"><button class="btn wide" data-kapat>Kapat</button></div>')}
 function shut(){stack.length=0;if(sheet.open)sheet.close()}
 function back(){stack.pop();if(stack.length){const[t,x]=stack.pop();t==='m'?showMatch(x):t==='u'?showUyl(x):t==='t'?showUylTable():t==='x'?showUp(x):t==='r'?report(x):t==='o'?showOpp(x):t==='c'?(x==='a2hs'?a2hsSheet():x==='info'?catInfo():x==='allp'?allPlayed():/^\d+$/.test(x)?calSheet(x):shut()):showPlayer(x)}else shut()}
 
@@ -716,7 +723,7 @@ function milliRows(n){const L=MILL(n);if(!L)return'';
   return`<div class="ppn" data-pp="m" hidden><div class="scroll"><table class="pmt"><thead><tr><th>Kat.</th><th>Tarih</th><th><span class="mvs ml mh"><i></i><span>Rakip</span><span>Skor</span></span></th><th class="hide-s">Turnuva</th><th>Gol</th></tr></thead><tbody>${L.map(m=>{const t=MTR(m[3]),o=t?m[5]:m[3],gl=m[7]||[];return`<tr><td>${esc(String(m[1]||'').replace(/\s*Milli/i,''))}</td><td class="mltr">${esc(KT(m[0])).replace(/ (\d{4})$/,'<small>$1</small>')}</td><td><span class="mvs ml" title="${t?'':'Deplasman · '}${esc(o)}">${HA(t)}<span class="mop">${esc(o)}</span><span class="sc ${MRES(m)}">${esc(MSC(m))}</span></span></td><td class="hide-s">${esc(m[2])}</td><td><b>${gl.length||''}</b></td></tr>`}).join('')}</tbody></table></div></div>`}
 function playerPage(n){
   const P=n&&players('ALL').find(p=>p.n===n);
-  if(!P)return`<div class="pgnav"><button class="back" data-pback>← Geri</button></div><section class="card"><h2>Oyuncu bulunamadı</h2><p class="note">Bu bağlantıdaki oyuncuyu bulamadık. Üstteki aramayı kullanabilirsin.</p></section>`;
+  if(!P)return`<div class="pgnav"><button class="back" data-pback>← Geri</button></div><section class="card bosk">${SAHAK}<h2>Oyuncu bulunamadı</h2><p class="note">Bu bağlantıdaki oyuncuyu bulamadık. Üstteki aramayı kullanabilirsin.</p></section>`;
   const cats=[...P.cats].sort((a,b)=>CATS.indexOf(a)-CATS.indexOf(b)),inK=KAR.includes(n);
   const q=players('U19','uyl').find(p=>p.n===n);
   return`<div class="pgnav"><button class="back" data-pback>← Geri</button></div>
@@ -753,7 +760,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-kgo]'))return goPage({k:'k'});
   if(e.target.closest('[data-kclr]')){KAR=[];ksave();ftoast('Karşılaştırma temizlendi');return render()}
   const krm=e.target.closest('[data-krm]');if(krm){KAR=KAR.filter(x=>x!==krm.dataset.krm);ksave();return render()}
-  if(e.target.closest('[data-kshare]')){const u=location.origin+'/karsilastir/?o='+KAR.map(slugOf).join(',');if(navigator.share)navigator.share({title:'Oyuncu karşılaştırma · FK Maç Merkezi',url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>ftoast('Link kopyalandı'),()=>ftoast(u));return}
+  {const b=e.target.closest('[data-kshare]');if(b)return shareURL(location.origin+'/karsilastir/?o='+KAR.map(slugOf).join(','),'Oyuncu karşılaştırma · FK Maç Merkezi',b)}
   if(e.target.closest('[data-tke]')){TKE=!TKE;return render()}
   const fo=e.target.closest('[data-fol]');if(fo){e.preventDefault();e.stopPropagation();return toggleF(fo)}
   const fg=e.target.closest('[data-fgo]');if(fg){shut();tab='puan';go(fg.dataset.fgo);render();window.scrollTo({top:0});return}
@@ -903,7 +910,7 @@ function showOpp(o){const ms=allM('ALL').filter(m=>norm(m.o)===norm(o)),pl=ms.fi
   const urow=u=>`<button class="orow" data-up="${UPS.indexOf(u)}"><span class="hcat">${u.c}</span><span class="odt">${KT(u.d)}</span>${HA(u.h)}<span class="ov">${GUNU[pd(u.d).getDay()]}</span><span class="tim">${esc(TT(u.d,u.t))}</span></button>`;
   stack.push(['o',o]);
   openSheet(`<div class="ph"><button class="back" id="bk">← Geri</button><div class="oph">${tb(o,'tb')}<div><h3>${esc(o)} ile maçlarımız</h3><p>2026-27 · bütün kategoriler · skorda önce ev sahibi</p></div></div></div><div class="pb">
-   ${pl.length?`<div class="orec"><div><b>${w}</b><span>Galibiyet</span></div><div><b>${d}</b><span>Beraberlik</span></div><div><b>${l}</b><span>Mağlubiyet</span></div><div><b>${gf}-${ga}</b><span>Atılan-yenen</span></div></div><section class="card">${pl.map(row).join('')}</section>`:`<p class="note">Bu sezon ${esc(o)} ile henüz oynamadık.</p>`}
+   ${pl.length?`<div class="orec"><div><b>${w}</b><span>Galibiyet</span></div><div><b>${d}</b><span>Beraberlik</span></div><div><b>${l}</b><span>Mağlubiyet</span></div><div><b>${gf}-${ga}</b><span>Atılan-yenen</span></div></div><section class="card">${pl.map(row).join('')}</section>`:`<div class="bosk">${SAHAK}<p class="note">Bu sezon ${esc(o)} ile henüz oynamadık.</p></div>`}
    ${up.length?`<section class="card"><h2>Sıradaki</h2>${up.map(urow).join('')}</section>`:''}</div>`)}
 const TEAMS=(()=>{let L=null;return()=>L||(L=[...new Set([...M.map(m=>m.o),...UPS.map(u=>u.o),...UM.map(m=>m.o),...Object.values(ST).flatMap(s=>(s.r||[]).map(r=>r[0])),...((UYL.ST&&UYL.ST.r)||UYL.ST||[]).map(r=>Array.isArray(r)?r[0]:'')].filter(t=>t&&t!=='Fenerbahçe'))])})();
 /* 8: gol krallığı yarışı (lig + UEFA) */
@@ -932,14 +939,18 @@ const MST=st=>!st||st==='Tam'?'':/Kadro yok/.test(st)?"Kadro TFF'de yayımlanmad
 function matchObj(x){return x.kind==='x'?UPS.find(u=>u.id===x.id):x.kind==='u'?UM.find(m=>m.id===x.id):MID[x.id]}
 function matchTitle(x){const m=matchObj(x);if(!m)return'Maç bulunamadı | FK Maç Merkezi';const h=m.h?'Fenerbahçe':m.o,a=m.h?m.o:'Fenerbahçe';return`${m.c} · ${h} ${m.fb!=null?(m.h?m.fb+'-'+m.op:m.op+'-'+m.fb):'– '}${m.fb!=null?' ':''}${a} | FK Maç Merkezi`}
 function matchPage(x){const m=matchObj(x);let h=m?(x.kind==='x'?upHTML(m):playedHTML(x.kind,x.id)):'';
-  if(!h)return`<div class="pgnav"><button class="back" data-pback>← Geri</button></div><section class="card"><h2>Maç bulunamadı</h2><p class="note">Bu bağlantıdaki maçı bulamadık.</p></section>`;
+  if(!h)return`<div class="pgnav"><button class="back" data-pback>← Geri</button></div><section class="card bosk">${SAHAK}<h2>Maç bulunamadı</h2><p class="note">Bu bağlantıdaki maçı bulamadık.</p><button class="btn pri" data-go="ALL">Ana sayfaya dön</button></section>`;
   h=h.replace('<button class="back" id="bk">← Geri</button>','<button class="back" data-pback>← Geri</button>');
   const ms=/Instagram|oyuncumuzdan/.test(m.st||'')?'':MST(m.st);const top=ms?`<div class="miss">⚠ ${esc(ms)} <button class="lnk" data-rep="${x.kind==='u'?'uyl':'match'}|${x.id}">Biliyor musun? Bize yaz</button></div>`:'';
   const shr=`<div class="shrw"><button class="shr" data-shr aria-label="Paylaş" aria-expanded="false" aria-haspopup="menu">${SHRI}</button><div class="shm" role="menu" hidden><button role="menuitem" data-mlink>${SHRI}Linki paylaş</button><button role="menuitem" data-gorsel="m">${IMGI}Görsel olarak paylaş</button>${x.kind==='x'&&UPS.indexOf(m)>=0?`<button role="menuitem" data-cal="${UPS.indexOf(m)}">${CALI}Takvime ekle</button>`:''}</div></div>`;
   h=h.replace('<button class="back" data-pback>← Geri</button>','<button class="back" data-pback>← Geri</button>'+shr);
   h=h.replace('<div class="pb">','<div class="pb">'+top);
   return`<div class="mpage"><h1 class="gzl">${esc(matchTitle(x).split(' | ')[0])}</h1>${h}</div>`}
-async function shareURL(url,title){try{if(navigator.share){await navigator.share({title,url});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);ftoast('Link kopyalandı')}catch(e){ftoast(url)}}
+/* iş bitince düğmenin simgesi kısa süre onay işaretine döner */
+function ikTamam(b){const s=b&&b.isConnected&&!b.querySelector('.ikd')&&b.querySelector('svg');if(!s)return;const w=document.createElement('span');w.className='ikd';s.replaceWith(w);w.append(s);
+  w.insertAdjacentHTML('beforeend','<svg class="ic ikok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');
+  w.offsetWidth;w.classList.add('on');setTimeout(()=>w.classList.remove('on'),1800);setTimeout(()=>w.replaceWith(s),2100)}
+async function shareURL(url,title,b){try{if(navigator.share){await navigator.share({title,url});ikTamam(b);return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);ftoast('Link kopyalandı');ikTamam(b)}catch(e){ftoast(url)}}
 const pageURL=()=>ROUTED?location.origin+location.pathname:location.href;
 /* Bu sezon akademiye katılanlar (TFF lisans kayıtları) */
 const NEW=[['Efkan Burak Çetinbakış','Karamürsel İ.Y. Spor','05.11.2026'],['Mohamed Abbas Adam Ishag','1453 İstanbul As Spor','30.10.2026'],['Kuzey Alp Gümüşalan','Karamürsel İ.Y. Spor','28.10.2026'],['Mehmet Yuşa Akyüz','Barışspor','22.10.2026'],['Aytüberk Dinçyürek','Adana Kanarya Spor','25.09.2026'],['Emir Destanoğlu','Beşiktaş','25.09.2026'],['Pamir Kayador','Beylerbeyi 1911','25.09.2026'],['Osman Uygun','Feriköy','25.09.2026'],['Ömer Akgün','Bakırköy 1903','25.09.2026'],['Serhathan Bilgili','Esenler Erokspor','25.09.2026'],['Eymen Çavdar','Derince Birlikspor','25.09.2026'],['Baran Uras Avcı','Selimiye','18.09.2026'],['Enver Ömer Ateş','Isparta 32 Spor','18.09.2026'],['Yiğit Gülen','Fatsa Anadoluspor','18.09.2026'],['Mustafa Çınar Ozan','Esenler Erokspor','18.09.2026'],['Bartu Gacemer','Tunç Spor','16.09.2026'],['Uras Gacemer','Tunç Spor','16.09.2026'],['Efe Akın','Beylikdüzüspor','21.08.2026'],['Efe Yılmaz','Silivrispor','13.08.2026'],['Yiğit Çolak','Galatasaray','17.07.2026']];
@@ -1032,12 +1043,14 @@ async function gorsel(kind){ftoast('Görsel hazırlanıyor…');try{await docume
   try{const f=new File([blob],fn,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'FK Maç Merkezi'});return}}catch(e){if(e&&e.name==='AbortError')return}
   dlFile(blob,fn);ftoast('Görsel indirildi')}
 /* 4: fotoğraf gönder */
+/* seçilen fotoğraf sitede görüneceği gibi yuvarlak çizilir (tuval: güvenlik kuralı blob görsellerine izin vermez) */
+async function fgOnizle(f){const k=document.getElementById('fgDrop');k.querySelector('canvas')?.remove();k.classList.remove('dolu');if(!f)return;try{const b=await createImageBitmap(f),c=document.createElement('canvas'),s=Math.min(b.width,b.height);if(document.getElementById('fgIn')?.files[0]!==f)return;c.width=c.height=240;c.getContext('2d').drawImage(b,(b.width-s)/2,Math.max(0,(b.height-s)*.2),s,s,0,0,240,240);c.setAttribute('aria-hidden','true');b.close();k.prepend(c);k.classList.add('dolu')}catch(e){}}
 function fotoGonder(n){stack.push(['c','fg']);openSheet(`<div class="ph"><button class="back" id="bk">← Geri</button><h3 style="margin:12px 0 4px">Fotoğraf gönder</h3><p>${esc(n)} için. FutureKanarya onaylayınca sitede görünür.</p></div><div class="pb"><section class="card">
   <label class="drop" id="fgDrop">${CAMI}<b id="fgTxt">Fotoğraf seç</b><small>Yüzü net görünen, tek kişilik fotoğraf</small><input type="file" id="fgIn" accept="image/*" hidden></label>
   <label class="chk"><input type="checkbox" id="fgOk"> <span>Bu fotoğrafı paylaşma iznim var (oyuncunun kendisi, ailesi ya da fotoğrafı çeken kişiyim).</span></label>
   <button class="btn pri wide" id="fgSend" data-fgsend="${esc(n)}" disabled>Gönder</button><p class="rpst" id="fgSt" role="status"></p></section></div>`);
   const i=document.getElementById('fgIn'),ok=document.getElementById('fgOk'),sb=document.getElementById('fgSend'),upd=()=>{sb.disabled=!(i.files&&i.files[0]&&ok.checked)};
-  i.addEventListener('change',()=>{const f=i.files&&i.files[0];document.getElementById('fgTxt').textContent=f?f.name:'Fotoğraf seç';upd()});ok.addEventListener('change',upd)}
+  i.addEventListener('change',()=>{const f=i.files&&i.files[0];document.getElementById('fgTxt').textContent=f?f.name:'Fotoğraf seç';fgOnizle(f);upd()});ok.addEventListener('change',upd)}
 async function fotoYolla(n,btn){const f=document.getElementById('fgIn').files[0],st=document.getElementById('fgSt');if(!f)return;btn.disabled=true;st.className='rpst';st.textContent='Gönderiliyor…';
   try{const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});const im=await loadImg(url);if(!im)throw 0;
     const s=Math.min(1,900/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
@@ -1231,7 +1244,7 @@ async function motmKur(zorla){if(!(pg&&pg.k==='m'&&pg.kind==='m'))return;const m
   if(sc&&sc.dataset.mid===mid&&!zorla)return;
   if(!sc){sc=document.createElement('section');sc.id='motm';sc.className='card motm';sc.hidden=true;pb.prepend(sc)}sc.dataset.mid=mid;motmMid=mid;
   if(!zorla)motmCiz(sc,mid,oyOn());const r=await oyListe(zorla);if(motmMid===mid&&sc.isConnected){motmCiz(sc,mid,r);if(sc.hidden)sc.remove()}}
-function motmCiz(sc,mid,L){L=L||{};const a=(L.acik||[]).find(x=>x.mid===mid&&(!x.bitis||x.bitis*1000>Date.now())),r={acik:!!a,bitis:a&&a.bitis,benim:a&&a.benim,giris:L.giris,adVar:L.adVar,aday:a?Object.keys(oyBilgi(mid)):[],kazanan:(L.kazanan||{})[mid]};
+function motmCiz(sc,mid,L){L=L||{};const a=(L.acik||[]).find(x=>x.mid===mid&&(!x.bitis||x.bitis*1000>Date.now())),r={acik:!!a,bitis:a&&a.bitis,benim:OYI&&OYI.mid===mid?OYI.n:a&&a.benim,giris:L.giris,adVar:L.adVar,aday:a?Object.keys(oyBilgi(mid)):[],kazanan:(L.kazanan||{})[mid]};
   const yaz=h=>{if(sc.fkh!==h){sc.fkh=h;sc.innerHTML=h}sc.hidden=false};
   if(r.acik){const sec=r.benim,B=oyBilgi(mid),gir=!r.giris?'Giriş yap ve oy ver':!r.adVar?'Kullanıcı adı seç ve oy ver':'';
     yaz(`<h2>⭐ Maçın oyuncusu <span class="motk">${kalanS(r.bitis)}</span></h2><p class="motp">${gir?'Bu maçta en iyi oynayan kimdi? Oy vermek için giriş yap.':sec?`Oyun: <b>${esc(sec)}</b>. Oylama kapanana kadar değiştirebilirsin.`:'Bu maçta en iyi oynayan kimdi? Bir oyuncuya dokun.'}</p>${gir?`<button class="btn pri motb" data-hesap>${gir}</button>`:''}<div class="motg${gir?' kilit':''}">${r.aday.map(n=>oyKutu(n,B[n],n===sec,gir?'data-oygir':'data-oyver')).join('')}</div>`)}
@@ -1243,11 +1256,16 @@ async function oyKart(zorla){const e=document.getElementById('s-oy');if(!e)retur
   if(!zorla)oyKartCiz(e,oyOn());const r=await oyListe(zorla);if(e.isConnected)oyKartCiz(e,r)}
 function oyKartCiz(e,r){const L=((r&&r.acik)||[]).map(o=>({...o,m:MID[o.mid]})).filter(o=>o.m&&(!o.bitis||o.bitis*1000>Date.now())).sort((a,b)=>ist(b.m.d,b.m.t)-ist(a.m.d,a.m.t)||(a.mid<b.mid?1:-1));
   const h=L.length?`<section class="card oyk"><h2>Maçın oyuncusunu seç</h2>${L.map(({m,bitis,benim})=>{const hm=m.h?'Fenerbahçe':m.o,aw=m.h?m.o:'Fenerbahçe';return`<button class="oyks" data-oymac="${m.id}"><span class="hcat">${m.c}</span><span class="oykm">${tb(hm,'mini')}<b>${m.h?m.fb+'-'+m.op:m.op+'-'+m.fb}</b>${tb(aw,'mini')}</span><span class="oykb">${benim?`<small>Oyun</small><b>${esc(KAD(benim))}</b>`:`<small>${kalanS(bitis)}</small><b>Oy ver</b>`}</span><i aria-hidden="true">›</i></button>`}).join('')}</section>`:'';if(e.fkh!==h){e.fkh=h;e.innerHTML=h}}
+/* oy ekranda hemen işaretlenir, sunucu onaylayınca kart bir kez vurur; kaydedilemezse eski hâline döner. Art arda dokunulursa yalnızca sonuncusu geçerli kalır. */
+let OYI=null,OYG=false;
+async function oyVer(mid,n){const ciz=vur=>{const s=document.getElementById('motm');if(!s||s.dataset.mid!==mid)return;const od=s.contains(document.activeElement);motmCiz(s,mid,oyOn());const b=s.querySelector('.motc.on');if(b&&od)b.focus({preventScroll:true});if(b&&vur)vurgu(b)};
+  OYI={mid,n};ciz();if(OYG)return;OYG=true;let r,g;do{g=OYI;r=await oapi(encodeURIComponent(g.mid),'POST',{oyuncu:g.n}).catch(()=>({}))}while(OYI!==g);OYG=false;mid=g.mid;
+  if(r.ok){const a=(OYL&&OYL.acik||[]).find(x=>x.mid===mid);if(a)a.benim=g.n}OYI=null;OYT=0;ciz(r.ok);
+  if(r.ok){fkToast(TRE('Oyun kaydedildi','Vote saved')+': '+KAD(g.n));oyListe(1)}else if(r.s===401){tokYaz('');UYE=null;hBtn();motmKur(1);hesapAc()}else{motmKur(1);if(r.hata==='ad')hesapAc();else fkToast(r.hata==='kapali'?'Oylama kapandı.':'Oy kaydedilemedi, tekrar dener misin?')}}
+const vurgu=e=>{if(!e)return;e.classList.remove('vur');e.offsetWidth;e.classList.add('vur');e.addEventListener('animationend',()=>e.classList.remove('vur'),{once:true})};
 document.addEventListener('click',async e=>{const om=e.target.closest('[data-oymac]');if(om){e.preventDefault();goPage({k:'m',kind:'m',id:om.dataset.oymac});history.replaceState(history.state,'',location.pathname+location.search+'#oyla');return}
   if(e.target.closest('[data-oygir]')){e.preventDefault();e.stopPropagation();return hesapAc()}
-  const b=e.target.closest('[data-oyver]');if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.oyver,mid=document.getElementById('motm')?.dataset.mid;if(!mid||b.disabled)return;
-  b.disabled=true;const r=await oapi(encodeURIComponent(mid),'POST',{oyuncu:n}).catch(()=>({}));b.disabled=false;OYT=0;
-  if(r.ok){fkToast(`Oyun kaydedildi: ${KAD(n)}`);motmKur(1)}else if(r.s===401){tokYaz('');UYE=null;hBtn();motmKur(1);hesapAc()}else if(r.hata==='ad')hesapAc();else{fkToast(r.hata==='kapali'?'Oylama kapandı.':'Oy kaydedilemedi, tekrar dener misin?');if(r.hata==='kapali')motmKur(1)}},true);
+  const b=e.target.closest('[data-oyver]');if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.oyver,mid=document.getElementById('motm')?.dataset.mid;if(mid)oyVer(mid,n)},true);
 {const v=document.getElementById('view'),f=()=>{motmKur();const s=document.getElementById('s-oy');if(s&&!s.dataset.k){s.dataset.k=1;oyKart()}};if(v){new MutationObserver(f).observe(v,{childList:true});queueMicrotask(f)}}
 sheet.addEventListener('close',()=>{if(document.getElementById('motm'))motmKur(1)});
 /* ===== Telefonda alt menü (22 Aralık: ikonlu; 27 Aralık: X uygulamasındaki gibi yazısız, aşağı kaydırınca solda tek simgeye küçülür) =====
@@ -1423,9 +1441,9 @@ document.addEventListener('click',async e=>{const T=x=>e.target.closest(x);let b
   if(b=T('[data-h11yer]')){e.preventDefault();e.stopPropagation();const[l,i]=b.dataset.h11yer.split('|');return h11Sec(l,H11T.v[l][i]?+i:null)}
   if(T('[data-h11bas]')){e.preventDefault();e.stopPropagation();const s=H11K.find(([k,m])=>H11T.v[k].length<m);return s&&h11Sec(s[0])}
   if(b=T('[data-h11p]')){e.preventDefault();e.stopPropagation();return h11Dokun(b.dataset.h11p)}
-  if(b=T('[data-h11gonder]')){e.preventDefault();e.stopPropagation();const k=H11T.h,r0=H11[k];if(b.disabled)return;if(!r0.giris||!r0.adVar)return hesapAc();b.disabled=true;
-    const r=await h11Api(k,'POST',H11T.v).catch(()=>({}));b.disabled=false;
-    if(r.ok){H11[k].benim=r.benim;h11Yaz(k,null);h11Ok(k);fkToast("11'in kaydedildi");return h11Ciz()}
+  if(b=T('[data-h11gonder]')){e.preventDefault();e.stopPropagation();const k=H11T.h,r0=H11[k];if(b.disabled)return;if(!r0.giris||!r0.adVar)return hesapAc();b.disabled=true;const by=b.textContent;b.textContent='Kaydediliyor…';
+    const r=await h11Api(k,'POST',H11T.v).catch(()=>({}));b.disabled=false;b.textContent=by;
+    if(r.ok){H11[k].benim=r.benim;h11Yaz(k,null);h11Ok(k);fkToast("11'in kaydedildi");h11Ciz();return vurgu(document.querySelector('#h11 .h11p'))}
     if(r.s===401){tokYaz('');UYE=null;hBtn();await h11Kur(2);return hesapAc()}if(r.hata==='ad')return hesapAc();fkToast(r.hata==='kapali'?'Seçim kapandı.':"11'in kaydedilemedi, tekrar dener misin?");if(r.hata==='kapali')h11Kur(2)}},true);
 {const v=document.getElementById('view');if(v){new MutationObserver(()=>h11Kur()).observe(v,{childList:true});setTimeout(h11Kur,0)}}
 sheet.addEventListener('close',()=>{const e=document.getElementById('h11'),r=e&&H11[e.dataset.h];if(r&&r.acik&&!!TOK!==!!r.giris||(r&&r.giris&&!r.adVar))h11Kur(2)});
@@ -1496,8 +1514,8 @@ document.addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-bip]')&&BIP){BIP.prompt();BIP=null;return}
   const j=t.closest('[data-jump]');if(j){const s=document.getElementById(j.dataset.jump);if(s){const hh=(document.querySelector('.brand')?.offsetHeight||60)+(document.querySelector('.jump')?.offsetHeight||0)+8;window.scrollTo({top:s.getBoundingClientRect().top+scrollY-hh,behavior:'smooth'})}return}
   if(t.closest('[data-catinfo]')){e.preventDefault();return catInfo()}
-  if(t.closest('[data-pshare]'))return shareURL(pageURL(),(pg&&pg.n||'')+' · FK Maç Merkezi');
-  if(t.closest('[data-mlink]'))return shareURL(pageURL(),document.title);
+  {const b=t.closest('[data-pshare]');if(b)return shareURL(pageURL(),(pg&&pg.n||'')+' · FK Maç Merkezi',b)}
+  {const b=t.closest('[data-mlink]');if(b)return shareURL(pageURL(),document.title,b)}
   {const sb=t.closest('[data-shr]'),om=document.querySelector('.shm:not([hidden])');if(sb){const mm=sb.nextElementSibling,op=mm.hidden;mm.hidden=!op;sb.setAttribute('aria-expanded',op);if(op&&mm.animate)mm.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'});return}if(om){om.hidden=true;om.previousElementSibling.setAttribute('aria-expanded','false')}}
   const gv=t.closest('[data-gorsel]');if(gv)return gorsel(gv.dataset.gorsel);
   const fg=t.closest('[data-fgon]');if(fg)return fotoGonder(fg.dataset.fgon);
@@ -1519,8 +1537,8 @@ fromPath();render();hesapBasla();turIlk();if(KALQ)setTimeout(()=>report('kaldir|
  const el=document.createElement('div');el.id='ptr';el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>';document.body.appendChild(el);
  let y0=null,x0=0,d=0,on=false;
  addEventListener('touchstart',e=>{if(scrollY>0||e.touches.length>1||document.querySelector('dialog[open]')){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;d=0;on=false},{passive:true});
- addEventListener('touchmove',e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0,dx=Math.abs(e.touches[0].clientX-x0);if(!on){if(dy>10&&dy>dx*1.5)on=true;else if(dx>12||dy<-5){y0=null;return}}if(!on)return;d=Math.min(140,dy*.55);el.style.transform=`translate(-50%,${d-50}px) rotate(${d*3}deg)`;el.style.opacity=Math.min(1,d/70);el.classList.toggle('hazir',d>=80)},{passive:true});
- addEventListener('touchend',()=>{if(y0==null)return;y0=null;if(on&&d>=80){el.classList.add('don');el.style.transform='translate(-50%,40px)';setTimeout(()=>location.reload(),150)}else{el.style.transform='translate(-50%,-50px)';el.style.opacity=0}on=false},{passive:true});
+ addEventListener('touchmove',e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0,dx=Math.abs(e.touches[0].clientX-x0);if(!on){if(dy>10&&dy>dx*1.5)on=true;else if(dx>12||dy<-5){y0=null;return}}if(!on)return;d=140*(1-Math.exp(-dy/170));/* lastik gibi: çektikçe direnir, eşik yine ~145px */el.style.transition='none';el.style.transform=`translate(-50%,${d-50}px) rotate(${d*3}deg)`;el.style.opacity=Math.min(1,d/70);el.classList.toggle('hazir',d>=80)},{passive:true});
+ addEventListener('touchend',()=>{if(y0==null)return;y0=null;if(on&&d>=80){el.classList.add('don');el.style.transform='translate(-50%,40px)';setTimeout(()=>location.reload(),150)}else{el.style.transition='transform .38s cubic-bezier(.34,1.4,.5,1),opacity .25s';el.style.transform='translate(-50%,-50px)';el.style.opacity=0}on=false},{passive:true});
 })();
 
 // Oyuncu fotoğrafı yüklenemezse başka uzantıları dene (.webp → .jpg → .jpeg → uzantısız), olmazsa gizle
