@@ -19,3 +19,4 @@ Tasarımda ana araç Impeccable'dır; benzerleri yalnızca kullanıcı adıyla �
 | github.com/heydamir/unslop (Damir Sokolovsky, CC BY 4.0) | 7b01aa9 | unslop (yalnızca adıyla) |
 | github.com/Leonxlnx/taste-skill | 033b4aa | design-taste-frontend, taste-copywriting (yalnızca adıyla) |
 | github.com/nextlevelbuilder/ui-ux-pro-max-skill | 91feba5 | ui-ux-pro-max (yalnızca adıyla) |
+| github.com/vercel-labs/skills | cf40f6e | find-skills |
