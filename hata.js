@@ -1,5 +1,5 @@
 // Sayfa açılmazsa ziyaretçiye kısa bir açıklama ve Yenile düğmesi gösterir; teknik satırlar kapalı durur (teşhis için).
-(function(){var L=[],kutu=null,EN=false;try{EN=localStorage.getItem('fk_dil')==='en'}catch(e){}
+(function(){var L=[],kutu=null,EN=false;try{EN=localStorage.getItem('fk_dil')==='en'}catch(e){}if(EN)document.documentElement.classList.add('ing');
 function kay(m){L.push(String(m).slice(0,300));}
 function acildi(){var v=document.getElementById('view');return v&&v.children.length&&!v.querySelector('.isk');}
 function el(t,s,y){var e=document.createElement(t);e.style.cssText=s;if(y)e.textContent=y;return e;}
@@ -20,3 +20,5 @@ window.addEventListener('error',function(e){var h=e.target;
  setTimeout(goster,2500);kay((e.message||'hata')+' @ '+(e.filename||'').split('/').pop()+':'+(e.lineno||'')+':'+(e.colno||''));},true);
 window.addEventListener('unhandledrejection',function(e){kay('promise: '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason));});
 setTimeout(goster,15000);})();
+// Oylama bilgisi uygulama dosyalarıyla aynı anda istenir; kart sayfayla birlikte hazır olsun (app.js oyListe kullanır).
+if(/^\/(mac\/.+|hafta\/.*)?$/.test(location.pathname))try{var t=localStorage.getItem('fk_oturum');window.fkOy=fetch('/api/oy',{headers:t?{authorization:'Bearer '+t}:{}}).then(function(r){return r.json().then(function(j){j.s=r.status;return j})});window.fkOy.catch(function(){})}catch(e){}

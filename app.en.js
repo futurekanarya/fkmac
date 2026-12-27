@@ -118,11 +118,11 @@ function head(){
   const H=cat==='ALL';document.getElementById('bcat').textContent=H?'FB':cat;
   document.getElementById('hcat').textContent=H?'Academy':cat;
   document.getElementById('hlig').innerHTML=(H?'U19 · U17 · U16 · U15 · U14 · 2026-27':`<span class="hl1">${esc(LIG[cat])}<span class="hls"> · 2026-27</span></span><span class="hl2">Head coach: ${esc(TD0[cat])}</span>`)+' <button class="qm" data-catinfo aria-label="Kategoriler ne demek?">?</button>';
-  {let hf=document.getElementById('hfol');if(!hf){hf=document.createElement('span');hf.id='hfol';document.querySelector('.hd .idn').appendChild(hf)}hf.innerHTML=H?'':fBtn('t',cat);hf.closest('.hd').classList.toggle('tkm',!H)}
+  {let hf=document.getElementById('hfol');if(!hf){hf=document.createElement('span');hf.id='hfol';document.querySelector('.hd .idn').appendChild(hf)}hf.inert=false;hf.innerHTML=H?'':fBtn('t',cat);hf.closest('.hd').classList.toggle('tkm',!H)}
   document.getElementById('cats').innerHTML=['ALL',...CATS].map(c=>`<a class="cat${c===cat?' on':''}" href="/${SLUG[c]?SLUG[c]+'/':''}" data-c="${c}"${c===cat?' aria-current="page"':''}>${c==='ALL'?'Home':c}</a>`).join('');
   const T=[['genel','Overview'],['puan','Standings'],['maclar','Matches'],['kadro','Squad'],['oyuncu','Player stats'],['takim','Team stats']],kisa={genel:TRE('Genel','Overview'),puan:TRE('Points','Table'),maclar:TRE('Matches','Matches'),kadro:TRE('Squad','Squad'),oyuncu:TRE('Players','Players'),takim:TRE('Team','Team')};
   if(tab==='uyl')tab='puan';if(tab==='ana')tab='genel';if(H&&tab==='kadro')tab='genel';
-  document.getElementById('tabs').classList.toggle('ev',H&&tab==='genel');
+  document.getElementById('tabs').classList.toggle('ev',H&&tab==='genel');document.getElementById('tabs').inert=false;
   document.getElementById('tabs').innerHTML=T.filter(([k])=>!(H&&k==='kadro')).map(([k,l])=>`<button class="tab${k===tab?' on':''}" data-t="${k}"${k===tab?' aria-current="page"':''}><span class="tbu">${l}</span><span class="tbk">${kisa[k]}</span></button>`).join('');
 }
 const CNAME=m=>m.uyl?'UEFA Youth League':LIG[m.c];
@@ -361,6 +361,8 @@ function fsave(){try{localStorage.setItem(FKEY,JSON.stringify(FOL))}catch(e){}tr
 const isF=(k,id)=>FOL[k].includes(id);
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3L2.8 9.5l6.4-.9z"/></svg>';
 function fBtn(k,id){const on=isF(k,id);return`<button class="fol${on?' on':''}" data-fol="${k}|${esc(id)}" aria-pressed="${on}" title="${on?'Unfollow':'Follow'}">${STAR}<span>${on?'Following':'Follow'}</span></button>`}
+/* yazısı değişen düğme: iki yazının uzun olanı kadar yer tutar, dokununca genişlemez */
+function enGenis(a,b){return`<span class="eng"><span>${a}</span><span aria-hidden="true">${b}</span></span>`}
 const LNAME=id=>id==='UYL'?'UEFA Youth League':LIG[id];
 function ftoast(t){let d=document.getElementById('ftoast');if(!d){d=document.createElement('div');d.id='ftoast';d.setAttribute('role','status');document.body.appendChild(d)}d.textContent=t;d.classList.add('on');clearTimeout(ftoast.t);ftoast.t=setTimeout(()=>d.classList.remove('on'),2200)}
 function toggleF(b){const[k,id]=b.dataset.fol.split('|');const on=isF(k,id);FOL[k]=on?FOL[k].filter(x=>x!==id):[...FOL[k],id];fsave();takipGonder();
@@ -838,7 +840,7 @@ const TZAD=(YTZ.split('/').pop()||'').replace(/_/g,' ');
 const TZFARK=(()=>{const n=new Date();return -n.getTimezoneOffset()!==180})();
 let TZM=TZFARK&&(()=>{try{return localStorage.getItem('fk_saat')}catch(e){return null}})()==='yerel'?'yerel':'tr';
 function TT(d,t){if(!t||TZM!=='yerel'||!d)return t||'';const x=ist(d,t);if(isNaN(x))return t;const p=n=>String(n).padStart(2,'0');const[D,M,Y]=d.split('.');const g=Math.round((new Date(x.getFullYear(),x.getMonth(),x.getDate())-new Date(+Y,+M-1,+D))/864e5);return p(x.getHours())+':'+p(x.getMinutes())+(g>0?' (+1)':g<0?' (−1)':'')}
-const saatChip=()=>TZFARK?`<button class="saatc" data-saat title="Saatleri değiştir">${TZM==='yerel'?esc(TZAD||'Local')+' time':'Turkish time'} <span>⇄</span></button>`:'';
+const saatChip=()=>TZFARK?`<button class="saatc" data-saat title="Saatleri değiştir">${enGenis(...(TZM==='yerel'?[esc(TZAD||'Local')+' time','Turkish time']:['Turkish time',esc(TZAD||'Local')+' time']))} <span>⇄</span></button>`:'';
 const VEN=u=>u.v?{v:u.v,k:1}:null;
 const TFFMAC=u=>!u.uyl&&u.id&&/^\d+$/.test(u.id)?'https://www.tff.org/Default.aspx?pageId=29&macId='+u.id:'';
 /* Haritanın TFF adıyla bulamadığı sahalar: elle doğrulanan yer (ekranda TFF adı aynen kalır). functions/takvim/[dosya].js'te de aynısı var. */
@@ -1216,10 +1218,14 @@ addEventListener('resize',()=>document.querySelectorAll('.pseg.hz').forEach(segP
 document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG')i.classList.add('yk')},true);
 /* Maçın oyuncusu: maçın sonucu ve kadrosu siteye gelince oylama 24 saat açılır. Oy yalnızca hesabı olanlardan; kapanınca yalnızca kazanan görünür.
    Kimin kime oy verdiğini yalnızca yönetici, panelde görür. */
-const OAPI='/api/oy';let OYL=null,OYT=0,motmMid=null;
+const OAPI='/api/oy';let OYL=null,OYT=0,OYN=0,OYB=0,motmMid=null;
 async function oapi(y,m='GET',b){const r=await fetch(OAPI+(y?'/'+y:''),{method:m,headers:{'content-type':'application/json',...(TOK?{authorization:'Bearer '+TOK}:{})},body:b?JSON.stringify(b):undefined});let j={};try{j=await r.json()}catch(e){}return{s:r.status,...j}}
-const kalanS=b=>{const s=b-Date.now()/1000,k=s<3600,n=k?Math.max(1,Math.round(s/60)):Math.round(s/3600);return DILNOW==='en'?n+(k?' min':n>1?' hours':' hour')+' left':n+(k?' min':' saat')+' kaldı'},golAd=n=>DILNOW==='en'?(n>1?n+' goals':'goal'):n>1?n+' goals':'gol';
-async function oyListe(z){if(!z&&OYL&&Date.now()-OYT<12e4)return OYL;try{const r=await oapi('');if(r.ok){OYL=r;OYT=Date.now()}}catch(e){}return OYL}
+const kalanS=b=>{if(!b)return'\u00a0';const s=b-Date.now()/1000,k=s<3600,n=k?Math.max(1,Math.round(s/60)):Math.round(s/3600);return DILNOW==='en'?n+(k?' min':n>1?' hours':' hour')+' left':n+(k?' min':' saat')+' kaldı'},golAd=n=>DILNOW==='en'?(n>1?n+' goals':'goal'):n>1?n+' goals':'gol';
+async function oyListe(z){if(!z&&OYL&&Date.now()-OYT<12e4)return OYL;try{const b=!z&&window.fkOy;window.fkOy=null;const n=++OYN,r=await(b||oapi(''));if(r.ok&&n>OYB){OYB=n;OYL=r;OYT=Date.now();lsS('fk_oyl',JSON.stringify({a:(r.acik||[]).map(x=>({mid:x.mid,bitis:x.bitis})),k:r.kazanan||{}}))}}catch(e){}return OYL}
+/* Sunucunun cevabı gelene kadarki hâl: kart sonradan araya girip altındakileri itmesin diye kendi verimizden aynı boyda çizilir.
+   Oylama en erken maçtan 80 dakika sonra açılır ve 24 saat sürer; başlangıçtan 25 saat 20 dakika sonrasına kadar kesin açıktır (bitiş saati bilinmediği için yazılmaz). */
+function oyOn(){if(OYL)return OYL;let g={};try{g=JSON.parse(lsG('fk_oyl'))||{}}catch(e){}const n=Date.now()/1000,k=g.k||{};
+  return{ok:true,giris:!!TOK,adVar:!(TOK&&UYE&&!UYE.ad),kazanan:k,acik:DATA.M.filter(m=>m.fb!=null&&!k[m.id]).map(m=>{const v=(g.a||[]).find(x=>x.mid===m.id&&x.bitis>n);if(v)return v;const b=ist(m.d,m.t).getTime()/1000;return n>b+4800&&n<b+91200&&Object.keys(oyBilgi(m.id)).length>=11?{mid:m.id,bitis:0}:null}).filter(Boolean)}}
 /* maçtaki kısa özet: gol ve dakika (seçmeye yardım) */
 function oyBilgi(mid){const o={};A.forEach(a=>{if(a.m===mid&&a.pl)o[a.p]={d:a.min,g:0}});DATA.G.forEach(g=>{if(g.m===mid&&g.fb&&!g.own&&g.pid&&o[g.pid])o[g.pid].g++});return o}
 const oyKutu=(n,b,sec,at)=>`<button class="motc${sec?' on':''}" ${at}="${esc(n)}"${at==='data-oyver'?` aria-pressed="${!!sec}"`:''} aria-label="${esc(n)}">${avi(n,IKNO(n),'av')}<b>${esc(KAD(n))}</b><small>${b?(b.g?`<i>${golAd(b.g)}</i> · `:'')+b.d+"'":''}</small></button>`;
@@ -1228,22 +1234,25 @@ async function motmKur(zorla){if(!(pg&&pg.k==='m'&&pg.kind==='m'))return;const m
   const v=document.getElementById('view'),pb=v&&v.querySelector('.pb');if(!pb)return;let sc=document.getElementById('motm');
   if(sc&&sc.dataset.mid===mid&&!zorla)return;
   if(!sc){sc=document.createElement('section');sc.id='motm';sc.className='card motm';sc.hidden=true;pb.prepend(sc)}sc.dataset.mid=mid;motmMid=mid;
-  let r;try{r=await oapi(encodeURIComponent(mid))}catch(e){return}if(!r.ok||motmMid!==mid)return;
+  if(!zorla)motmCiz(sc,mid,oyOn());const r=await oyListe(zorla);if(motmMid===mid&&sc.isConnected){motmCiz(sc,mid,r);if(sc.hidden)sc.remove()}}
+function motmCiz(sc,mid,L){L=L||{};const a=(L.acik||[]).find(x=>x.mid===mid&&(!x.bitis||x.bitis*1000>Date.now())),r={acik:!!a,bitis:a&&a.bitis,benim:a&&a.benim,giris:L.giris,adVar:L.adVar,aday:a?Object.keys(oyBilgi(mid)):[],kazanan:(L.kazanan||{})[mid]};
+  const yaz=h=>{if(sc.fkh!==h){sc.fkh=h;sc.innerHTML=h}sc.hidden=false};
   if(r.acik){const sec=r.benim,B=oyBilgi(mid),gir=!r.giris?'Sign in and vote':!r.adVar?'Pick a username and vote':'';
-    sc.innerHTML=`<h2>⭐ Player of the match <span class="motk">${kalanS(r.bitis)}</span></h2><p class="motp">${gir?'Who played best in this match? Sign in to vote.':sec?`Oyun: <b>${esc(sec)}</b>. You can change it until voting closes.`:'Who was the best player in this match? Tap a player.'}</p>${gir?`<button class="btn pri motb" data-hesap>${gir}</button>`:''}<div class="motg${gir?' kilit':''}">${r.aday.map(n=>oyKutu(n,B[n],n===sec,gir?'data-oygir':'data-oyver')).join('')}</div>`;sc.hidden=false}
-  else if(r.kazanan&&r.kazanan.length){const B=oyBilgi(mid),K=r.kazanan;sc.innerHTML=`<h2>⭐ Player of the match</h2><div class="motw">${K.map(n=>`<button class="motz" data-p="${esc(n)}">${avi(n,IKNO(n),'av')}<span><b>${esc(n)}</b><small>${[PNF(n),B[n]&&B[n].g?golAd(B[n].g):'',B[n]?B[n].d+"'":''].filter(Boolean).join(' · ')}</small></span><i aria-hidden="true">›</i></button>`).join('')}</div><p class="note motn">${K.length>1?'The votes were tied, so they share it.':'Chosen by the votes of site members.'}</p>`;sc.hidden=false}
-  else{sc.remove();return}
+    yaz(`<h2>⭐ Player of the match <span class="motk">${kalanS(r.bitis)}</span></h2><p class="motp">${gir?'Who played best in this match? Sign in to vote.':sec?`Oyun: <b>${esc(sec)}</b>. You can change it until voting closes.`:'Who was the best player in this match? Tap a player.'}</p>${gir?`<button class="btn pri motb" data-hesap>${gir}</button>`:''}<div class="motg${gir?' kilit':''}">${r.aday.map(n=>oyKutu(n,B[n],n===sec,gir?'data-oygir':'data-oyver')).join('')}</div>`)}
+  else if(r.kazanan&&r.kazanan.length){const B=oyBilgi(mid),K=r.kazanan;yaz(`<h2>⭐ Player of the match</h2><div class="motw">${K.map(n=>`<button class="motz" data-p="${esc(n)}">${avi(n,IKNO(n),'av')}<span><b>${esc(n)}</b><small>${[PNF(n),B[n]&&B[n].g?golAd(B[n].g):'',B[n]?B[n].d+"'":''].filter(Boolean).join(' · ')}</small></span><i aria-hidden="true">›</i></button>`).join('')}</div><p class="note motn">${K.length>1?'The votes were tied, so they share it.':'Chosen by the votes of site members.'}</p>`)}
+  else{sc.hidden=true;return}
   motSig(sc);if(location.hash==='#oyla'&&!sc.dataset.git){sc.dataset.git=1;const y=sc.getBoundingClientRect().top+scrollY-((document.querySelector('.brand')?.offsetHeight||60)+12);scrollTo({top:y,behavior:RM()?'instant':'smooth'})}}
 /* ana sayfa: açık oylamalar */
 async function oyKart(zorla){const e=document.getElementById('s-oy');if(!e)return;const T=Date.now();if(!DATA.M.some(m=>m.fb!=null&&T-ist(m.d,m.t).getTime()<5.5*864e5)){e.innerHTML='';return}
-  const r=await oyListe(zorla),L=((r&&r.acik)||[]).map(o=>({...o,m:MID[o.mid]})).filter(o=>o.m&&o.bitis*1000>Date.now()).sort((a,b)=>b.bitis-a.bitis);if(!document.getElementById('s-oy'))return;
-  e.innerHTML=L.length?`<section class="card oyk"><h2>Pick the player of the match</h2>${L.map(({m,bitis,benim})=>{const hm=m.h?'Fenerbahçe':m.o,aw=m.h?m.o:'Fenerbahçe';return`<button class="oyks" data-oymac="${m.id}"><span class="hcat">${m.c}</span><span class="oykm">${tb(hm,'mini')}<b>${m.h?m.fb+'-'+m.op:m.op+'-'+m.fb}</b>${tb(aw,'mini')}</span><span class="oykb">${benim?`<small>Your vote</small><b>${esc(KAD(benim))}</b>`:`<small>${kalanS(bitis)}</small><b>Vote</b>`}</span><i aria-hidden="true">›</i></button>`}).join('')}</section>`:''}
+  if(!zorla)oyKartCiz(e,oyOn());const r=await oyListe(zorla);if(e.isConnected)oyKartCiz(e,r)}
+function oyKartCiz(e,r){const L=((r&&r.acik)||[]).map(o=>({...o,m:MID[o.mid]})).filter(o=>o.m&&(!o.bitis||o.bitis*1000>Date.now())).sort((a,b)=>ist(b.m.d,b.m.t)-ist(a.m.d,a.m.t)||(a.mid<b.mid?1:-1));
+  const h=L.length?`<section class="card oyk"><h2>Pick the player of the match</h2>${L.map(({m,bitis,benim})=>{const hm=m.h?'Fenerbahçe':m.o,aw=m.h?m.o:'Fenerbahçe';return`<button class="oyks" data-oymac="${m.id}"><span class="hcat">${m.c}</span><span class="oykm">${tb(hm,'mini')}<b>${m.h?m.fb+'-'+m.op:m.op+'-'+m.fb}</b>${tb(aw,'mini')}</span><span class="oykb">${benim?`<small>Your vote</small><b>${esc(KAD(benim))}</b>`:`<small>${kalanS(bitis)}</small><b>Vote</b>`}</span><i aria-hidden="true">›</i></button>`}).join('')}</section>`:'';if(e.fkh!==h){e.fkh=h;e.innerHTML=h}}
 document.addEventListener('click',async e=>{const om=e.target.closest('[data-oymac]');if(om){e.preventDefault();goPage({k:'m',kind:'m',id:om.dataset.oymac});history.replaceState(history.state,'',location.pathname+location.search+'#oyla');return}
   if(e.target.closest('[data-oygir]')){e.preventDefault();e.stopPropagation();return hesapAc()}
   const b=e.target.closest('[data-oyver]');if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.oyver,mid=document.getElementById('motm')?.dataset.mid;if(!mid||b.disabled)return;
   b.disabled=true;const r=await oapi(encodeURIComponent(mid),'POST',{oyuncu:n}).catch(()=>({}));b.disabled=false;OYT=0;
   if(r.ok){fkToast(`Oyun kaydedildi: ${KAD(n)}`);motmKur(1)}else if(r.s===401){tokYaz('');UYE=null;hBtn();motmKur(1);hesapAc()}else if(r.hata==='ad')hesapAc();else{fkToast(r.hata==='kapali'?'Voting is closed.':'Couldn\'t save your vote, please try again.');if(r.hata==='kapali')motmKur(1)}},true);
-{const v=document.getElementById('view'),f=()=>{motmKur();const s=document.getElementById('s-oy');if(s&&!s.dataset.k){s.dataset.k=1;oyKart()}};if(v){new MutationObserver(f).observe(v,{childList:true});setTimeout(f,0)}}
+{const v=document.getElementById('view'),f=()=>{motmKur();const s=document.getElementById('s-oy');if(s&&!s.dataset.k){s.dataset.k=1;oyKart()}};if(v){new MutationObserver(f).observe(v,{childList:true});queueMicrotask(f)}}
 sheet.addEventListener('close',()=>{if(document.getElementById('motm'))motmKur(1)});
 /* ===== Telefonda alt menü (22 Aralık: ikonlu; 27 Aralık: X uygulamasındaki gibi yazısız, aşağı kaydırınca solda tek simgeye küçülür) =====
    Ana sayfanın filtreleri her sayfada altta durur; başka sayfadayken dokununca ana sayfada o bölüm açılır. Bilgisayarda üstteki çubuk kalır. */

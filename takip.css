@@ -879,7 +879,8 @@ button.kis{position:relative;border:0;background:none;padding:2px 0;color:inheri
 /* oyuncu düğmeleri */
 .pdg .shrw{position:relative;top:auto;right:auto}.pdg .shm{top:calc(100% + 6px)}
 @media(max-width:760px){.pdg{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;margin-top:16px}.pdg .btn,.pdg .fol{width:100%;min-height:46px;justify-content:center;border-radius:12px;font-size:14px;padding:0 4px;margin:0}.pdg [data-fgon]{grid-column:1/-1}}
-@media(max-width:350px){.pdg{gap:6px}.pdg .btn,.pdg .fol{font-size:12.5px;gap:4px}}
+@media(max-width:380px){.pdg{grid-template-columns:106px minmax(0,1fr) 84px}}
+@media(max-width:350px){.pdg{gap:6px;grid-template-columns:96px minmax(0,1fr) 68px}.pdg .btn,.pdg .fol{font-size:12.5px;gap:4px}}
 .res h5{text-transform:none;letter-spacing:0;font-size:13px!important}
 /* gizlilik özeti */
 .gzk{margin:0 0 20px;padding:16px 18px 9px;border-radius:18px;background:#13206b;text-align:left;font-size:16px;line-height:1.45}.gzk b{display:block;margin-bottom:8px;font-size:18px}.gzk p{margin:0!important;padding:7px 0;border-top:1px solid rgba(255,255,255,.13);color:#fff}
@@ -991,3 +992,19 @@ html.kab body:has(input:focus,textarea:focus,select:focus){overscroll-behavior-y
  :is(.btn,.rc,.pc):active{transform:none}
  dialog.sheet:not([open]),dialog.sheet:not([open])::backdrop{transition-duration:.14s}
 }
+/* ===== 27 Aralık: sayfa açılırken yer değiştirmesin (kayma) =====
+   Taslak her sayfanın kendi düzenine benzer; alt bölüm içerik gelene kadar ekranın altında kalır. */
+.eng{display:inline-grid}.eng>span{grid-area:1/1;text-align:center;color:inherit}.eng>[aria-hidden]{visibility:hidden}.saatc .eng>span{color:inherit}
+.gz,html.ing:has(#view>.isk) :is(#cats,#tabs){visibility:hidden}@media(min-width:561px){.hbtn{min-width:112px}}
+[data-fol],#hfol .fol{justify-content:center}@media(min-width:761px){.pdg .fol,#hfol .fol{min-width:112px}}.rpl:not(.pdg) .fol{min-width:112px}.card>h2 .fol{min-width:102px}
+.tabs[inert]{opacity:.55}
+#view:has(>.isk:not(.isk-karsilastir)){min-height:100svh}
+.isk-mac{padding:0}:is(.isk-oyuncu,.isk-hafta,.isk-sss,.isk-karsilastir){padding:0;margin-top:4px}
+.isk u{display:block;border-radius:14px;background:rgba(10,19,78,.78);border:1px solid var(--line)}
+.isk .i-nv{width:84px;height:40px;border-radius:999px}.i-sr1{height:46px;margin:-4px 0 -2px}.i-sr2{height:42px}
+.isk p{display:flex;align-items:center;gap:14px;margin:0}.isk p>span{flex:1;display:grid;gap:10px}
+.isk .i-o{flex:none;width:64px;height:64px;border-radius:50%}.isk .i-d{flex:1;height:62px;border-radius:12px;margin-right:10%}
+.isk .i-mb{height:240px;align-content:center;justify-items:center;gap:18px}.i-mb .i-y{width:46%}.i-mb p{width:100%;justify-content:space-around}.isk .i-mb .i-d{flex:none;width:96px;height:44px;margin:0}
+.isk .i-ob{min-height:205px;align-content:center;gap:20px}.isk .i-ob .i-o{width:84px;height:84px}.isk .i-dg{height:46px;border-radius:12px}
+.isk .i-ks{grid-template-columns:repeat(3,minmax(0,1fr))}.isk .i-ks i{height:64px;border-radius:12px}.isk .i-uz{min-height:230px;align-content:start}
+@media(max-width:760px){.i-sr2{display:none!important}.isk .i-ob{min-height:246px}}
