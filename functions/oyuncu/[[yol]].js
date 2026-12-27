@@ -7,7 +7,7 @@ export async function onRequest({ request, env, params }) {
   if (request.method !== "GET" && request.method !== "HEAD") return env.ASSETS.fetch(request);
   const seg = [].concat(params.yol || []).filter(Boolean);
   const url = new URL(request.url);
-  if (!seg.length) return env.ASSETS.fetch(request);
+  if (!seg.length) return Response.redirect(url.origin + "/" + url.search, 301); // boş adres ana sayfanın kopyası olmasın
   if (seg.length > 1) return Response.redirect(url.origin + "/oyuncu/" + seg[0] + "/", 301);
   const key = seg[0].toLowerCase();
   const page = await env.ASSETS.fetch(new URL("/oyuncu/", url));
