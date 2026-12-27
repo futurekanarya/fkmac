@@ -288,8 +288,8 @@ h2:has(.saatc){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .nxc h2:has(.saatc){justify-content:center}.nxc h2 .saatc{margin-left:0}
 /* site turu */
 #tur{position:fixed;inset:0;z-index:200}
-#tur .tsp{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(3,8,40,.74);outline:2px solid var(--yel);outline-offset:0;transition:all .25s ease;pointer-events:none}
-#tur .tbx{position:fixed;background:var(--solid,#0a1452);border:1px solid rgba(253,185,30,.45);border-radius:18px;padding:16px 16px 12px;box-shadow:0 18px 50px rgba(2,4,32,.45);transition:top .25s ease,left .25s ease;max-width:calc(100vw - 24px)}
+#tur .tsp{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(3,8,40,.74);outline:2px solid var(--yel);outline-offset:0;transform-origin:0 0;pointer-events:none}
+#tur .tbx{position:fixed;background:var(--solid,#0a1452);border:1px solid rgba(253,185,30,.45);border-radius:18px;padding:16px 16px 12px;box-shadow:0 18px 50px rgba(2,4,32,.45);max-width:calc(100vw - 24px)}
 #tur .tbx.mid{width:min(360px,calc(100vw - 24px))}
 #tur .tbx h3{margin:0 28px 6px 0;font-size:18px}
 #tur .tbx p{margin:0 0 14px;color:#d6dcff;font-size:14px;line-height:1.55}
@@ -460,7 +460,7 @@ section.card{scroll-margin-top:78px}
  button:active:not(:disabled),a.cat:active,.tab:active,a.btn:active{scale:.96}
  .hm:active,.pc:active{scale:.98}
  .pseg{position:relative;isolation:isolate}
- .pseg.hz::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:var(--px);width:var(--pw);border-radius:999px;background:var(--yel);transition:left .28s cubic-bezier(.3,.9,.3,1),width .28s cubic-bezier(.3,.9,.3,1)}
+ .pseg.hz::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--yel);clip-path:inset(4px var(--pr) 4px var(--px) round 999px);transition:clip-path .28s cubic-bezier(.3,.9,.3,1)}
  .pseg.hz button.on{background:transparent}
  .pseg button{transition:color .2s,scale .14s}
  .lvflip{display:inline-block;animation:fkflip .7s cubic-bezier(.3,1.4,.4,1)}
@@ -666,7 +666,7 @@ p,.note{text-wrap:pretty}
 .shr{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#182056;border:1px solid var(--line);color:#fff;cursor:pointer}
 .shr svg{width:20px;height:20px}
 .shr[aria-expanded="true"]{background:var(--yel);color:#0b0a19;border-color:var(--yel)}
-.shm{position:absolute;right:0;top:48px;min-width:220px;padding:6px;border-radius:14px;background:#141c5c;border:1px solid var(--line);box-shadow:0 14px 36px rgba(2,4,32,.55);display:flex;flex-direction:column;gap:2px}
+.shm{transform-origin:100% 0;position:absolute;right:0;top:48px;min-width:220px;padding:6px;border-radius:14px;background:#141c5c;border:1px solid var(--line);box-shadow:0 14px 36px rgba(2,4,32,.55);display:flex;flex-direction:column;gap:2px}
 .shm[hidden]{display:none}
 .shm button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;border-radius:10px;background:none;color:#fff;font:600 14px Inter,sans-serif;text-align:left;cursor:pointer;white-space:nowrap}
 .shm button:focus-visible{background:rgba(255,255,255,.08)}@media(hover:hover){.shm button:hover{background:rgba(255,255,255,.08)}}
@@ -742,7 +742,7 @@ div.txr{border-bottom:0}
 @media(max-width:760px){
 .hfc{display:none}
 /* X uygulamasındaki gibi: yazısız ince çubuk; .kc iken solda tek yuvarlak simge */
-#alt{--aw:min(100vw - 28px,460px);--bw:calc((var(--aw) - 12px)/5);--ag:.26s cubic-bezier(.22,.9,.3,1);position:fixed;left:calc((100vw - var(--aw))/2);bottom:var(--altb,10px);z-index:55;display:flex;box-sizing:border-box;width:var(--aw);height:56px;padding:0 5px;overflow:hidden;border:1px solid rgba(255,255,255,.16);border-radius:28px;background:rgba(10,19,78,.8);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 8px 26px rgba(2,4,32,.55);transition:width var(--ag);view-transition-name:altmenu}
+#alt{--aw:min(100vw - 28px,460px);--bw:calc((var(--aw) - 12px)/5);--ag:.26s cubic-bezier(.22,.9,.3,1);position:fixed;left:calc((100vw - var(--aw))/2);bottom:var(--altb,10px);z-index:55;display:flex;box-sizing:border-box;width:var(--aw);height:56px;padding:0 5px;overflow:hidden;border:1px solid rgba(255,255,255,.16);border-radius:28px;background:rgba(10,19,78,.8);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 8px 26px rgba(2,4,32,.55);transition:width var(--ag)}
 #alt button{flex:none;display:grid;place-items:center;width:var(--bw);height:100%;padding:0;border:0;background:none;color:rgba(255,255,255,.86);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform var(--ag),opacity .16s,visibility .16s,color .18s}
 #alt span{position:relative;display:block;transition:transform .14s}#alt button:active span{transform:scale(.88)}
 #alt svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -985,14 +985,9 @@ html.kab body:has(input:focus,textarea:focus,select:focus){overscroll-behavior-y
 .kpx{background:#202860}.yph>.kpx{background:#0a1356}
 @media(hover:hover){.kpx:hover{background:#363d70}}
 @media(min-width:400px) and (max-width:520px){.yph .yhd h3{padding:0 40px}}
-/* ===== Hareket (27 Aralık). html.heN = N numaralı değişiklik bu telefonda eski hâlinde ===== */
+/* Hareket (27 Aralık): geniş kartlar basınca az küçülür, pencere açıldığından çabuk kapanır */
 @media(prefers-reduced-motion:no-preference){
- html:not(.he2) .fx .row{width:calc(100% + var(--h)*var(--r));animation-name:fxt}
- html:not(.he5) :is(.hs,.hfkart,.oyks,.btn.wide,.row,.zrs):active:not(:disabled){scale:.985}
- html:not(.he5) :is(.btn,.rc,.pc):active{transform:none}
- html:not(.he6) dialog.sheet:not([open]),html:not(.he6) dialog.sheet:not([open])::backdrop{transition-duration:.14s}
- html:not(.he8) .pseg.hz::before{inset:0;width:auto;clip-path:inset(4px var(--pr) 4px var(--px) round 999px);transition:clip-path .28s cubic-bezier(.3,.9,.3,1)}
- html:not(.he8) #tur :is(.tsp,.tbx){transition:none;transform-origin:0 0}
+ :is(.hs,.hfkart,.oyks,.btn.wide,.row,.zrs):active:not(:disabled){scale:.985}
+ :is(.btn,.rc,.pc):active{transform:none}
+ dialog.sheet:not([open]),dialog.sheet:not([open])::backdrop{transition-duration:.14s}
 }
-@keyframes fxt{to{transform:translate3d(calc(var(--h)*var(--r)*-1),0,0)}}
-html:not(.he7) .shm{transform-origin:100% 0}

@@ -10,10 +10,10 @@ html{scrollbar-color:#2a3a8f #050c33}
 .fx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .fx .glow{position:absolute;left:50%;top:45%;width:120vmax;height:80vmax;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(40,70,220,.30),rgba(40,70,220,0))}
 .fx .bgr{position:absolute;inset:-30%;transform:rotate(-12deg);display:flex;flex-direction:column;justify-content:center;--h:clamp(90px,16vw,220px)}
-.fx .row{height:var(--h);background-repeat:repeat-x;background-size:auto 100%;opacity:.2;animation:fxm var(--d,90s) linear infinite}
+.fx .row{width:calc(100% + var(--h)*var(--r));height:var(--h);background-repeat:repeat-x;background-size:auto 100%;opacity:.2;animation:fxm var(--d,90s) linear infinite}
 .fx .row:nth-child(even){animation-direction:reverse}
 .fx .r1{background-image:url(img/y1.webp);--r:12.18}.fx .r2{background-image:url(img/y4.webp);--r:7.869;opacity:.25}.fx .r3{background-image:url(img/y3.webp);--r:18.41;--d:120s}
-@keyframes fxm{from{background-position-x:0}to{background-position-x:calc(var(--h) * var(--r) * -1)}}
+@keyframes fxm{to{transform:translate3d(calc(var(--h)*var(--r)*-1),0,0)}}
 .fx .vig{position:absolute;inset:0;background:radial-gradient(130% 90% at 50% 40%,transparent 45%,rgba(0,0,12,.7))}
 @media (prefers-reduced-motion:reduce){.fx .row{animation:none}}
 
