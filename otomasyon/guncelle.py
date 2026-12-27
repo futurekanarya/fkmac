@@ -251,6 +251,15 @@ def uefa_table(L):
     rows = sorted(tb.items(), key=lambda kv: (-kv[1]['p'], -(kv[1]['a'] - kv[1]['y']), -kv[1]['a'], -kv[1]['aa'], -kv[1]['g'], -kv[1]['aw'], kv[0]))
     return [[t, r['o'], r['g'], r['b'], r['m'], r['a'], r['y'], r['p']] for t, r in rows]
 
+def elle_koru(u, old, rapor):
+    """Panelden elle değiştirilen gün/saat (UP kaydındaki 'el': alan → TFF'deki değer) TFF'ninkiyle ezilmez; TFF aynı değere gelince işaret kalkar."""
+    el = {}
+    for k in old.get('el') or {}:
+        if u.get(k) == old.get(k): continue
+        el[k] = u.get(k) or ''; u[k] = old.get(k, '')
+        rapor['uyari'].append(f"{u['c']} · {u['o']}: elle girilen {'gün' if k == 'd' else 'saat'} korundu ({u[k] or 'boş'}; TFF: {el[k] or 'boş'})")
+    if el: u['el'] = el
+
 # ---------------------------------------------------------------- ana akış
 def main():
     rapor = dict(yeni=[], tamamlanan=[], eksik=[], uyari=[], tablo=[], gelecek=[], yeni_oyuncu=[], hata=[])
@@ -298,12 +307,13 @@ def main():
             if opp not in {x[0] for x in ST.get(cat, {}).get('r', [])} and opp not in [x[0] for x in table]:
                 rapor['uyari'].append(f'{cat}: tanınmayan takım adı "{opp}"')
             if r['hs'] is None:
-                if not r['d']: continue
-                when = ddate(r['d'], r['t'])
                 old = up_old.get(mid, {})
                 u = dict(c=cat, d=r['d'], t=r['t'], h=home, o=opp, id=mid, w=r['w'])
+                elle_koru(u, old, rapor)
+                if not u['d']: continue
+                when = ddate(u['d'], u['t'])
                 wm = wmed.get(r['w'])
-                late = bool(wm) and (datetime.datetime.strptime(dkey(r['d']), '%Y%m%d') - datetime.datetime.strptime(wm, '%Y%m%d')).days > 3
+                late = bool(wm) and (datetime.datetime.strptime(dkey(u['d']), '%Y%m%d') - datetime.datetime.strptime(wm, '%Y%m%d')).days > 3
                 if old.get('n'): u['n'] = old['n']
                 elif late: u['n'] = f"{r['w']}. haftadan ertelenen maç"
                 if mid in Mi: continue  # sonucu elle (Instagram'dan) girilmiş
@@ -322,15 +332,15 @@ def main():
                             if st_:
                                 u['v'] = saha(st_); u['vt'] = TODAY.strftime('%d.%m %H:%M')
                                 if old.get('v') and old['v'] != u['v']:
-                                    rapor['uyari'].append(f"{cat} · {r['d']}: saha değişti: {old['v']} → {u['v']}")
+                                    rapor['uyari'].append(f"{cat} · {u['d']}: saha değişti: {old['v']} → {u['v']}")
                         except Exception as e:
-                            rapor['uyari'].append(f'{cat} · {r["d"]}: saha okunamadı ({e})')
+                            rapor['uyari'].append(f'{cat} · {u["d"]}: saha okunamadı ({e})')
                             if old.get('v') and old.get('d') == u['d']: u['v'] = old['v']; u['vt'] = old.get('vt', '')
                     new_up.append(u)
                     if when < TODAY - datetime.timedelta(hours=2):
-                        rapor['eksik'].append(f"{cat} · {r['d']} · {'Fenerbahçe – ' + opp if home else opp + ' – Fenerbahçe'}: oynandı ama TFF'de skor yok")
+                        rapor['eksik'].append(f"{cat} · {u['d']} · {'Fenerbahçe – ' + opp if home else opp + ' – Fenerbahçe'}: oynandı ama TFF'de skor yok")
                     if mid not in up_old:
-                        rapor['gelecek'].append(f"{cat} · {r['d']} {r['t']} · {'Fenerbahçe – ' + opp if home else opp + ' – Fenerbahçe'}")
+                        rapor['gelecek'].append(f"{cat} · {u['d']} {u['t']} · {'Fenerbahçe – ' + opp if home else opp + ' – Fenerbahçe'}")
                 continue
             # oynanmış maç
             cur = Mi.get(mid)

@@ -908,10 +908,10 @@ async function fotoYolla(n,btn){const f=document.getElementById('fgIn').files[0]
   try{const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});const im=await loadImg(url);if(!im)throw 0;
     const s=Math.min(1,900/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
     const data=cv.toDataURL('image/jpeg',.85);
-    if(!ROUTED){await new Promise(r=>setTimeout(r,600))}else{const r=await fetch('/api/foto-oneri',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({oyuncu:n,foto:data,izin:true})});const j=await r.json().catch(()=>({}));if(!j.ok)throw 0;
+    if(!ROUTED){await new Promise(r=>setTimeout(r,600))}else{const r=await fetch('/api/foto-oneri',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({oyuncu:n,foto:data,izin:true})});const j=await r.json().catch(()=>({}));if(!j.ok)throw j.hata||0;
       fetch('/api/bildir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tur:'Fotoğraf önerisi',konu:n,mesaj:`Yeni fotoğraf önerisi · ${n} · kayıt no ${j.id}`,sayfa:location.href})}).catch(()=>{})}
     panel.querySelector('.pb').innerHTML=`<section class="card rp rpok"><span class="rpck" aria-hidden="true">✓</span><h2>Teşekkürler!</h2><p class="note" style="margin:0">Fotoğraf bize ulaştı. Onaylanınca ${esc(n)} sayfasında görünecek.${ROUTED?'':' <b>(Test sürümü: gerçek gönderim yapılmadı.)</b>'}</p></section>`}
-  catch(e){btn.disabled=false;st.className='rpst err';st.textContent='Gönderilemedi, tekrar dener misin?'}}
+  catch(e){btn.disabled=false;st.className='rpst err';st.textContent=e==='cok'?'Bugünlük fotoğraf sınırı doldu, yarın tekrar dene.':'Gönderilemedi, tekrar dener misin?'}}
 /* 14: kaydırma oku */
 function scrollHints(){['cats','tabs'].forEach(id=>{const el=document.getElementById(id);if(!el)return;let w=el.parentElement;if(!w.classList.contains('swrap')){w=document.createElement('div');w.className='swrap';el.parentNode.insertBefore(w,el);w.appendChild(el);
     w.insertAdjacentHTML('beforeend','<button class="sarr l" aria-label="Sola kaydır" tabindex="-1">‹</button><button class="sarr r" aria-label="Sağa kaydır" tabindex="-1">›</button>');

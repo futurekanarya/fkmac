@@ -507,7 +507,7 @@ function detaySekme(u) {
   const [g, a, yl] = u.d.split('.');
   const KANAL = ['FB TV', 'YouTube', 'beIN', 'TFF TV'];
   const secK = y && y[0] ? y[0].split(/\s*·\s*/).filter(Boolean) : [];
-  $('#ic').innerHTML = `<div class="kart"><div class="gr2"><div><label class="al">Tarih</label><input class="gr" type="date" id="dt" value="${yl}-${a}-${g}"></div><div><label class="al">Saat</label><input class="gr" type="time" id="sa" value="${esc(u.t || '')}"></div></div>
+  $('#ic').innerHTML = `<div class="kart"><div class="gr2"><div><label class="al">Tarih</label><input class="gr" type="date" id="dt" value="${yl}-${a}-${g}"></div><div><label class="al">Saat</label><input class="gr" type="time" id="sa" value="${esc(u.t || '')}"></div></div>${u.el ? `<p class="not">Elle değiştirdin, TFF güncellemesi dokunmaz. TFF'de: ${esc([u.el.d, u.el.t].filter(Boolean).join(' ') || 'boş')}</p>` : ''}
     <label class="al">Yayın (birden çok seçebilirsin)</label><div class="diz" id="kn" style="flex-wrap:wrap">${[...new Set([...KANAL, ...secK])].map((k) => `<button type="button" data-kn="${esc(k)}"${secK.includes(k) ? ' class="on"' : ''}>${esc(k)}</button>`).join('')}</div>
     <input class="gr" id="kn2" placeholder="Başka kanal (isteğe bağlı)">
     <label class="al">Yayın linki (varsa)</label><input class="gr" id="ln" inputmode="url" placeholder="https://…" value="${esc(y && y[1] || '')}">
@@ -522,8 +522,9 @@ function detaySekme(u) {
     const link = $('#ln').value.trim();
     if (link && !/^https:\/\/\S+$/.test(link)) return tost('Link https:// ile başlamalı');
     const q = { tur: 'detay', id: u.id, kanal, link };
-    if (D2) q.d = `${D2}.${M2}.${Y4}`;
-    q.t = $('#sa').value || '';
+    // yalnızca değişen alan gider: gönderilen gün/saat 'elle girildi' sayılır, TFF güncellemesi onu ezmez
+    if (D2 && `${D2}.${M2}.${Y4}` !== u.d) q.d = `${D2}.${M2}.${Y4}`;
+    if ($('#sa').value !== (u.t || '')) q.t = $('#sa').value;
     const b = $('#dkay'); b.disabled = true; b.textContent = 'Gönderiliyor…';
     const j = await api('istek', q).catch(() => ({ ok: false }));
     b.disabled = false; b.textContent = 'Kaydet';

@@ -17,8 +17,9 @@ except Exception:
 adfix = lambda n: ' '.join(YABANCI.get(w, w) for w in n.split()) if n else n
 
 def yukle(src, ad):
-    m = re.search(r'const ' + ad + r'=(.*?);\n(?:const |$)', src + '\nconst ', re.S)
-    return json.loads(m.group(1)) if m else None
+    """Dosyayı tarayıcı gibi çalıştırıp içindeki ad sabitini verir (uyl.js JSON değil, düz JavaScript). Okunamazsa None."""
+    r = subprocess.run(['node', '-'], input=f'{src}\nprocess.stdout.write(JSON.stringify({ad}))', capture_output=True, text=True)
+    return json.loads(r.stdout) if r.returncode == 0 and r.stdout else None
 
 def eski(path):
     r = subprocess.run(['git', 'show', 'HEAD:' + path], cwd=ROOT, capture_output=True)
@@ -61,7 +62,10 @@ def main():
         Y, E = yukle(yeni_src, 'DATA'), yukle(eski_src, 'DATA')
         YU = yukle(yeni_src, 'UP')
     except Exception as e:
-        Y = E = None; neden.append(f'data.js okunamadı ({e})')
+        Y = E = YU = None; neden.append(f'data.js okunamadı ({e})')
+    # karşılaştırma yapılamıyorsa asla 'güvenli' denmez
+    if not Y or not E: neden.append('data.js karşılaştırılamadı: maç verisi (DATA) bulunamadı')
+    if YU is None: neden.append('data.js denetlenemedi: gelecek maç listesi (UP) bulunamadı')
     if Y and E:
         Ym = {m['id']: m for m in Y['M']}
         for m in E['M']:
@@ -85,7 +89,8 @@ def main():
     # UEFA: bitmiş maç skoru değişmesin
     try:
         uy, ue = yukle(open(os.path.join(ROOT, 'uyl.js'), encoding='utf-8').read(), 'UYL'), yukle(eski('uyl.js'), 'UYL')
-        if uy and ue:
+        if not uy or not ue: neden.append('uyl.js karşılaştırılamadı: UEFA verisi bulunamadı')
+        else:
             Ui = {m['id']: m for m in uy['M']}
             for m in ue['M']:
                 n = Ui.get(m['id'])

@@ -4,8 +4,16 @@
 // GET  /api/foto-oneri/ID?anahtar=YONETICI_ANAHTAR         → fotoğrafın kendisi
 // Onaylanan fotoğrafı siteye FutureKanarya (Claude ile) elle ekler; bu uç hiçbir şeyi otomatik yayınlamaz.
 const MAX = 600 * 1024;
+const GUNLUK = 25; // bütün oyuncular için günlük üst sınır: form veritabanını dolduramasın
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const sema = (db) => db.prepare(`CREATE TABLE IF NOT EXISTS foto_oneri (id INTEGER PRIMARY KEY AUTOINCREMENT, oyuncu TEXT NOT NULL, tip TEXT NOT NULL, veri BLOB NOT NULL, zaman INTEGER NOT NULL, durum TEXT NOT NULL DEFAULT 'bekliyor')`).run();
+
+// Ad sitedeki bir oyuncunun adı mı? (paylas.json: oyuncu sayfası olan herkes)
+async function oyuncumuz(req, env, ad) {
+  const r = await env.ASSETS.fetch(new URL("/paylas.json", req.url));
+  const p = (await r.json()).p || {};
+  return Object.values(p).some((x) => x.j?.[0]?.mainEntity?.name === ad);
+}
 
 export async function onRequest({ request, env, params }) {
   const db = env.DB;
@@ -23,9 +31,10 @@ export async function onRequest({ request, env, params }) {
     if (!oyuncu || !m || d.izin !== true) return json({ ok: false, hata: "eksik" }, 400);
     const bin = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
     if (bin.length > MAX) return json({ ok: false, hata: "buyuk" }, 413);
-    // aynı oyuncu için günde en çok 5 öneri
-    const say = await db.prepare(`SELECT COUNT(*) n FROM foto_oneri WHERE oyuncu=? AND zaman>?`).bind(oyuncu, Date.now() - 864e5).first();
-    if (say && say.n >= 5) return json({ ok: false, hata: "cok" }, 429);
+    if (!(await oyuncumuz(request, env, oyuncu))) return json({ ok: false, hata: "oyuncu" }, 400);
+    // günde aynı oyuncu için en çok 5, toplam en çok GUNLUK öneri
+    const say = await db.prepare(`SELECT COUNT(*) n, SUM(oyuncu=?) o FROM foto_oneri WHERE zaman>?`).bind(oyuncu, Date.now() - 864e5).first();
+    if (say && (say.o >= 5 || say.n >= GUNLUK)) return json({ ok: false, hata: "cok" }, 429);
     const r = await db.prepare(`INSERT INTO foto_oneri (oyuncu,tip,veri,zaman) VALUES (?,?,?,?)`).bind(oyuncu, m[1], bin, Date.now()).run();
     return json({ ok: true, id: r.meta.last_row_id });
   }
