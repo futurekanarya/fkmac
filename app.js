@@ -1,6 +1,10 @@
 /*FKDIL*/if(window.FKDIL===undefined){try{window.FKDIL=localStorage.getItem('fk_dil')||'tr'}catch(e){window.FKDIL='tr'}}if(!window.FKCEVIRI&&['en'].includes(window.FKDIL)){const s=document.createElement('script');s.src='app.'+window.FKDIL+'.js'+((document.currentScript&&document.currentScript.src.match(/\?v=\w+/))||[''])[0];document.head.append(s)}else
 {/* iPhone'da ana ekrandan açılan uygulama: iOS sayfayı görünen alandan durum çubuğu kadar uzun sayıyor, kaydırınca üst başlıkla alt menü yerinden oynuyordu.
    Bu yüzden yalnızca orada sayfanın kendisi değil, görünen alan boyundaki body kayar; aşağıdaki kaydırma komutları ona yönlenir. */
+/* Hareket denemesi (27 Aralık, geçici): 8 hareket değişikliği tek tek eski hâline alınabilir; seçim yalnızca o telefonda (fk_har), panel hareket.js'te ve yalnızca test sitesinde. */
+try{for(const n of(localStorage.getItem('fk_har')||'').split(','))if(n)document.documentElement.classList.add('he'+n)}catch(e){}
+const HE=n=>document.documentElement.classList.contains('he'+n);
+if(/^tema-deneme\.|^127\.0\.0\.1$/.test(location.hostname)){const h=document.createElement('script');h.src='/hareket.js';document.head.append(h)}
 const KAB=navigator.standalone===true&&/iPhone/.test(navigator.userAgent)?document.body:null;
 if(KAB){const H=document.documentElement,yaz=()=>!!document.activeElement?.matches('input,textarea,select'),dis=scrollTo.bind(window),kay=n=>(x,y)=>typeof x==='object'?KAB[n](x):KAB[n](x||0,y||0);
   const boy=()=>{if(!yaz())H.style.setProperty('--kab',innerHeight+'px')},don=()=>{if(!yaz()&&(visualViewport?.scale||1)<1.01)dis(0,0)};
@@ -324,7 +328,7 @@ function report(ctx){
     }catch(err){sb.disabled=false;sb.textContent='Tekrar dene';msg.className='rpst err';msg.innerHTML=`Gönderilemedi. <a class="lnk" href="mailto:${MAILTO}?subject=${encodeURIComponent('FK Maç Merkezi · '+data.tur)}&body=${encodeURIComponent(mesaj+'\n\nSayfa: '+location.href)}">E-posta ile gönder</a>`}
   }
 }
-function render(){if(document.startViewTransition&&!render.noVT&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&render.ready){const vt=document.startViewTransition(()=>_render());vt.ready.catch(()=>{});vt.finished.catch(()=>{});vt.updateCallbackDone.catch(()=>{});return vt}_render()}
+function render(){if(HE(1)&&document.startViewTransition&&!render.noVT&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&render.ready){const vt=document.startViewTransition(()=>_render());vt.ready.catch(()=>{});vt.finished.catch(()=>{});vt.updateCallbackDone.catch(()=>{});return vt}_render()}
 
 /* ===== Takip: oyuncu / takım / lig (bu cihazda saklanır) ===== */
 const FKEY='fk_takip_v1';
@@ -399,7 +403,7 @@ function tekrarlar(){if(typeof TEK==='undefined')return'';const L=[];
 addEventListener('scroll',()=>{const h=document.querySelector('.hfc');if(h)h.classList.toggle('stuck',h.getBoundingClientRect().top<=parseFloat(getComputedStyle(h).top)+1)},{passive:true});
 document.addEventListener('click',e=>{const f=e.target.closest('[data-hf]');if(f){if(f.closest('#alt'))return altK?altKc(0):altGit(f.dataset.hf);HF=f.dataset.hf;const x=document.getElementById('hfx');if(x)x.dataset.f=HF;document.querySelectorAll('[data-hf]').forEach(b=>{const on=b.dataset.hf===HF;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});return}
   const rt=e.target.closest('[data-rtg]');if(rt){ROPEN=!ROPEN;rt.setAttribute('aria-expanded',ROPEN);const sp=rt.closest('section').querySelector('.rsp');sp.hidden=!ROPEN;if(ROPEN&&sp.animate)sp.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});return}
-  const s=e.target.closest('[data-ssa]');if(s){SSA=!SSA;s.setAttribute('aria-expanded',SSA);const p=s.closest('.ssr').querySelector('.ssp');p.hidden=!SSA;if(SSA&&p.animate)p.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'})}});
+  const s=e.target.closest('[data-ssa]');if(s){SSA=!SSA;s.setAttribute('aria-expanded',SSA);const p=s.closest('.ssr').querySelector('.ssp');if(!SSA&&!HE(7)&&!RM()&&p.animate){p.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-6px)'}],{duration:140,easing:'cubic-bezier(.23,1,.32,1)'}).onfinish=()=>{if(!SSA)p.hidden=true};return}p.getAnimations?.().forEach(a=>a.cancel());p.hidden=!SSA;if(SSA&&p.animate)p.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'})}});
 
 /* ===== Hesap: sadece Google ile giriş. Google'dan e-posta/ad/fotoğraf saklanmaz; profil fotoğrafını kullanıcı kendisi yükler. ===== */
 const GCID='1097890867763-78n1u5369ebec9u1b543g4pq75jptet4.apps.googleusercontent.com';
@@ -1133,13 +1137,16 @@ function turGoster(){altKc(0);const s=TL[TI];if(!s)return turKapat();if(TYENI&&!
   gor();if(TYENI)[200,600,1200].forEach(t=>setTimeout(gor,t));
   turYer();addEventListener('resize',turYer);addEventListener('scroll',turYer,{passive:true});
   box.querySelector('[data-tur="ileri"],[data-tur="bitir"]')?.focus({preventScroll:true})}
-function turYer(){const s=TL[TI];if(!s)return;const sp=document.querySelector('#tur .tsp'),box=document.querySelector('#tur .tbx');if(!sp||!box)return;
+function turKoy(){const s=TL[TI];if(!s)return;const sp=document.querySelector('#tur .tsp'),box=document.querySelector('#tur .tbx');if(!sp||!box)return;
   const el=turSel(s);
   if(!el){sp.style.cssText='left:50%;top:50%;width:0;height:0';box.style.cssText='left:50%;top:50%;transform:translate(-50%,-50%)';box.classList.add('mid');return}
   box.classList.remove('mid');const r=el.getBoundingClientRect(),p=6;sp.style.cssText=`left:${r.left-p}px;top:${r.top-p}px;width:${r.width+2*p}px;height:${r.height+2*p}px`;
   const bw=Math.min(340,innerWidth-24),bh=box.offsetHeight,lx=Math.min(Math.max(12,r.left+r.width/2-bw/2),innerWidth-bw-12);
   let ty=r.bottom+p+12;if(ty+bh>innerHeight-12){ty=r.top-p-12-bh;if(ty<12)ty=innerHeight-bh-12}
   box.style.cssText=`left:${lx}px;top:${ty}px;width:${bw}px`}
+let turSon=null;
+function turYer(){const E=['.tsp','.tbx'].map(x=>document.querySelector('#tur '+x)),ayni=turSon===TL[TI];turSon=TL[TI]||null;if(HE(8)||RM()||ayni||!E[0]||!E[0].animate)return turKoy();
+  const O=E.map(e=>e.getBoundingClientRect());turKoy();E.forEach((e,i)=>{const o=O[i],y=e.getBoundingClientRect();if(!o.width||!y.width)return;const k=[{translate:`${o.left-y.left}px ${o.top-y.top}px`},{translate:'0px 0px'}];if(!i){k[0].scale=`${o.width/y.width} ${o.height/y.height}`;k[1].scale='1 1'}e.animate(k,{duration:240,easing:'cubic-bezier(.23,1,.32,1)'})})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tur]');if(!b){if(e.target.closest('[data-turac]')){e.preventDefault();lsS('fk_tur','');return turAc(1)}if(e.target.id==='tur'||e.target.classList?.contains('tsp'))return;return}
   const a=b.dataset.tur;if(a==='ileri'){TI++;turGoster()}else if(a==='geri'){TI=Math.max(0,TI-1);turGoster()}else if(a==='a2hs'){turKapat();a2hsSheet()}else if(a==='bil'){turKapat();bilAc()}else turKapat()},true);
 document.addEventListener('keydown',e=>{if(TI<0)return;if(e.key==='Escape'){e.preventDefault();turKapat()}else if(e.key==='ArrowRight'){TI++;turGoster()}else if(e.key==='ArrowLeft'&&TI>0){TI--;turGoster()}});
@@ -1162,7 +1169,7 @@ function yeniAc(){try{localStorage.setItem('fk_yeni',YSUR)}catch(e){}
 function yeniGoster(d){let ys=null;try{ys=localStorage.getItem('fk_yeni')}catch(e){return}if(ys===YSUR)return;setTimeout(()=>{if(document.querySelector('dialog[open]')||document.getElementById('tur'))return;yeniAc()},d||700)}
 /* Hareket: sekme işareti, kayma yönü, büyüyen maç kartı, sayı sayacı, canlı skor, yükleme iskeleti. Hareketi azalt açıksa hepsi kapalı. */
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches,HT=document.documentElement;
-function giris(el,d){if(!el||RM()||!el.animate)return;el.animate([{opacity:0,transform:`translateX(${d*22}px)`},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'})}
+function giris(el,d){if(!el||RM()||!el.animate)return;if(!HE(4))return void el.animate([{opacity:.6,transform:`translateX(${d*10}px)`},{opacity:1,transform:'none'}],{duration:200,easing:'cubic-bezier(.23,1,.32,1)'});el.animate([{opacity:0,transform:`translateX(${d*22}px)`},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'})}
 function yonRender(d,k){render.noVT=1;try{render()}finally{render.noVT=0}giris(k==='hafta'?document.querySelector('.hwk'):document.getElementById('view'),d)}
 function sayfaYon(d){if(RM())return;render.noVT=1;requestAnimationFrame(()=>{render.noVT=0;giris(document.getElementById('view'),d)})}
 const kartAc=()=>sayfaYon(1);
@@ -1173,11 +1180,11 @@ function tabBar(){const T=document.getElementById('tabs');if(!T)return;const on=
   const x=on.offsetLeft,w=on.offsetWidth;if(tbX!=null&&!RM()&&(tbX!==x||tbW!==w)){b.style.transition='none';b.style.transform=`translateX(${tbX}px)`;b.style.width=tbW+'px';void b.offsetWidth;b.style.transition=''}
   b.style.transform=`translateX(${x}px)`;b.style.width=w+'px';tbX=x;tbW=w}
 {const T=document.getElementById('tabs');if(T){new MutationObserver(m=>{if(m.some(r=>[...r.addedNodes].some(n=>n.classList&&n.classList.contains('tab'))))tabBar()}).observe(T,{childList:true});tabBar();addEventListener('resize',tabBar)}}
-function segPill(sg){const on=sg.querySelector('.on');if(!on||!on.offsetWidth)return;sg.style.setProperty('--px',on.offsetLeft+'px');sg.style.setProperty('--pw',on.offsetWidth+'px');sg.classList.add('hz')}
+function segPill(sg){const on=sg.querySelector('.on');if(!on||!on.offsetWidth)return;sg.style.setProperty('--px',on.offsetLeft+'px');sg.style.setProperty('--pw',on.offsetWidth+'px');sg.style.setProperty('--pr',sg.clientWidth-on.offsetLeft-on.offsetWidth+'px');sg.classList.add('hz')}
 const sayIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;sayIO.unobserve(e.target);const el=e.target,son=+el.dataset.say,t0=performance.now(),D=Math.min(900,350+son*12);
   const f=t=>{const p=Math.min(1,(t-t0)/D),v=Math.round(son*(1-Math.pow(1-p,3)));el.textContent=String(v);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}),{threshold:.4}):null;
 function hareketKur(kok){if(!kok)return;kok.querySelectorAll('.pseg').forEach(segPill);
-  if(!RM()&&sayIO)kok.querySelectorAll('.big b:not([data-say])').forEach(b=>{const t=b.textContent.trim();if(!/^\d{1,5}$/.test(t)||t==='0')return;b.dataset.say=t;b.textContent='0';sayIO.observe(b)});
+  if(HE(3)&&!RM()&&sayIO)kok.querySelectorAll('.big b:not([data-say])').forEach(b=>{const t=b.textContent.trim();if(!/^\d{1,5}$/.test(t)||t==='0')return;b.dataset.say=t;b.textContent='0';sayIO.observe(b)});
   kok.querySelectorAll('[data-lv]').forEach(el=>{const k='fk_lv_'+el.dataset.lv,v=el.textContent.trim();let o=null;try{o=sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){}if(o&&o!==v&&!RM()){el.classList.remove('lvflip');void el.offsetWidth;el.classList.add('lvflip')}})}
 ['view','panel'].forEach(id=>{const k=document.getElementById(id);if(!k)return;new MutationObserver(()=>hareketKur(k)).observe(k,{childList:true});hareketKur(k)});
 document.addEventListener('click',e=>{const b=e.target.closest('.pseg [data-pt]');if(b)requestAnimationFrame(()=>segPill(b.closest('.pseg')))});
@@ -1462,7 +1469,7 @@ document.addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-catinfo]')){e.preventDefault();return catInfo()}
   if(t.closest('[data-pshare]'))return shareURL(pageURL(),(pg&&pg.n||'')+' · FK Maç Merkezi');
   if(t.closest('[data-mlink]'))return shareURL(pageURL(),document.title);
-  {const sb=t.closest('[data-shr]'),om=document.querySelector('.shm:not([hidden])');if(sb){const mm=sb.nextElementSibling,op=mm.hidden;mm.hidden=!op;sb.setAttribute('aria-expanded',op);if(op&&mm.animate)mm.animate([{opacity:0,transform:'translateY(-4px) scale(.97)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'});return}if(om){om.hidden=true;om.previousElementSibling.setAttribute('aria-expanded','false')}}
+  {const sb=t.closest('[data-shr]'),om=document.querySelector('.shm:not([hidden])');if(sb){const mm=sb.nextElementSibling,op=mm.hidden;mm.hidden=!op;sb.setAttribute('aria-expanded',op);if(op&&mm.animate)mm.animate([{opacity:0,transform:HE(7)?'translateY(-4px) scale(.97)':'scale(.92)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'});return}if(om){om.hidden=true;om.previousElementSibling.setAttribute('aria-expanded','false')}}
   const gv=t.closest('[data-gorsel]');if(gv)return gorsel(gv.dataset.gorsel);
   const fg=t.closest('[data-fgon]');if(fg)return fotoGonder(fg.dataset.fgon);
   const fs=t.closest('[data-fgsend]');if(fs)return fotoYolla(fs.dataset.fgsend,fs);

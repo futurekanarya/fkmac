@@ -985,3 +985,14 @@ html.kab body:has(input:focus,textarea:focus,select:focus){overscroll-behavior-y
 .kpx{background:#202860}.yph>.kpx{background:#0a1356}
 @media(hover:hover){.kpx:hover{background:#363d70}}
 @media(min-width:400px) and (max-width:520px){.yph .yhd h3{padding:0 40px}}
+/* ===== Hareket (27 Aralık). html.heN = N numaralı değişiklik bu telefonda eski hâlinde ===== */
+@media(prefers-reduced-motion:no-preference){
+ html:not(.he2) .fx .row{width:calc(100% + var(--h)*var(--r));animation-name:fxt}
+ html:not(.he5) :is(.hs,.hfkart,.oyks,.btn.wide,.row,.zrs):active:not(:disabled){scale:.985}
+ html:not(.he5) :is(.btn,.rc,.pc):active{transform:none}
+ html:not(.he6) dialog.sheet:not([open]),html:not(.he6) dialog.sheet:not([open])::backdrop{transition-duration:.14s}
+ html:not(.he8) .pseg.hz::before{inset:0;width:auto;clip-path:inset(4px var(--pr) 4px var(--px) round 999px);transition:clip-path .28s cubic-bezier(.3,.9,.3,1)}
+ html:not(.he8) #tur :is(.tsp,.tbx){transition:none;transform-origin:0 0}
+}
+@keyframes fxt{to{transform:translate3d(calc(var(--h)*var(--r)*-1),0,0)}}
+html:not(.he7) .shm{transform-origin:100% 0}
