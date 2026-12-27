@@ -9,6 +9,7 @@ Görseller yalnızca içerikleri değişince yeniden çizilir (otomasyon/og.json
 Oyuncu kartında değişen istatistik yok (ad, fotoğraf, kategori, mevki); istatistikler yalnızca açıklama metninde.
 Kullanım: python3 otomasyon/sayfalar.py
 """
+import urllib.parse
 import hashlib, json, os, re, subprocess, sys, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -70,6 +71,7 @@ def esle(V):
         if not g.get('pid'): continue
         p = get(g['pid']); p['g'] += 1; p['cats'].add(g['c'])
         if g['m'] not in kadro and g['m'] not in p['ms']: p['ms'].add(g['m']); p['mp'] += 1
+    for p in P.values(): p['lig'] = set(p['cats'])
     # UEFA Gençlik Ligi (yalnızca sayılar; sayfa kümesini değiştirmez)
     for m in U['M']:
         red = {c[1]: min(90, mn(c[0])) for c in m['c'] if c[2] != 'sarı'}
@@ -224,12 +226,35 @@ def iso(d, t=None):
     return s
 
 
-def mac_j(mid, ev, dep, c, d, t, aciklama, resim):
-    """schema.org SportsEvent: Google ve yapay zekâ maçı doğru tanısın (saha yazılmaz)."""
+def gol_yaz(goller):
+    """[(ad, dakika, kendi kalesine mi)] -> "Kök 9', Ketenci 8' (kendi kalesine), Özdemir (2)". Dakikası bilinmeyenler oyuncu başına toplanır."""
+    out, sayi, yer = [], {}, {}
+    for ad, dk, kk in goller:
+        kisa = ad if ad == 'Rakip oyuncu' else ad.split()[-1]
+        ek = ' (kendi kalesine)' if kk else ''
+        if dk: out.append(f"{kisa} {dk}'{ek}"); continue
+        a = (ad, bool(kk)); sayi[a] = sayi.get(a, 0) + 1
+        if a not in yer: yer[a] = len(out); out.append('')
+        out[yer[a]] = kisa + (f' ({sayi[a]})' if sayi[a] > 1 else '') + ek
+    return ', '.join(out)
+
+
+def yol_j(kat, son):
+    """Google sonucunda adres yerine görünen sayfa yolu: FK Maç Merkezi › U17 › …"""
+    L = [('FK Maç Merkezi', f'{SITE}/')] + ([(kat, f'{SITE}/{kat.lower()}/')] if kat else [])
+    return {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement':
+            [{'@type': 'ListItem', 'position': n + 1, 'name': a, 'item': u} for n, (a, u) in enumerate(L)]
+            + [{'@type': 'ListItem', 'position': len(L) + 1, 'name': son}]}
+
+
+def mac_j(mid, ev, dep, c, d, t, aciklama, resim, skor=None, saha=None):
+    """schema.org SportsEvent + sayfa yolu. Saha yalnızca oynanmış lig maçında verilir: gelecek maçınki değişebilir."""
     tk = lambda ad: {'@type': 'SportsTeam', 'name': f'{ad} {c}'}
-    return {'@context': 'https://schema.org', '@type': 'SportsEvent', 'name': f'{ev} - {dep} · {c}', 'sport': 'Soccer',
-            'startDate': iso(d, t), 'homeTeam': tk(ev), 'awayTeam': tk(dep), 'url': f'{SITE}/mac/{mid}/',
-            'image': SITE + resim, 'description': aciklama, 'inLanguage': 'tr'}
+    j = {'@context': 'https://schema.org', '@type': 'SportsEvent', 'name': f'{ev} - {dep} · {c}', 'sport': 'Soccer',
+         'startDate': iso(d, t), 'homeTeam': tk(ev), 'awayTeam': tk(dep), 'url': f'{SITE}/mac/{mid}/',
+         'image': SITE + resim, 'description': aciklama, 'inLanguage': 'tr'}
+    if saha: j['location'] = {'@type': 'Place', 'name': saha}
+    return [j, yol_j(c, f"{ev} {skor or '-'} {dep}")]
 
 
 def main():
@@ -265,9 +290,11 @@ def main():
             t=f"{n} · {' · '.join(kats)} | FK Maç Merkezi",
             d=f"{bilgi}. 2026-27: {', '.join(parca)}. Fenerbahçe altyapısı maçları, dakikaları ve golleri.",
             i=f"/img/og/p/{sl}.jpg?v={oz}")
-        meta['p'][sl]['j'] = {'@context': 'https://schema.org', '@type': 'ProfilePage', 'url': f'{SITE}/oyuncu/{sl}/', 'inLanguage': 'tr',
-            'mainEntity': {'@type': 'Person', 'name': n, 'url': f'{SITE}/oyuncu/{sl}/', 'image': SITE + meta['p'][sl]['i'],
-                           'memberOf': [{'@type': 'SportsTeam', 'name': f'Fenerbahçe {k}'} for k in kats]}}
+        resim = '/photos/' + urllib.parse.quote(os.path.basename(foto)) if foto else meta['p'][sl]['i']
+        meta['p'][sl]['j'] = [{'@context': 'https://schema.org', '@type': 'ProfilePage', 'url': f'{SITE}/oyuncu/{sl}/', 'inLanguage': 'tr',
+            'mainEntity': {'@type': 'Person', 'name': n, 'url': f'{SITE}/oyuncu/{sl}/', 'image': SITE + resim,
+                           'memberOf': [{'@type': 'SportsTeam', 'name': f'Fenerbahçe {k}'} for k in kats]}},
+            yol_j(max(p['lig']) if p['lig'] else None, n)]
         ld = [iso(Mtar[x]) for x in p['ms'] if x in Mtar]
         if ld: lm[f'/oyuncu/{sl}/'] = max(ld)
         isler.append(('p', sl, oz, lambda C, p=p, foto=foto, sl=sl: oyuncu_karti(C, p, foto, os.path.join(OGDIR, 'p', sl + '.jpg'))))
@@ -276,9 +303,9 @@ def main():
     for m in D['M']:
         ev, dep = ('Fenerbahçe', m['o']) if m['h'] else (m['o'], 'Fenerbahçe')
         skor = f"{m['fb']} - {m['op']}" if m['h'] else f"{m['op']} - {m['fb']}"
-        gol = [g for g in D['G'] if g['m'] == m['id'] and g.get('fb') and not g.get('own') and (g.get('pid') or g.get('p'))]
+        gol = [g for g in D['G'] if g['m'] == m['id'] and g.get('fb') and (g.get('pid') or g.get('p'))]
         gol.sort(key=lambda g: g.get('n') or mn(g.get('mi')))
-        golt = ', '.join(f"{(g.get('pid') or g['p']).split()[-1]} {g.get('mi')}'" for g in gol) if gol else ''
+        golt = gol_yaz([(g.get('pid') or g['p'], g.get('mi'), g.get('own')) for g in gol])
         k = dict(ust=f"{LIG.get(m['c'], m['c'])} · {HF(m)}{m['d']}", ev=ev, dep=dep, skor=skor,
                  alt=('Gol: ' + golt) if golt else '')
         oz = hashlib.md5(json.dumps([CIZIM, k]).encode()).hexdigest()[:10]
@@ -286,7 +313,7 @@ def main():
             t=f"{ev} {skor} {dep} · {m['c']} | FK Maç Merkezi",
             d=f"{LIG.get(m['c'], m['c'])}, {HF(m)}{m['d']}." + (f" Fenerbahçe golleri: {golt}." if golt else '') + " Kadro, dakikalar, kartlar ve oyuncu değişiklikleri.",
             i=f"/img/og/m/{m['id']}.jpg?v={oz}")
-        x = meta['m'][m['id']]; x['j'] = mac_j(m['id'], ev, dep, m['c'], m['d'], m.get('t'), f"Sonuç: {ev} {skor} {dep}. " + x['d'], x['i'])
+        x = meta['m'][m['id']]; x['j'] = mac_j(m['id'], ev, dep, m['c'], m['d'], m.get('t'), f"Sonuç: {ev} {skor} {dep}. " + x['d'], x['i'], skor, m.get('v'))
         lm[f"/mac/{m['id']}/"] = iso(m['d'])
         isler.append(('m', m['id'], oz, lambda C, k=k, i=m['id']: mac_karti(C, k, LOGO, os.path.join(OGDIR, 'm', i + '.jpg'))))
 
@@ -302,7 +329,7 @@ def main():
             t=f"{ev} {skor} {dep} · UEFA Gençlik Ligi | FK Maç Merkezi",
             d=f"UEFA Gençlik Ligi, {HF(m)}{m['d']}." + (f" Fenerbahçe golleri: {golt}." if golt else '') + " Kadro, dakikalar, kartlar ve oyuncu değişiklikleri.",
             i=f"/img/og/m/{m['id']}.jpg?v={oz}")
-        x = meta['m'][m['id']]; x['j'] = mac_j(m['id'], ev, dep, 'U19', m['d'], m.get('t'), f"Sonuç: {ev} {skor} {dep}. " + x['d'], x['i'])
+        x = meta['m'][m['id']]; x['j'] = mac_j(m['id'], ev, dep, 'U19', m['d'], m.get('t'), f"Sonuç: {ev} {skor} {dep}. " + x['d'], x['i'], skor)
         lm[f"/mac/{m['id']}/"] = iso(m['d'])
         isler.append(('m', m['id'], oz, lambda C, k=k, i=m['id']: mac_karti(C, k, LOGO, os.path.join(OGDIR, 'm', i + '.jpg'))))
 
