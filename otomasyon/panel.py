@@ -197,10 +197,19 @@ def detay(q, oz):
     if not u:
         raise RuntimeError(f"maç bulunamadı: {q['id']}")
     eski_anahtar = f"{u['d']} {u['o']}"
-    if q.get('d'):
-        u['d'] = q['d']
-    if 't' in q and q['t'] is not None:
-        u['t'] = q['t']
+    # el: elle değiştirilen gün/saatin TFF'deki değeri. Durduğu sürece guncelle.py o alanı ezmez.
+    el = dict(u.get('el') or {})
+    for k in ('d', 't'):
+        v = q.get(k)
+        if v is None or (k == 'd' and not v) or v == u.get(k):
+            continue
+        el.setdefault(k, u.get(k, ''))
+        if el[k] == v:
+            del el[k]  # TFF'deki değere geri dönüldü
+        u[k] = v
+    u.pop('el', None)
+    if el:
+        u['el'] = el
     up.sort(key=lambda x: (x['d'][6:] + x['d'][3:5] + x['d'][:2], x.get('t') or ''))
     data_yaz(s, d, de, up, ue)
     YAY = js_nesne('yayin.js', 'YAY') or {}

@@ -165,7 +165,7 @@ function recent(c){
 }
 function difficulty(c){
   const L=UPS.filter(u=>u.c===c&&!u.uyl).slice(0,3);if(!L.length)return'';
-  return`<section class="card"><h2>Fikstür zorluğu <button class="lnk" data-t="maclar">Hepsi</button></h2><div>${L.map(u=>`<button class="zrs" data-opp="${esc(u.o)}">${tb(u.o,'mini')}<span><b>${esc(u.o)}</b><small>${day(u.d)} ${KT(u.d)}, ${u.h?'iç saha':'deplasman'}</small></span><span class="zrd">${level(c,u.o)}${pos(c,u.o)?`<small>Ligde ${pos(c,u.o)}.</small>`:''}</span></button>`).join('')}</div><p class="note">Zorluk rakibin TFF puan durumundaki sırasına göre.</p></section>`;
+  return`<section class="card"><h2>Fikstür zorluğu <button class="lnk" data-t="maclar">Hepsi</button></h2><div>${L.map(u=>`<button class="zrs" data-opp="${esc(u.o)}">${tb(u.o,'mini')}<span><b>${esc(u.o)}</b><small>${day(u.d)} ${KT(u.d)}, ${u.h?'iç saha':TRE('deplasman','away')}</small></span><span class="zrd">${level(c,u.o)}${pos(c,u.o)?`<small>Ligde ${pos(c,u.o)}.</small>`:''}</span></button>`).join('')}</div><p class="note">Zorluk rakibin TFF puan durumundaki sırasına göre.</p></section>`;
 }
 function seasonPlayers(c){
   const P=players(c,GC(c)).filter(p=>p.mp).sort((a,b)=>b.g-a.g||b.min-a.min).slice(0,10);
@@ -626,7 +626,7 @@ function playedHTML(kind,id){
   // değişiklik eşleşmeleri
   const sIn={},sOut={};S.forEach(s=>{if(s.pairs)s.pairs.forEach(([o,i])=>{sIn[i]={n:s.n,w:o};sOut[o]={n:s.n,w:i}});else{s.grp.i.forEach(i=>sIn[i]={n:s.n,g:s.grp.o});s.grp.o.forEach(o=>sOut[o]={n:s.n,g:s.grp.i})}});
   // başlık golcüleri
-  const kisaAd=n=>{const w=String(n).trim().split(/\s+/);return w.length<2?n:w.slice(0,-1).map(x=>x[0].toLocaleUpperCase('tr')+'.').join('')+' '+w[w.length-1]};
+  const kisaAd=n=>{if(n==='Rakip oyuncu')return n;const w=String(n).trim().split(/\s+/);return w.length<2?n:w.slice(0,-1).map(x=>x[0].toLocaleUpperCase('tr')+'.').join('')+' '+w[w.length-1]};
   const scl=fb=>{const k=[];G.filter(g=>g.fb===fb).forEach(g=>{const nm=g.p+(g.own?' (k.k.)':'');let e=k.find(x=>x.p===nm);if(!e)k.push(e={p:nm,d:kisaAd(g.p)+(g.own?' (k.k.)':''),t:[],c:0,a:[]});e.c++;if(g.mi)e.t.push(g.mi+"'"+(g.pen?' P':''));if(g.as&&!e.a.includes(g.as))e.a.push(g.as)});return k.map(e=>`<li title="${esc(e.p)}">${esc(e.d)}${e.t.length?` <span>${e.t.join(', ')}</span>`:e.c>1?` <span>×${e.c}</span>`:''}</li>`).join('')};
   const gL=scl(hm),gR=scl(!hm);
   // olay akışı
@@ -1032,10 +1032,10 @@ async function fotoYolla(n,btn){const f=document.getElementById('fgIn').files[0]
   try{const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});const im=await loadImg(url);if(!im)throw 0;
     const s=Math.min(1,900/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
     const data=cv.toDataURL('image/jpeg',.85);
-    if(!ROUTED){await new Promise(r=>setTimeout(r,600))}else{const r=await fetch('/api/foto-oneri',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({oyuncu:n,foto:data,izin:true})});const j=await r.json().catch(()=>({}));if(!j.ok)throw 0;
+    if(!ROUTED){await new Promise(r=>setTimeout(r,600))}else{const r=await fetch('/api/foto-oneri',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({oyuncu:n,foto:data,izin:true})});const j=await r.json().catch(()=>({}));if(!j.ok)throw j.hata||0;
       fetch('/api/bildir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tur:'Fotoğraf önerisi',konu:n,mesaj:`Yeni fotoğraf önerisi · ${n} · kayıt no ${j.id}`,sayfa:location.href})}).catch(()=>{})}
     panel.querySelector('.pb').innerHTML=`<section class="card rp rpok"><span class="rpck" aria-hidden="true">✓</span><h2>Teşekkürler!</h2><p class="note" style="margin:0">Fotoğraf bize ulaştı. Onaylanınca ${esc(n)} sayfasında görünecek.${ROUTED?'':' <b>(Test sürümü: gerçek gönderim yapılmadı.)</b>'}</p></section>`}
-  catch(e){btn.disabled=false;st.className='rpst err';st.textContent='Gönderilemedi, tekrar dener misin?'}}
+  catch(e){btn.disabled=false;st.className='rpst err';st.textContent=e==='cok'?'Bugünlük fotoğraf sınırı doldu, yarın tekrar dene.':'Gönderilemedi, tekrar dener misin?'}}
 /* 14: kaydırma oku */
 function scrollHints(){['cats','tabs'].forEach(id=>{const el=document.getElementById(id);if(!el)return;let w=el.parentElement;if(!w.classList.contains('swrap')){w=document.createElement('div');w.className='swrap';el.parentNode.insertBefore(w,el);w.appendChild(el);
     w.insertAdjacentHTML('beforeend','<button class="sarr l" aria-label="Sola kaydır" tabindex="-1">‹</button><button class="sarr r" aria-label="Sağa kaydır" tabindex="-1">›</button>');
