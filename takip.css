@@ -536,3 +536,7 @@ div.txr{border-bottom:0}
 .kres .mini{width:30px;height:30px;margin:0}.kres small{font-size:12px;font-weight:500;color:var(--mute);text-align:right}.kres .note{margin:0;padding:14px 12px}
 @media(max-width:520px){.kres button{grid-template-columns:30px minmax(0,1fr);gap:0 10px}.kres .mini{grid-row:1/3}.kres small{grid-column:2;text-align:left}}
 .kadd input{font-size:16px}
+
+/* maç olaylarında uzun ad ve asist ekrandan taşmaz, alt satıra iner */
+.txb .txsub,.txsub .in,.txsub .out{min-width:0;max-width:100%}.txb .txsub .txp{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:520px){.txb small.txsl{flex-wrap:wrap;gap:0 6px;white-space:normal;max-width:100%}.txb small.txsl>*{min-width:0}.txl .txb small.txsl{justify-content:flex-end}}
