@@ -727,3 +727,6 @@ window.FKSAHA = (el) => {
 };
 document.querySelectorAll("[data-saha]").forEach(window.FKSAHA);
 })();
+/* 404 sayfası: dil İngilizce seçiliyse */
+(()=>{let d='';try{d=localStorage.getItem('fk_dil')}catch(e){}const c=document.querySelector('main>.code');if(d!=='en'||!c)return;document.documentElement.lang='en';document.title='Page not found · FK Maç Merkezi';
+ c.textContent='OFFSIDE';const y=(s,t)=>{const e=document.querySelector('main>'+s);if(e)e.textContent=t};y('h1','This page is offside');y('p',"The page may have moved or never existed. Go back to the home page or pick a team.");y('.home','Back to home');document.querySelector('main>nav')?.setAttribute('aria-label','Age groups')})();
