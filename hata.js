@@ -1,5 +1,7 @@
 // Sayfa açılmazsa ziyaretçiye kısa bir açıklama ve Yenile düğmesi gösterir; teknik satırlar kapalı durur (teşhis için).
-(function(){var L=[],kutu=null,EN=false;try{EN=localStorage.getItem('fk_dil')==='en'}catch(e){}if(EN)document.documentElement.classList.add('ing');
+(function(){var L=[],kutu=null,EN=false;try{EN=localStorage.getItem('fk_dil')==='en'}catch(e){}if(EN){document.documentElement.classList.add('ing');
+ // İngilizce sürüm, Türkçesi inip çalışmadan istenir
+ document.addEventListener('readystatechange',function(){var s=document.querySelector('script[src*="app.js?"]'),l;if(!s||document.querySelector('link[data-en]'))return;l=document.createElement('link');l.rel='preload';l.as='script';l.dataset.en='1';l.href=s.src.replace('app.js?','app.en.js?');document.head.appendChild(l);});}
 function kay(m){L.push(String(m).slice(0,300));}
 function acildi(){var v=document.getElementById('view');return v&&v.children.length&&!v.querySelector('.isk');}
 function el(t,s,y){var e=document.createElement(t);e.style.cssText=s;if(y)e.textContent=y;return e;}
