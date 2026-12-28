@@ -6,9 +6,9 @@ with (window.FKD || {}) (() => {
   if (!/^tema-deneme\.|^127\.0\.0\.1$/.test(location.hostname)) return;
   const APP = typeof render === 'function' && !!document.getElementById('view');
   const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
-  const H = document.documentElement, TEL = matchMedia('(max-width:760px)').matches, PC = !TEL, KEY = PC ? 'fk_den2' : 'fk_den'; /* bilgisayarda ikinci tur */
-  /* bilgisayarda seçildi (28 Aralık): hep açık, panelde sorulmaz */
-  const KAB = new Set(PC ? 'unslop-2 hallmark-1 unslop-3 taste-2 hallmark-6 hallmark-7 uupm-5 hallmark-2 fd-1 unslop-4 taste-3 unslop-5 hallmark-3 uupm-8 unslop-8 fd-5 hallmark-5 taste-10 uupm-9 uupm-7 fd-3 fd-7 taste-7 uupm-4 taste-9 unslop-9 unslop-10 uupm-3 uupm-1 uupm-10 fd-10'.split(' ') : []);
+  const H = document.documentElement, TEL = matchMedia('(max-width:760px)').matches, PC = !TEL, KEY = 'fk_den';
+  /* bilgisayarda seçildi (28 Aralık, iki tur): hep açık; bilgisayarda panel yok. Değer, seçilen hâl. */
+  const KAB = new Map(PC ? 'unslop-2 hallmark-1 unslop-3 taste-2 hallmark-6 hallmark-7 uupm-5 hallmark-2 fd-1 unslop-4 taste-3 unslop-5 hallmark-3 uupm-8 unslop-8 fd-5 hallmark-5 taste-10 uupm-9 uupm-7 fd-3 fd-7 taste-7 uupm-4 taste-9 unslop-9 unslop-10 uupm-3 uupm-1 uupm-10 fd-10 taste-6 taste-8 t2-skor t2-gol:z t2-sayi:w'.split(' ').map((x) => { const [i, v = 'y'] = x.split(':'); return [i, v]; }) : []);
   const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
   const kacis = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   let st = { s: {}, n: {}, i: 0, ac: 0 };
@@ -274,11 +274,11 @@ with (window.FKD || {}) (() => {
       if (ML) m.innerHTML = `<h2>Milli takım</h2>${cz(ML)}<p class="dnkt">${MK}</p>`; } },
   ] : [];
   const A_ = (n) => DATA.A.filter((a) => a[1] === n).map((a) => ({ m: a[0], min: a[6] }));
-  const L = PC ? [...T2, ...['taste-6', 'taste-8'].map((i) => A.find((x) => x.id === i))] : A.filter((x) => !x.b), HEP = PC ? [...A.filter((x) => KAB.has(x.id)), ...L] : L, AD = { unslop: 'Unslop', hallmark: 'Hallmark', taste: 'Taste', uupm: 'UI UX Pro Max', fd: 'Frontend Design' };
+  const L = PC ? [] : A.filter((x) => !x.b), HEP = PC ? [...A, ...T2].filter((x) => KAB.has(x.id)) : L, AD = { unslop: 'Unslop', hallmark: 'Hallmark', taste: 'Taste', uupm: 'UI UX Pro Max', fd: 'Frontend Design' };
   const kim = (x) => { if (x.k) return x.k; const [a, n] = x.id.split('-'); return `${AD[a]} ${n}`; }, bul = (id) => L.find((x) => x.id === id), SE = (x) => x.v || [['e', 'Eski'], ['y', 'Yeni']], yer_ = (x) => (S === x && x.yv && x.yv[gor]) || x.y;
   /* aynı yerdeki iki öneriden yalnızca biri açık olabilir */
   let S = null, gor = 'y', kuc = false, yaz = false, liste = false, msg = '';
-  const hal = (x) => (KAB.has(x.id) ? 'y' : S === x ? gor : S && S.c === x.id && gor === 'y' ? 'e' : st.s[x.id] || 'e'), acik = (x) => hal(x) !== 'e';
+  const hal = (x) => (KAB.has(x.id) ? KAB.get(x.id) : S === x ? gor : S && S.c === x.id && gor === 'y' ? 'e' : st.s[x.id] || 'e'), acik = (x) => hal(x) !== 'e';
 
   /* ---- uygulama ---- */
   const oku = APP ? new MutationObserver(() => uygula()) : null;
@@ -307,12 +307,13 @@ with (window.FKD || {}) (() => {
   function sec(v) { gor = v; st.s[S.id] = v; msg = ''; const o = v === 'y' && S.c && bul(S.c); if (o && st.s[o.id] === 'y') { st.s[o.id] = 'e'; msg = `“${o.t}” eskiye döndü; ikisi aynı yerde.`; } sakla(); ciz(); if (S.yv && !Y[yer_(S)].u()) goster(true); else degis(); }
   const notAl = () => { const t = $('#dn textarea'); if (!t || !S) return; const v = t.value.trim(); if (v) st.n[S.id] = v; else delete st.n[S.id]; sakla(); };
   const metin = () => { const no = (x) => L.indexOf(x) + 1, s = (v) => L.filter((x) => (v === 'y' ? st.s[x.id] && st.s[x.id] !== 'e' : (st.s[x.id] || '') === v)), sc = (x) => (x.v && st.s[x.id] ? ': ' + x.v.find((q) => q[0] === st.s[x.id])[1] : ''), y = (T) => T.map((x) => `${no(x)}. ${x.t}${sc(x)} (${kim(x)})`).join('\n') || '-', N = L.filter((x) => st.n[x.id]);
-    return `Tasarım denemesi (${TEL ? 'telefon' : 'bilgisayar, ikinci tur'})\n\nYENİ OLSUN\n${y(s('y'))}\n\nESKİ KALSIN\n${y(s('e'))}${s('').length ? `\n\nSEÇMEDİM\n${y(s(''))}` : ''}${N.length ? `\n\nYORUMLAR\n${N.map((x) => `${no(x)}. ${x.t} (${kim(x)}): ${st.n[x.id]}`).join('\n')}` : ''}`; };
+    return `Tasarım denemesi (telefon)\n\nYENİ OLSUN\n${y(s('y'))}\n\nESKİ KALSIN\n${y(s('e'))}${s('').length ? `\n\nSEÇMEDİM\n${y(s(''))}` : ''}${N.length ? `\n\nYORUMLAR\n${N.map((x) => `${no(x)}. ${x.t} (${kim(x)}): ${st.n[x.id]}`).join('\n')}` : ''}`; };
 
   /* ---- panel ---- */
   const IK = { sol: '<path d="M15 5l-7 7 7 7"/>', sag: '<path d="M9 5l7 7-7 7"/>', asa: '<path d="M5 9l7 7 7-7"/>', yuk: '<path d="M5 15l7-7 7 7"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>' };
   const seg = (x) => { const v = st.s[x.id], g = S === x ? gor : v; return SE(x).map(([k, ad]) => `<button data-dns="${k}" data-id="${x.id}" class="${g === k ? 'g' : ''}${v === k ? ' s' : ''}" aria-pressed="${v === k}">${v === k ? '✓ ' : ''}${ad}</button>`).join(''); };
   function ciz() {
+    if (PC) return;
     let d = document.getElementById('dn'); if (!d) { d = document.createElement('div'); d.id = 'dn'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Tasarım denemesi'); document.body.append(d); d.addEventListener('click', bas); d.addEventListener('input', notAl); d.addEventListener('keydown', (e) => e.stopPropagation()); }
     const n = L.filter((x) => st.s[x.id]).length; d.className = !S && !liste ? 'hap' : liste ? 'lis' : yaz ? 'yaz' : kuc ? 'kuc' : '';
     if (!S && !liste) { d.innerHTML = `<button data-dna>Tasarım denemesi <b>${n}/${L.length}</b></button>`; return; }
@@ -418,7 +419,7 @@ body.kb #dn{bottom:calc(var(--altb,10px) + 126px)}#dn button{font:600 14px Inter
 .code.dnof{font-size:clamp(88px,18vw,230px);line-height:.8}.dnop{font-size:17px!important;max-width:46ch!important}
 /* ikinci tur */
 .dnok{display:inline-flex;align-items:center;gap:4px;flex:none}.dnok button{display:grid;place-items:center;min-width:32px;height:32px;padding:0 6px;border:1px solid var(--line);border-radius:9px;background:none;color:#fff;font:600 13px Inter,sans-serif;cursor:pointer}.dnok .dnik{color:#fff}@media(hover:hover){.dnok button:hover{background:rgba(255,255,255,.1)}}h2:has(>.dnok){display:flex;align-items:center;gap:10px;flex-wrap:wrap}h2>.dnok{margin-left:auto}.dnok button:nth-child(2):not(:last-child){padding:0 10px}
-.dnss2 .ssx{scroll-behavior:auto;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px;align-items:center}.dngn{flex:none;font-size:12.5px;color:var(--mute);padding:0 2px 0 12px;white-space:nowrap}.dngn:first-child{padding-left:0}.dnss2:has(.ssa[aria-expanded=true]) .ssx{visibility:hidden}.dnss2 .ssp{padding:0;border-top:1px solid var(--line)}.dnss2 .dnkay{display:flex;align-items:stretch}.dnss2 .dnts{flex:0 0 max(20%,218px);display:flex;flex-direction:column}.dnss2 .dnts.son{flex:0 0 150px;justify-content:center;font-size:15px}.dnts .gl{display:grid;gap:4px;margin-top:12px;padding-top:11px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.3;color:var(--mute)}.dnts .gl b{color:#fff;font-weight:600}
+.dnss2 .ssb{padding:0 12px 0 0;min-height:44px}.dnss2 .ssl{align-self:stretch;display:flex;align-items:center;margin:0 4px 0 0;padding:0 18px;background:rgba(255,255,255,.08);border-right:1px solid var(--line);color:#fff;font-size:15px;font-weight:700}.dnss2 .ssx{scroll-behavior:auto;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px;align-items:center}.dngn{flex:none;font-size:12.5px;color:var(--mute);padding:0 2px 0 12px;white-space:nowrap}.dngn:first-child{padding-left:0}.dnss2:has(.ssa[aria-expanded=true]) .ssx{visibility:hidden}.dnss2 .ssp{padding:0;border-top:1px solid var(--line)}.dnss2 .dnkay{display:flex;align-items:stretch}.dnss2 .dnts{flex:0 0 max(20%,218px);display:flex;flex-direction:column}.dnss2 .dnts.son{flex:0 0 150px;justify-content:center;font-size:15px}.dnts .gl{display:grid;gap:4px;margin-top:12px;padding-top:11px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.3;color:var(--mute)}.dnts .gl b{color:#fff;font-weight:600}
 .dnsr.dntk{display:flex;gap:0;margin:8px 0 0}.dntk .ay{flex:none;display:block}.dntk .ay>p{position:sticky;left:0;width:max-content;margin:0 0 6px;padding-right:12px;font-size:14px;font-weight:600;color:#d5dafa}.dntk .ay>div{display:flex;gap:4px;padding-right:4px}.dntk .g,.dntk .g.v{flex:none;width:32px;min-height:176px;padding-inline:3px}.dntk .g.v{width:92px}.dntk .g:not(.v)>b{font-size:26px}.dntk .g.gc.v>b{color:#c3cbfa}.dntk .g.bu:not(.v){width:46px}.dntk .g.bu>span{color:#fdb91e;font-weight:600}.dntk .g>span{white-space:nowrap;font-size:13px}.dntk i.sk{font-weight:700}.dntk i.W{color:#4fd08d}.dntk i.L{color:#ff8078}.dntk i.D{color:#d5dafa}.dntkk{margin-bottom:var(--s2,16px)}
 .dnyt .dnsn{min-width:0}.dnya.dnyt .dntk i{display:block}.dntk .g.ar{width:54px}.dntk.ks .g.ar>b{font-size:20px;white-space:nowrap}.dntk.ks .ay>div{gap:8px}.dntk.ks .g{min-height:150px}.dnyt .dntk{margin-top:0}.dnyt .dntk .dnb{display:flex;min-height:44px;font-size:13.5px;gap:7px;border:0;padding:0}.dnyt .dntk .dnb>span:first-child{min-width:0}
 .dnlk.dnes{align-items:stretch}.dnes .dnld{display:flex;flex-direction:column}.dnes .dnld .row:not(.l){flex:1 0 auto}.dnes>.y{align-content:stretch}.dnes .dnld>.lnk{align-self:flex-start}.dnlz{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}.dnlz b{display:block;font-size:24px;font-weight:800;color:#fff;line-height:1.2}
@@ -438,5 +439,5 @@ body.kb #dn{bottom:calc(var(--altb,10px) + 126px)}#dn button{font:600 14px Inter
     new MutationObserver(() => { if (S && !liste && !yaz) ciz(); }).observe($('#view'), { childList: true });
   }
   const devam = sessionStorage.getItem('dngit'); sessionStorage.removeItem('dngit');
-  if (st.ac) adim(st.i || 0, !!devam || (Y[L[st.i || 0]?.y]?.u() ?? false)); else { uygula(); ciz(); }
+  if (st.ac && !PC) adim(st.i || 0, !!devam || (Y[L[st.i || 0]?.y]?.u() ?? false)); else { uygula(); ciz(); }
 })();
