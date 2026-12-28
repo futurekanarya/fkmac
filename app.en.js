@@ -1781,6 +1781,7 @@ document.addEventListener('error',e=>{const i=e.target;if(!(i instanceof HTMLIma
   /* bilgisayarda arama ne aradığını söyler ("/" tuşuyla açılır), sosyal simgelerin yerinde Bildirimler */
   /* yazı boyutu büyütülmüş telefonda takım adları sığmıyorsa saat ya da skor üste, iki takım altına geçer */
   const darOl = (e) => { e.classList.remove('dar'); e.classList.toggle('dar', TEL && e.scrollWidth > e.clientWidth + 1); }, DARO = new ResizeObserver((L) => L.forEach((x) => darOl(x.target)));
+  document.fonts?.addEventListener?.('loadingdone', () => dar()); addEventListener('load', () => dar()); /* yazı tipi ya da stil geç inerse yeniden ölç */
   function dar() { DARO.disconnect(); $$('.upt,.nx,.pdg,.hfbg,.hfp,.hfs,.pgnav').forEach((e) => DARO.observe(e)); }
   function ustBar() { const q = $('#q'); q.placeholder = TEL ? 'Search' : TRE('Search players, teams or matches', 'Search players, teams or matches'); if (TEL || $('#dnbl')) return; $('.brand .search').insertAdjacentHTML('beforeend', '<kbd id="dnkb" aria-hidden="true">/</kbd>'); $('.brand .soc').insertAdjacentHTML('beforebegin', `<button id="dnbl" data-bilac>${cizgi('<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.500h4"/>', 20)}Notifications</button>`); }
 
