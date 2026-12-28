@@ -244,20 +244,20 @@ html{background:#000}body{background:#000;color:var(--ink)}
 @media(max-width:520px){:root{--gut:12px}.panel>.ph{padding:var(--s2)}.card{padding:var(--s2)}.card.head{padding:0}.hd{padding:var(--s2) var(--s2) 12px}.search{padding:0 var(--s2) 12px}.res{left:var(--s2);right:var(--s2)}.tabs{padding:0 8px}.bw{min-height:56px}.fbx{padding:var(--s2)}.pb .card{padding:var(--s2)}}
 
 /* ===== Modern web: dialog, hareket, hover, kaydırma çubukları ===== */
-.skip{position:absolute;left:var(--gut);top:-48px;z-index:60;background:var(--p1);color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;text-decoration:none;transition:top .2s}
+.skip{position:absolute;left:var(--gut);top:-48px;z-index:60;background:var(--p1);color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;text-decoration:none;transition:top var(--h1,.2s)}
 .skip:focus{top:12px}
 dialog.sheet{position:fixed;inset:0;margin:auto;width:min(760px,calc(100% - 2*var(--gut)));max-width:none;height:fit-content;max-height:calc(100svh - 2*var(--s3));padding:0;border:1px solid var(--line);border-radius:18px;background:#000;color:var(--ink);overflow:auto;overscroll-behavior:contain;display:block;opacity:0;transform:translateY(16px) scale(.98);pointer-events:none;
-  transition:opacity .22s ease,transform .22s cubic-bezier(.2,.8,.2,1),overlay .22s allow-discrete,display .22s allow-discrete}
+  transition:opacity var(--h2,.22s) ease,transform var(--h2,.22s) var(--e1,cubic-bezier(.2,.8,.2,1)),overlay var(--h2,.22s) allow-discrete,display var(--h2,.22s) allow-discrete}
 dialog.sheet:not([open]){display:none}
 dialog.sheet[open]{opacity:1;transform:none;pointer-events:auto}
 @starting-style{dialog.sheet[open]{opacity:0;transform:translateY(16px) scale(.98)}}
-dialog.sheet::backdrop{background:#000a;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);transition:background .22s,overlay .22s allow-discrete,display .22s allow-discrete}
+dialog.sheet::backdrop{background:#000a;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);transition:background var(--h2,.22s),overlay var(--h2,.22s) allow-discrete,display var(--h2,.22s) allow-discrete}
 @starting-style{dialog.sheet[open]::backdrop{background:#0000}}
 dialog.sheet .panel{border:0;border-radius:0;max-width:none;margin:0}
 body:has(dialog[open]){overflow:hidden}
 /* hover ve geçişler */
-a,button,.card,.row,.rc,.mrow,.pc,.pp,tr[data-p],tr[data-m],tr[data-u],.cat,.tab,.btn,.soc a,.fs a,.repb,.lnk{transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease,opacity .18s ease}
-.card{transition:border-color .2s ease}
+a,button,.card,.row,.rc,.mrow,.pc,.pp,tr[data-p],tr[data-m],tr[data-u],.cat,.tab,.btn,.soc a,.fs a,.repb,.lnk{transition:background-color var(--h1,.18s) ease,border-color var(--h1,.18s) ease,color var(--h1,.18s) ease,transform var(--h1,.18s) ease,box-shadow var(--h1,.18s) ease,opacity var(--h1,.18s) ease}
+.card{transition:border-color var(--h1,.2s) ease}
 @media(hover:hover){.card:hover{border-color:#2c2a55}}
 @media(hover:hover){.cat:hover:not(.on){background:var(--soft);border-color:#34326a}}
 .tab{position:relative}
@@ -265,12 +265,12 @@ a,button,.card,.row,.rc,.mrow,.pc,.pp,tr[data-p],tr[data-m],tr[data-u],.cat,.tab
 @media(hover:hover){.row:hover,.mrow:hover,tbody tr[data-p]:hover,tbody tr[data-m]:hover,tbody tr[data-u]:hover{background:#15143a}}
 @media(hover:hover){.rc:hover,.pc:hover{transform:translateY(-2px);background:#17163a}}
 @media(hover:hover){.pp:hover .pa{box-shadow:0 0 0 3px var(--yel)}}
-.pp .pa{transition:box-shadow .18s ease}
+.pp .pa{transition:box-shadow var(--h1,.18s) ease}
 @media(hover:hover){.btn:hover{transform:translateY(-1px)}}.btn:active,.rc:active,.pc:active{transform:translateY(0) scale(.98)}
 @media(hover:hover){.btn.pri:hover{background:#4545ff;border-color:#4545ff}}
 @media(hover:hover){.soc a:hover,.fs a:hover{transform:translateY(-1px)}}
 @media(hover:hover){.lnk:hover{opacity:.8;text-decoration:underline;text-underline-offset:3px}}
-.tb img,.mini img{transition:transform .25s ease}@media(hover:hover){.rc:hover .mini img,.nx .tm:hover .tb img{transform:scale(1.08)}}
+.tb img,.mini img{transition:transform var(--h2,.25s) ease}@media(hover:hover){.rc:hover .mini img,.nx .tm:hover .tb img{transform:scale(1.08)}}
 /* kaydırma çubukları */
 html{scrollbar-color:#2e2c5c #000;scrollbar-gutter:stable}
 *{scrollbar-width:thin;scrollbar-color:#2e2c5c transparent}
@@ -331,7 +331,7 @@ h1,h2,h3{text-wrap:balance}
 /* Navbar: logo | arama | sosyal */
 .bw{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s2)}
 .brand .search{position:relative;padding:0;justify-self:center;width:min(460px,100%)}
-.brand .search input{height:40px;padding:0 14px 0 38px;border-radius:999px;border:1px solid #ffffff22;background:#ffffff12 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a3a2c2' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center;color:#fff;font-size:15px;transition:background-color .18s,border-color .18s,box-shadow .18s}
+.brand .search input{height:40px;padding:0 14px 0 38px;border-radius:999px;border:1px solid #ffffff22;background:#ffffff12 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a3a2c2' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center;color:#fff;font-size:15px;transition:background-color var(--h1,.18s),border-color var(--h1,.18s),box-shadow var(--h1,.18s)}
 .brand .search input::placeholder{color:#a3a2c2}
 @media(hover:hover){.brand .search input:hover{background-color:#ffffff1c}}
 .brand .search input:focus{outline:none;border-color:var(--p1);background-color:#0b0a19;box-shadow:0 0 0 3px #2F2FE455}
@@ -535,9 +535,9 @@ body>.brand,body>.foot{flex-shrink:0}
 
 /* Fare parlaklığı */
 .hm,.rc,.fdi{position:relative;isolation:isolate}
-.hm::after,.rc::after,.fdi::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .3s ease;
+.hm::after,.rc::after,.fdi::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity var(--h2,.3s) ease;
   background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(203,181,138,.10),rgba(47,47,228,.05) 35%,transparent 65%)}
-.hm::before,.rc::before,.fdi::before{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .3s ease;padding:1px;
+.hm::before,.rc::before,.fdi::before{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity var(--h2,.3s) ease;padding:1px;
   background:radial-gradient(180px circle at var(--mx,50%) var(--my,50%),rgba(203,181,138,.55),transparent 70%);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 @media(hover:hover){.hm:hover::after,.rc:hover::after,.fdi:hover::after,.hm:hover::before,.rc:hover::before,.fdi:hover::before{opacity:1}}
@@ -713,7 +713,7 @@ button.hs.tf{cursor:pointer}
 .rpl i{width:8px;height:8px;border-radius:50%;background:var(--win);box-shadow:0 0 8px var(--win)}
 .rpg .fl{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc-l);margin-bottom:var(--s2)}
 .rpg .fl em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:500;color:var(--mute);margin-left:4px}
-.rpg select,.rpg textarea,.rpg input{display:block;width:100%;margin-top:8px;font:inherit;font-size:16px;font-weight:500;text-transform:none;letter-spacing:0;padding:12px 14px;border-radius:12px;border:1px solid #ffffff1a;background:#ffffff0d;color:var(--ink);box-sizing:border-box;transition:border-color .18s ease,background-color .18s ease}
+.rpg select,.rpg textarea,.rpg input{display:block;width:100%;margin-top:8px;font:inherit;font-size:16px;font-weight:500;text-transform:none;letter-spacing:0;padding:12px 14px;border-radius:12px;border:1px solid #ffffff1a;background:#ffffff0d;color:var(--ink);box-sizing:border-box;transition:border-color var(--h1,.18s) ease,background-color var(--h1,.18s) ease}
 .rpg textarea{resize:vertical;min-height:120px}
 .rpg select:focus,.rpg textarea:focus,.rpg input:focus{outline:none;border-color:var(--yel);background:#ffffff14}
 .rpg ::placeholder{color:#a3a2c2aa}
@@ -779,8 +779,8 @@ span.fm{cursor:default}
 @media(max-width:560px){.mrow .h{flex-direction:column-reverse;justify-content:center;gap:4px}.mrow .a{flex-direction:column;justify-content:center;gap:4px}.mrow .h,.mrow .a{text-align:center}.mrow .mn{white-space:normal;font-size:12px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}.mlg{width:26px;height:26px}}
 .cats .cat{flex:none}
 </style>
-<link rel="stylesheet" href="tema.css?v=e12f4f63">
-<link rel="stylesheet" href="takip.css?v=e12f4f63">
+<link rel="stylesheet" href="tema.css?v=012003e7">
+<link rel="stylesheet" href="takip.css?v=012003e7">
 </head>
 <body>
 <div class="fx" aria-hidden="true"><div class="glow"></div><div class="bgr"><div class="row r1"></div><div class="row r2"></div><div class="row r1"></div><div class="row r3"></div><div class="row r2"></div><div class="row r1"></div></div><div class="vig"></div></div>
@@ -802,9 +802,9 @@ span.fm{cursor:default}
 <div class="flinks"><button class="btn fbb" data-bilac><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Bildirimler</span></button><button class="btn fbb" data-rep="gen|Site geneli"><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span>Bize yaz</span></button><a class="btn fbb fsss" href="/sss/" data-sss><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2h.01"/></svg><span>Sorular</span></a><button class="btn fbb" data-turac><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Site turu</span></button><button class="btn fbb" data-yeniac><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg><span>Yenilikler</span></button><button class="btn fbb" data-dilac><svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></svg><span class="dln">Türkçe</span></button></div></div></footer>
 <dialog class="sheet" id="sheet" closedby="any" aria-label="Ayrıntılar"><div class="panel" id="panel"></div></dialog>
 <script src="/hata.js"></script>
-<script src="data.js?v=e12f4f63" defer></script>
-<script src="uyl.js?v=e12f4f63" defer></script><script src="pos.js?v=e12f4f63" defer></script><script src="foto.js?v=e12f4f63" defer></script><script src="yayin.js?v=e12f4f63" defer></script><script src="tekrar.js?v=e12f4f63" defer></script><script src="ilk11.js?v=e12f4f63" defer></script><script src="canli.js?v=e12f4f63" defer></script><script src="gecmis.js?v=e12f4f63" defer></script><script src="kariyer.js?v=e12f4f63" defer></script><script src="milli.js?v=e12f4f63" defer></script><script src="kariyer-ek.js?v=e12f4f63" defer></script>
-<script src="form.js?v=e12f4f63" defer></script>
-<script src="app.js?v=e12f4f63" defer></script>
+<script src="data.js?v=012003e7" defer></script>
+<script src="uyl.js?v=012003e7" defer></script><script src="pos.js?v=012003e7" defer></script><script src="foto.js?v=012003e7" defer></script><script src="yayin.js?v=012003e7" defer></script><script src="tekrar.js?v=012003e7" defer></script><script src="ilk11.js?v=012003e7" defer></script><script src="canli.js?v=012003e7" defer></script><script src="gecmis.js?v=012003e7" defer></script><script src="kariyer.js?v=012003e7" defer></script><script src="milli.js?v=012003e7" defer></script><script src="kariyer-ek.js?v=012003e7" defer></script>
+<script src="form.js?v=012003e7" defer></script>
+<script src="app.js?v=012003e7" defer></script>
 </body>
 </html>

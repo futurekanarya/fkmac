@@ -442,8 +442,8 @@ function tekrarlar(){if(typeof TEK==='undefined')return'';const L=[];
     return`<a class="tkk" href="${esc(u)}" target="_blank" rel="noopener"><span class="tki"><img src="img/og/m/${m.id}.jpg" alt="" loading="lazy"><i class="tkpl" aria-hidden="true"></i>${kn?`<span class="anl">${esc(kn)}</span>`:''}</span><span class="ana"><span class="hcat">${m.c}</span>${tb(hm,'mini')}<b>${m.fb==null?'':SKR(m)}</b>${tb(aw,'mini')}<small>${dt.getDate()} ${AYK[dt.getMonth()].slice(0,3)}</small></span></a>`}).join('')}</div></section>`}
 addEventListener('scroll',()=>{const h=document.querySelector('.hfc');if(h)h.classList.toggle('stuck',h.getBoundingClientRect().top<=parseFloat(getComputedStyle(h).top)+1)},{passive:true});
 document.addEventListener('click',e=>{const f=e.target.closest('[data-hf]');if(f){if(f.closest('#alt'))return altK?altKc(0):altGit(f.dataset.hf);HF=f.dataset.hf;const x=document.getElementById('hfx');if(x)x.dataset.f=HF;document.querySelectorAll('[data-hf]').forEach(b=>{const on=b.dataset.hf===HF;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});return}
-  const rt=e.target.closest('[data-rtg]');if(rt){ROPEN=!ROPEN;rt.setAttribute('aria-expanded',ROPEN);const sp=rt.closest('section').querySelector('.rsp');sp.hidden=!ROPEN;if(ROPEN&&sp.animate)sp.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});return}
-  const s=e.target.closest('[data-ssa]');if(s){SSA=!SSA;s.setAttribute('aria-expanded',SSA);const p=s.closest('.ssr').querySelector('.ssp');if(!SSA&&!RM()&&p.animate){p.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-6px)'}],{duration:140,easing:'cubic-bezier(.23,1,.32,1)'}).onfinish=()=>{if(!SSA)p.hidden=true};return}p.getAnimations?.().forEach(a=>a.cancel());p.hidden=!SSA;if(SSA&&p.animate)p.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'})}});
+  const rt=e.target.closest('[data-rtg]');if(rt){ROPEN=!ROPEN;rt.setAttribute('aria-expanded',ROPEN);const sp=rt.closest('section').querySelector('.rsp');sp.hidden=!ROPEN;if(ROPEN&&sp.animate)sp.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],HRK(220,'ease-out'));return}
+  const s=e.target.closest('[data-ssa]');if(s){SSA=!SSA;s.setAttribute('aria-expanded',SSA);const p=s.closest('.ssr').querySelector('.ssp');if(!SSA&&!RM()&&p.animate){p.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-6px)'}],HRK(140,'cubic-bezier(.23,1,.32,1)')).onfinish=()=>{if(!SSA)p.hidden=true};return}p.getAnimations?.().forEach(a=>a.cancel());p.hidden=!SSA;if(SSA&&p.animate)p.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],HRK(220,'ease-out'))}});
 
 /* ===== Hesap: sadece Google ile giriş. Google'dan e-posta/ad/fotoğraf saklanmaz; profil fotoğrafını kullanıcı kendisi yükler. ===== */
 const GCID='1097890867763-78n1u5369ebec9u1b543g4pq75jptet4.apps.googleusercontent.com';
@@ -1203,7 +1203,7 @@ function turKoy(){const s=TL[TI];if(!s)return;const sp=document.querySelector('#
   box.style.cssText=`left:${lx}px;top:${ty}px;width:${bw}px`}
 let turSon=null;
 function turYer(){const E=['.tsp','.tbx'].map(x=>document.querySelector('#tur '+x)),ayni=turSon===TL[TI];turSon=TL[TI]||null;if(RM()||ayni||!E[0]||!E[0].animate)return turKoy();
-  const O=E.map(e=>e.getBoundingClientRect());turKoy();E.forEach((e,i)=>{const o=O[i],y=e.getBoundingClientRect();if(!o.width||!y.width)return;const k=[{translate:`${o.left-y.left}px ${o.top-y.top}px`},{translate:'0px 0px'}];if(!i){k[0].scale=`${o.width/y.width} ${o.height/y.height}`;k[1].scale='1 1'}e.animate(k,{duration:240,easing:'cubic-bezier(.23,1,.32,1)'})})}
+  const O=E.map(e=>e.getBoundingClientRect());turKoy();E.forEach((e,i)=>{const o=O[i],y=e.getBoundingClientRect();if(!o.width||!y.width)return;const k=[{translate:`${o.left-y.left}px ${o.top-y.top}px`},{translate:'0px 0px'}];if(!i){k[0].scale=`${o.width/y.width} ${o.height/y.height}`;k[1].scale='1 1'}e.animate(k,HRK(240,'cubic-bezier(.23,1,.32,1)'))})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tur]');if(!b){if(e.target.closest('[data-turac]')){e.preventDefault();lsS('fk_tur','');return turAc(1)}if(e.target.id==='tur'||e.target.classList?.contains('tsp'))return;return}
   const a=b.dataset.tur;if(a==='ileri'){TI++;turGoster()}else if(a==='geri'){TI=Math.max(0,TI-1);turGoster()}else if(a==='a2hs'){turKapat();a2hsSheet()}else if(a==='bil'){turKapat();bilAc()}else turKapat()},true);
 document.addEventListener('keydown',e=>{if(TI<0)return;if(e.key==='Escape'){e.preventDefault();turKapat()}else if(e.key==='ArrowRight'){TI++;turGoster()}else if(e.key==='ArrowLeft'&&TI>0){TI--;turGoster()}});
@@ -1226,7 +1226,12 @@ function yeniAc(){try{localStorage.setItem('fk_yeni',YSUR)}catch(e){}
 function yeniGoster(d){let ys=null;try{ys=localStorage.getItem('fk_yeni')}catch(e){return}if(ys===YSUR)return;setTimeout(()=>{if(document.querySelector('dialog[open]')||document.getElementById('tur'))return;yeniAc()},d||700)}
 /* Hareket: sekme işareti, kayma yönü, büyüyen maç kartı, sayı sayacı, canlı skor, yükleme iskeleti. Hareketi azalt açıksa hepsi kapalı. */
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches,HT=document.documentElement;
-function giris(el,d){if(!el||RM()||!el.animate)return;el.animate([{opacity:.6,transform:`translateX(${d*10}px)`},{opacity:1,transform:'none'}],{duration:200,easing:'cubic-bezier(.23,1,.32,1)'})}
+/* Tasarım denemesi (geçici, yalnızca test sitesi): deneme.js panelindeki eski/yeni seçimi. Ana sitede hepsi eski kalır. */
+const DEN=/^tema-deneme\.|^127\.0\.0\.1$/.test(location.hostname);let DENS={};if(DEN)try{DENS=JSON.parse(localStorage.getItem('fk_den2')||'{}').s||{}}catch(e){}
+const DN=k=>DENS[k]==='y';
+/* hareket süresi ve eğrisi: ortak ayar seçiliyse iki süre, tek eğri */
+function HRK(ms,e){return DN('hareket')?{duration:ms<=200?160:250,easing:'cubic-bezier(.23,1,.32,1)'}:{duration:ms,easing:e}}
+function giris(el,d){if(!el||RM()||!el.animate)return;el.animate([{opacity:.6,transform:`translateX(${d*10}px)`},{opacity:1,transform:'none'}],HRK(200,'cubic-bezier(.23,1,.32,1)'))}
 function yonRender(d,k){render();giris(k==='hafta'?document.querySelector('.hwk'):document.getElementById('view'),d)}
 function sayfaYon(d){if(RM())return;requestAnimationFrame(()=>giris(document.getElementById('view'),d))}
 const kartAc=()=>sayfaYon(1);
@@ -1240,7 +1245,7 @@ function fotoBuyu(n,f){const e=fotoEl;if(!fotoGecer()||e.closest('[data-p]').dat
 /* kadro sıralaması değişince satırlar yeni yerine kayar */
 function siraKay(f){const S=()=>[...document.querySelectorAll('.kad tr[data-p]')],E=new Map(RM()?[]:S().map(r=>[r.dataset.p,r.getBoundingClientRect().top]));f();
   const o=t=>t>-60&&t<innerHeight+60;E.size&&S().forEach(r=>{const a=E.get(r.dataset.p),b=r.getBoundingClientRect().top;if(a==null||a===b||!(o(a)||o(b)))return;
-    r.animate([{transform:`translateY(${Math.max(-innerHeight,Math.min(innerHeight,a-b))}px)`},{transform:'none'}],{duration:260,easing:'cubic-bezier(.23,1,.32,1)'})})}
+    r.animate([{transform:`translateY(${Math.max(-innerHeight,Math.min(innerHeight,a-b))}px)`},{transform:'none'}],HRK(260,'cubic-bezier(.23,1,.32,1)'))})}
 let tbX=null,tbW=null;
 function tabBar(){const T=document.getElementById('tabs');if(!T)return;const on=T.querySelector('.tab.on');if(!on||!on.offsetWidth){tbX=null;return}
   let b=T.querySelector('.tbar');if(!b){b=document.createElement('span');b.className='tbar';b.setAttribute('aria-hidden','true');T.appendChild(b)}T.classList.add('hb');
@@ -1548,7 +1553,7 @@ document.addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-catinfo]')){e.preventDefault();return catInfo()}
   {const b=t.closest('[data-pshare]');if(b)return shareURL(pageURL(),(pg&&pg.n||'')+' · FK Maç Merkezi',b)}
   {const b=t.closest('[data-mlink]');if(b)return shareURL(pageURL(),document.title,b)}
-  {const sb=t.closest('[data-shr]'),om=document.querySelector('.shm:not([hidden])');if(sb){const mm=sb.nextElementSibling,op=mm.hidden;mm.hidden=!op;sb.setAttribute('aria-expanded',op);if(op&&mm.animate)mm.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'});return}if(om){om.hidden=true;om.previousElementSibling.setAttribute('aria-expanded','false')}}
+  {const sb=t.closest('[data-shr]'),om=document.querySelector('.shm:not([hidden])');if(sb){const mm=sb.nextElementSibling,op=mm.hidden;mm.hidden=!op;sb.setAttribute('aria-expanded',op);if(op&&mm.animate)mm.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],HRK(160,'ease-out'));return}if(om){om.hidden=true;om.previousElementSibling.setAttribute('aria-expanded','false')}}
   const gv=t.closest('[data-gorsel]');if(gv)return gorsel(gv.dataset.gorsel);
   const fg=t.closest('[data-fgon]');if(fg)return fotoGonder(fg.dataset.fgon);
   const fs=t.closest('[data-fgsend]');if(fs)return fotoYolla(fs.dataset.fgsend,fs);
@@ -1637,6 +1642,56 @@ document.addEventListener('error',e=>{const i=e.target;if(!(i instanceof HTMLIma
     if (sz && !Object.keys(G).length) c.insertAdjacentHTML('beforeend', `<p class="note">${yer === 'ALL' ? TRE(`${suz} için planlanmış maç yok.`, `No ${suz} matches scheduled.`) : 'No matches scheduled for this selection.'}</p>`);
     c.insertAdjacentHTML('beforeend', `<div class="dnfk">${Object.keys(G).map((d) => { const [t, g] = gunAd(d); return `<div class="g"><p><b>${EN && TEL ? gunKisa(d) : t}</b>${g}</p><div>${G[d].map((u) => `<button class="dnb" data-up="${UPS.indexOf(u)}"><span>${u.c}</span><b>${saat(u)}</b>${tb(u.o, 'mini')}<span class="o"><b>${TN(u.o)}</b><small>${sahaAd(u)}</small></span></button>`).join('')}</div></div>`; }).join('')}</div>`); }
 
+  /* deneme: 27 Aralık videolarından alınan üç kart. Seçilmezse çizilmez. */
+  const KAY = '<path d="M9 5l7 7-7 7"/>';
+  function takvim() { /* her maç bir kare: telefonda satırlar hafta (yeni üstte), bilgisayarda sütunlar hafta */
+    const r = $('#s-yaris'); if (!DN('takvim') || !r || $('#s-takvim')) return; const G = {}, SU = [...CATS, 'UEFA'], S = { W: 0, D: 0, L: 0 }, ad = { W: TRE('Wins', 'Win'), D: TRE('Draws', 'Draw'), L: TRE('Losses', 'Loss') };
+    allM('ALL').forEach((m) => { if (m.fb == null) return; const d = pd(m.d), k = new Date(d); k.setDate(d.getDate() - (d.getDay() + 6) % 7); const g = G[+k] = G[+k] || {}, c = m.uyl ? 'UEFA' : m.c; (g[c] = g[c] || []).push(m); S[res(m)]++; });
+    const H = Object.keys(G).sort((a, b) => (TEL ? b - a : a - b)); if (H.length < 3) return;
+    const kare = (m) => `<button class="${res(m)}" ${mAt(m)} title="${esc(m.o)}, ${KT(m.d)}" aria-label="${m.uyl ? 'UEFA' : m.c}, ${KT(m.d)}, ${esc(m.o)}: ${SKT(m)}, ${ad[res(m)]}">${m.fb}-${m.op}</button>`;
+    const sat = H.map((h) => { const D = Object.values(G[h]).flat().map((m) => pd(m.d)).sort((a, b) => a - b), a = D[0].getDate(), z = D[D.length - 1], b = z.getDate(); return `<span class="h"><b>${a === b ? a : a + '–' + b}</b>${AYK[z.getMonth()].slice(0, 3)}</span>${SU.map((c) => `<span class="g">${(G[h][c] || []).map(kare).join('')}</span>`).join('')}`; }).join('');
+    r.insertAdjacentHTML('beforebegin', `<section class="card" id="s-takvim" data-g="son ist"><h2>${TRE('Sezon takvimi', 'Season calendar')}</h2><p class="l">${['W', 'D', 'L'].map((k) => `<span><i class="${k}"></i>${S[k]} ${TRE(ad[k].toLocaleLowerCase('tr'), et(S[k], '', ...{ W: ['win', 'wins'], D: ['draw', 'draws'], L: ['loss', 'losses'] }[k]))}</span>`).join('')}</p><div class="tkv" style="--n:${H.length}"><span></span>${SU.map((c) => `<span class="t">${c}</span>`).join('')}${sat}</div><p class="note">${TRE('Soldaki sayı Fenerbahçe’nin golü. Kareye dokununca maç açılır.', 'The first number is Fenerbahçe’s goals. Tap a square to open the match.')}</p></section>`); }
+
+  /* yeni gelenler destesi (telefon): öndeki kart sağa ya da sola atılınca en arkaya geçer */
+  const DST = { i: 0, liste: false };
+  function deste() {
+    const c = $('#s-yeni'), k = c && $('.tfl', c); if (!DN('deste') || !TEL || !k || DST.liste || !tek(c, 'dst')) return; const B = $$('.hs.tf', k), n = B.length; if (n < 3) return; DST.i %= n;
+    const d = document.createElement('div'); d.className = 'dst'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', TRE('Yeni katılan oyuncular', 'New players'));
+    d.innerHTML = `<div class="ds">${B.map((b) => { const [kl, ...p] = $('.tfr small', b).textContent.split(' · '), ar = $$('.tfr .mini', b).find((x) => $('img', x)?.alt !== 'Fenerbahçe'), ad = b.dataset.p, kc = $('.hcat', b).textContent; return `<button class="dk" data-p="${esc(ad)}" draggable="false">${avi(ad, '')}<span class="a"><small>${kc}${p.length ? ', ' + esc(p.join(', ').toLocaleLowerCase(LC)) : ''}</small><b>${esc(ad)}</b><span class="kl">${ar ? ar.outerHTML : ''}<span>${TRE('Geldiği takım', 'From')}<strong>${esc(kl)}</strong></span></span><small>${TRE('Lisans tarihi', 'Registered')}: ${$('.tfc small', b).textContent}</small></span></button>`; }).join('')}</div><div class="dn"><button data-dsy="-1" aria-label="${TRE('Önceki oyuncu', 'Previous player')}">${cizgi('<path d="M15 5l-7 7 7 7"/>', 22)}</button><span aria-live="polite"></span><button data-dsy="1" aria-label="${TRE('Sonraki oyuncu', 'Next player')}">${cizgi(KAY, 22)}</button><button class="hp" data-dsl>${TRE('Hepsini listele', 'Show as list')}</button></div>`;
+    k.replaceWith(d); const K = $$('.dk', d), dizi = () => { K.forEach((x, j) => { const s = (j - DST.i + n) % n; x.style.setProperty('--s', Math.min(s, 3)); x.style.zIndex = n - s; x.classList.toggle('gz', s > 2); x.inert = s > 0; }); $('.dn span', d).textContent = `${DST.i + 1} / ${n}`; };
+    const git = (y, dx) => { const e = K[DST.i]; if (y > 0 && !RM()) { e.classList.add('ucan'); e.animate([{ transform: e.style.transform || 'none' }, { transform: `translateX(${(dx < 0 ? -1 : 1) * 118}%) rotate(${dx < 0 ? -9 : 9}deg)` }], { duration: 200, easing: 'cubic-bezier(.23,1,.32,1)' }).onfinish = () => e.classList.remove('ucan'); } e.style.transform = ''; DST.i = (DST.i + y + n) % n; dizi(); };
+    dizi(); let p = null; const s = $('.ds', d);
+    s.addEventListener('pointerdown', (e) => { if (e.button || !e.isPrimary) return; const x = K[DST.i]; if (!x.contains(e.target)) return; p = { x, x0: e.clientX, y0: e.clientY, t: e.timeStamp, dx: 0, on: false }; });
+    s.addEventListener('pointermove', (e) => { if (!p) return; const dx = e.clientX - p.x0; if (!p.on) { if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - p.y0)) return; p.on = true; p.x.classList.add('tut'); s.setPointerCapture(e.pointerId); } p.dx = dx; p.x.style.transform = `translateX(${dx}px) rotate(${dx * .035}deg)`; });
+    const birak = (e) => { if (!p) return; const q = p; p = null; if (!q.on) { /* hızlı atışların ardından Chrome bazen dokunuşu tıklamaya çevirmiyor; 120 ms içinde gelmezse biz açarız */ if (e.type === 'pointerup' && e.pointerType === 'touch' && e.timeStamp - q.t < 500) DST.k = setTimeout(() => q.x.isConnected && q.x.click(), 120); return; } q.x.classList.remove('tut'); DST.t = Date.now(); if (e.type === 'pointerup' && (Math.abs(q.dx) > 80 || Math.abs(q.dx) / Math.max(1, e.timeStamp - q.t) > .45)) git(1, q.dx); else q.x.style.transform = ''; };
+    s.addEventListener('pointerup', birak); s.addEventListener('pointercancel', birak); s.addEventListener('click', (e) => { clearTimeout(DST.k); if (Date.now() - (DST.t || 0) < 100) { e.stopPropagation(); e.preventDefault(); } }, true);
+    d.addEventListener('click', (e) => { const y = e.target.closest('[data-dsy]'); if (y) git(+y.dataset.dsy, 1); else if (e.target.closest('[data-dsl]')) { DST.liste = true; render(); $('#s-yeni')?.scrollIntoView({ block: 'nearest' }); } }); }
+
+  /* lig sonuçlarından hafta hafta sıra. FORM'da henüz olmayan kendi maçlarımız DATA.M'den eklenir; son hafta puan durumuyla aynıdır.
+     Her şeyi eşit takımlarda bizimki öne yazılır: sıramız, bizden iyi olan takım sayısının bir fazlasıdır */
+  function haftaSira(c) {
+    const son = ST[c].r.map((r) => r[0]), F = (FORM[c] || []).filter((r) => r[3] != null && r[4] != null), var_ = new Set(F.map((r) => r[1] + '|' + r[2])), T = {}, R = {};
+    M.forEach((m) => { if (m.c !== c || m.fb == null || !m.w) return; const [h, a] = taraf(m); if (!var_.has(h + '|' + a)) F.push([m.w, h, a, m.h ? m.fb : m.op, m.h ? m.op : m.fb]); });
+    const W = [...new Set(F.map((r) => r[0]))].sort((a, b) => a - b), ek = (t, a, y) => { const o = T[t] = T[t] || { t, p: 0, f: 0, a: 0 }; o.p += a > y ? 3 : a === y ? 1 : 0; o.f += a - y; o.a += a; };
+    W.forEach((w, i) => { F.forEach(([h, a, b, x, y]) => { if (h === w) { ek(a, x, y); ek(b, y, x); } }); (i === W.length - 1 ? son : Object.values(T).sort((a, b) => b.p - a.p || b.f - a.f || b.a - a.a || (b.t === 'Fenerbahçe') - (a.t === 'Fenerbahçe') || son.indexOf(a.t) - son.indexOf(b.t)).map((o) => o.t)).forEach((t, j) => { (R[t] = R[t] || Array(W.length).fill(0))[i] = j + 1; }); });
+    return { W, R, son }; }
+  let SIS = null, SIC = '';
+  function sira() {
+    if (!DN('sira') || pg || tab !== 'puan' || cat === 'ALL' || !ST[cat] || typeof FORM === 'undefined' || $('#s-sira')) return; const { W, R, son } = haftaSira(cat), FB = 'Fenerbahçe', f = R[FB]; if (!f || W.length < 3 || son.some((t) => !R[t])) return; if (SIC !== cat) { SIC = cat; SIS = null; }
+    const N = son.length, sa = TEL ? 24 : 27, G = Math.max(250, $('#view').clientWidth - (TEL ? 32 : 40)), L = 22, RR = TEL ? 112 : 170, UST = 14, HH = UST + sa * (N - 1) + 36, x = (i) => L + i * (G - L - RR) / (W.length - 1), y = (s) => UST + (s - 1) * sa, il = f.findIndex(Boolean), a = f[il], b = f[f.length - 1], sr = (n) => TRE(`${n}.`, n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'));
+    const yol = (r) => r.map((v, i) => { if (!v) return ''; if (!i || !r[i - 1]) return `M${x(i).toFixed(1)} ${y(v)}`; const o = ((x(i - 1) + x(i)) / 2).toFixed(1); return `C${o} ${y(r[i - 1])} ${o} ${y(v)} ${x(i).toFixed(1)} ${y(v)}`; }).join(''), nok = (r) => r.map((v, i) => (v ? `<circle cx="${x(i).toFixed(1)}" cy="${y(v)}" r="4"/>` : '')).join('');
+    const et2 = TRE(a === b ? `Fenerbahçe ${W.length} hafta sonra da ${b}. sırada` : `Fenerbahçe ${W.length} haftada ${a}. sıradan ${b}. sıraya ${b < a ? 'geldi' : 'indi'}`, a === b ? `Fenerbahçe are still ${sr(b)} after ${W.length} matchdays` : `Fenerbahçe went from ${sr(a)} to ${sr(b)} in ${W.length} matchdays`);
+    const ad = (t) => (TEL ? TN(t) : esc(t)), k = document.createElement('section'); k.className = 'card'; k.id = 's-sira';
+    k.innerHTML = `<h2>${cat} · ${TRE('hafta hafta sıra', 'position by matchday')}</h2><p class="o" aria-live="polite">${et2}</p><svg viewBox="0 0 ${G} ${HH}" role="group" aria-label="${et2}"><line class="im" y1="4" y2="${HH - 24}"/>${[1, 5, 10, 15, N].filter((q, i, A) => q <= N && A.indexOf(q) === i && (q === N || N - q > 1)).map((q) => `<text class="s" x="13" y="${y(q) + 4}">${q}</text>`).join('')}${W.map((w, i) => (!i || i === W.length - 1 || (w % 4 === 0 && W.length - 1 - i > 1) ? `<text class="w" x="${x(i).toFixed(1)}" y="${HH - 5}">${w}</text>` : '')).join('')}${son.filter((t) => t !== FB).map((t) => `<path class="c" data-t="${esc(t)}" d="${yol(R[t])}"/>`).join('')}<g class="sc"></g><path class="f" d="${yol(f)}"/><g class="f">${nok(f)}</g>${son.map((t, i) => `<g class="a${t === FB ? ' f' : ''}" ${t === FB ? '' : `data-sit="${esc(t)}" role="button" tabindex="0" aria-pressed="false" aria-label="${TRE(`${esc(t)} ile karşılaştır`, `Compare with ${esc(t)}`)}"`}><rect x="${G - RR + 6}" y="${y(i + 1) - sa / 2}" width="${RR - 6}" height="${sa}"/><text x="${G - RR + 12}" y="${y(i + 1) + 4}">${ad(t)}</text></g>`).join('')}</svg><p class="note">${TRE('Takım adına dokununca o takımın çizgisi de belirginleşir.', "Tap a team to highlight its line too.")}</p>`;
+    const yer2 = $('#view .ptwin') || $('#view > section.card'); if (!yer2) return; yer2.after(k); const s = $('svg', k), o = $('.o', k), im = $('.im', k); let hf = -1;
+    const yaz = () => { if (hf < 0) { im.style.display = 'none'; o.textContent = SIS ? TRE(`${et2}. ${SIS}: şimdi ${R[SIS][W.length - 1]}.`, `${et2}. ${SIS}: now ${sr(R[SIS][W.length - 1])}.`) : et2; return; } im.style.display = ''; im.setAttribute('x1', x(hf)); im.setAttribute('x2', x(hf)); const d = (t) => (R[t][hf] ? `${t} ${sr(R[t][hf])}` : TRE(`${t} oynamadı`, `${t} yet to play`)); o.textContent = `${TRE(`${W[hf]}. matchday`, `Matchday ${W[hf]}`)}: ${[FB, ...(SIS ? [SIS] : [])].map(d).join(', ')}`; };
+    const secim = () => { $$('[data-sit]', s).forEach((g) => { const e = g.dataset.sit === SIS; g.classList.toggle('on', e); g.setAttribute('aria-pressed', e); }); $('.sc', s).innerHTML = SIS ? `<path d="${yol(R[SIS])}"/>${nok(R[SIS])}` : ''; yaz(); };
+    const im2 = (e) => { const q = s.getBoundingClientRect(), px = (e.clientX - q.left) * G / q.width; const n = px > G - RR + 6 ? -1 : Math.max(0, Math.min(W.length - 1, Math.round((px - L) / (x(1) - x(0))))); if (n !== hf) { hf = n; yaz(); } };
+    const tk = (g) => { SIS = SIS === g.dataset.sit ? null : g.dataset.sit; hf = -1; secim(); };
+    s.addEventListener('pointermove', im2); s.addEventListener('pointerdown', im2); s.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hf = -1; yaz(); } });
+    s.addEventListener('click', (e) => { const g = e.target.closest('[data-sit]'); if (g) tk(g); }); s.addEventListener('keydown', (e) => { const g = e.target.closest('[data-sit]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tk(g); } });
+    if (SIS && !R[SIS]) SIS = null; secim(); }
+
   /* ---- takım sayfaları ---- */
   function takimBas() { /* takım adı forma numarası gibi */
     const i = $('.card.head .idn'), e = $('#dnf1'); if (!i || cat === 'ALL') return e?.remove(); if (e?.dataset.c === cat + TEL) return; e?.remove();
@@ -1714,7 +1769,7 @@ document.addEventListener('error',e=>{const i=e.target;if(!(i instanceof HTMLIma
 
   const v = document.getElementById('view'), oku = new MutationObserver(() => DZ());
   DZ = () => { oku.disconnect(); const S = pg ? pg.k : 't';
-    const L = S === 't' ? [skor, sonraki, yeniler, fikstur, takimBas, ucListe, macSaati, sezon, golDakika, golLideri, ...(TEL ? [] : [oylama, ozetKart, golcuCubuk, yaris, siradaki])] : S === 'm' ? [macOyuncusu, ...(TEL ? [] : [form])] : S === 'p' ? [yol, macTablosu, sayilar, ...(TEL ? [] : [forma, kariyer])] : S === 'k' ? [oneri, kiyas] : S === 'h' ? [oneCikan, ...(TEL ? [] : [onbir])] : TEL ? [] : [sorular];
+    const L = S === 't' ? [skor, sonraki, deste, yeniler, takvim, sira, fikstur, takimBas, ucListe, macSaati, sezon, golDakika, golLideri, ...(TEL ? [] : [oylama, ozetKart, golcuCubuk, yaris, siradaki])] : S === 'm' ? [macOyuncusu, ...(TEL ? [] : [form])] : S === 'p' ? [yol, macTablosu, sayilar, ...(TEL ? [] : [forma, kariyer])] : S === 'k' ? [oneri, kiyas] : S === 'h' ? [oneCikan, ...(TEL ? [] : [onbir])] : TEL ? [] : [sorular];
     for (const f of [...L, turkceSayi]) try { f(); } catch (e) { console.error('düzen', f.name, e); } /* bir kart bozulursa eski hâliyle kalsın */
     if (!TEL && !pg && tab === 'maclar') $('#view>.grid')?.classList.add('dnyp');
     oku.observe(v, { childList: true, subtree: true }); };
@@ -1725,6 +1780,13 @@ document.addEventListener('error',e=>{const i=e.target;if(!(i instanceof HTMLIma
     else if (z) { const y = 'dnyr' in z.dataset; if (y) yer = z.dataset.dnyr; else suz = z.dataset.dnsz; const t = document.createElement('div'); t.innerHTML = fikListe(); $('.fkl').replaceWith(t.firstElementChild); DZ(); $(y ? `[data-dnyr="${yer}"]` : `[data-dnsz="${suz}"]`)?.focus({ preventScroll: true }); } });
   document.addEventListener('keydown', (e) => { if (e.key === '/' && !TEL && !e.ctrlKey && !e.metaKey && !e.target.closest('input,textarea,select,[contenteditable]') && !$('dialog[open]')) { e.preventDefault(); $('#q').focus(); } });
   MQ.addEventListener('change', () => { TEL = MQ.matches; ustBar(); render(); });
+  HT.classList.toggle('hrk', DN('hareket'));
+  if (DEN && !EN) { /* deneme paneli: seçimleri uygular, ilgili sayfaya götürür */
+    window.FKD = { tel: () => TEL, sec(o) { DENS = o; HT.classList.toggle('hrk', DN('hareket')); render(); },
+      yerde: (y) => !pg && (y === 'ana' ? cat === 'ALL' && tab === 'genel' && HF === 'all' : cat !== 'ALL' && tab === 'puan'),
+      git(y) { PGH = []; if (y === 'ana') { HF = 'all'; goHome(); } else { const c = cat !== 'ALL' ? cat : 'U17'; go(c); tab = 'puan'; } render(); } };
+    const d = document.createElement('script'); d.src = '/deneme.js'; document.head.append(d);
+  }
   ustBar(); DZ();
 }
 }
