@@ -1,13 +1,12 @@
-/* Tasarım denemesi paneli (geçici). Yalnızca test sitesinde ve Türkçe sayfalarda yüklenir; seçimler bu cihazda durur (fk_den2). */
+/* Tasarım denemesi paneli (geçici). Yalnızca test sitesinde, bilgisayarda ve Türkçe sayfalarda yüklenir; seçimler bu cihazda durur (fk_den2). */
 (() => {
-  const F = window.FKD, AN = 'fk_den2'; if (!F) return; const TEL = F.tel();
+  const F = window.FKD, AN = 'fk_den2'; if (!F) return;
   let st = { s: {}, n: {}, i: 0 }; try { st = Object.assign(st, JSON.parse(localStorage.getItem(AN) || '{}')); } catch (e) {}
   const L = [
     { id: 'sira', t: 'Hafta hafta sıra', y: 'puan', h: '#s-sira', b: '.card', x: 'Puan durumunun altında, takımımızın her hafta kaçıncı olduğunu gösteren çizgi. Bir takım adına dokununca o da belirginleşir.' },
-    { id: 'takvim', t: 'Sezon takvimi', y: 'ana', h: '#s-takvim', b: '#s-yaris', x: 'Ana sayfada bütün sezon tek bakışta. Her kare bir maç, dokununca açılır.' },
-    { id: 'deste', t: 'Kart destesi', y: 'ana', h: '#s-yeni', b: '#s-yeni', x: 'Yeni katılan oyuncular üst üste kartlar hâlinde. Öndekini sağa ya da sola at, arkadaki gelsin.', tel: 1 },
-    { id: 'hareket', t: 'Ortak hareket ayarı', y: 'ana', x: 'Menü, düğme ve kart hareketleri aynı hız ayarını kullanır. Fark küçüktür: alttaki menüye ve bir maça dokunup dene.', xp: 'Düğme, sekme ve pencere hareketleri aynı hız ayarını kullanır. Fark küçüktür: bir maç açıp kapatarak dene.' },
-  ].filter((x) => TEL || !x.tel);
+    { id: 'takvim', t: 'Sezon takvimi', y: 'ana', h: '#s-sonuc', b: '#s-sonuc', x: '“Son sonuçlar” başlığının yanındaki “Sezon takvimi”ne tıkla: bütün sezon bir pencerede açılır. Her kare bir maç.' },
+    { id: 'hareket', t: 'Ortak hareket ayarı', y: 'ana', x: 'Düğme, sekme ve pencere hareketleri aynı hız ayarını kullanır. Fark küçüktür: bir maç açıp kapatarak dene.' },
+  ];
   const IK = { sol: 'M15 5l-7 7 7 7', sag: 'M9 5l7 7-7 7', asa: 'M5 9l7 7 7-7', yuk: 'M5 15l7-7 7 7', x: 'M6 6l12 12M18 6 6 18' }, ik = (k) => `<svg viewBox="0 0 24 24" width="20" height="20" class="dnik" aria-hidden="true"><path d="${IK[k]}"/></svg>`;
   const kac = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let S = null, gor = 'y', kuc = false, yaz = false, liste = false;
@@ -15,13 +14,13 @@
   const sakla = () => { try { localStorage.setItem(AN, JSON.stringify(st)); } catch (e) {} };
   const uygula = () => F.sec(S ? { ...st.s, [S.id]: gor } : { ...st.s });
   const seg = (x) => [['e', 'Eski'], ['y', 'Yeni']].map(([k, ad]) => { const v = st.s[x.id], g = S === x ? gor : v; return `<button data-s="${k}" data-id="${x.id}" class="${g === k ? 'g' : ''}${v === k ? ' s' : ''}" aria-pressed="${v === k}">${v === k ? '✓ ' : ''}${ad}</button>`; }).join('');
-  const metin = () => { const y = (v) => L.filter((x) => (st.s[x.id] || '') === v).map((x) => `${x.t}`).join('\n') || '-', N = L.filter((x) => st.n[x.id]); return `Tasarım denemesi 2 (${TEL ? 'telefon' : 'bilgisayar'})\n\nYENİ OLSUN\n${y('y')}\n\nESKİ KALSIN\n${y('e')}\n\nSEÇMEDİM\n${y('')}${N.length ? '\n\nYORUMLAR\n' + N.map((x) => `${x.t}: ${st.n[x.id]}`).join('\n') : ''}`; };
+  const metin = () => { const y = (v) => L.filter((x) => (st.s[x.id] || '') === v).map((x) => `${x.t}`).join('\n') || '-', N = L.filter((x) => st.n[x.id]); return `Tasarım denemesi 2 (bilgisayar)\n\nYENİ OLSUN\n${y('y')}\n\nESKİ KALSIN\n${y('e')}\n\nSEÇMEDİM\n${y('')}${N.length ? '\n\nYORUMLAR\n' + N.map((x) => `${x.t}: ${st.n[x.id]}`).join('\n') : ''}`; };
   function ciz() {
     const n = L.filter((x) => st.s[x.id]).length; d.className = liste ? 'lis' : !S ? 'hap' : yaz ? 'yaz' : kuc ? 'kuc' : '';
     if (liste) { d.innerHTML = `<div class="u"><b>Seçimlerin <small>${n}/${L.length}</small></b><button data-l aria-label="Listeyi kapat">${ik('x')}</button></div><ul>${L.map((x, i) => `<li><button class="a" data-g="${i}"><b>${x.t}</b><small>${st.n[x.id] ? 'Yorum: ' + kac(st.n[x.id]) : st.s[x.id] ? 'Göster' : 'Seçilmedi'}</small></button><span class="g2">${seg(x)}</span></li>`).join('')}</ul><div class="k"><button class="pr" data-k>Seçimlerimi kopyala</button><p>Kopyaladıktan sonra Claude’a yapıştır. Seçimler yalnızca bu cihazda durur.</p></div>`; return; }
     if (!S) { d.innerHTML = `<button data-a>Tasarım denemesi <b>${n}/${L.length}</b></button>`; return; }
     const i = L.indexOf(S), son = i === L.length - 1;
-    d.innerHTML = `<div class="u"><button data-g="${i - 1}" ${i ? '' : 'disabled'} aria-label="Önceki">${ik('sol')}</button><button class="sy" data-l aria-label="Bütün seçimler, ${i + 1}. yenilik">${i + 1}/${L.length}<small>liste</small></button><button ${son ? 'data-l' : `data-g="${i + 1}"`} aria-label="${son ? 'Seçimlerin' : 'Sonraki'}">${ik('sag')}</button><span></span><button data-m aria-label="Paneli ${kuc ? 'büyüt' : 'küçült'}">${ik(kuc ? 'yuk' : 'asa')}</button><button data-x aria-label="Denemeyi kapat">${ik('x')}</button></div><div class="m"><h4>${S.t}</h4><p>${(!TEL && S.xp) || S.x}</p></div>${yaz ? `<textarea rows="3" maxlength="500" aria-label="Yorumun" placeholder="Yenisi olsun ama…">${kac(st.n[S.id] || '')}</textarea><button class="pr" data-t>Tamam</button>` : `<div class="r"><span class="g2">${seg(S)}</span><button data-y class="${st.n[S.id] ? 'v' : ''}">${st.n[S.id] ? 'Yorumun ✓' : 'Yorum yaz'}</button></div>`}`;
+    d.innerHTML = `<div class="u"><button data-g="${i - 1}" ${i ? '' : 'disabled'} aria-label="Önceki">${ik('sol')}</button><button class="sy" data-l aria-label="Bütün seçimler, ${i + 1}. yenilik">${i + 1}/${L.length}<small>liste</small></button><button ${son ? 'data-l' : `data-g="${i + 1}"`} aria-label="${son ? 'Seçimlerin' : 'Sonraki'}">${ik('sag')}</button><span></span><button data-m aria-label="Paneli ${kuc ? 'büyüt' : 'küçült'}">${ik(kuc ? 'yuk' : 'asa')}</button><button data-x aria-label="Denemeyi kapat">${ik('x')}</button></div><div class="m"><h4>${S.t}</h4><p>${S.x}</p></div>${yaz ? `<textarea rows="3" maxlength="500" aria-label="Yorumun" placeholder="Yenisi olsun ama…">${kac(st.n[S.id] || '')}</textarea><button class="pr" data-t>Tamam</button>` : `<div class="r"><span class="g2">${seg(S)}</span><button data-y class="${st.n[S.id] ? 'v' : ''}">${st.n[S.id] ? 'Yorumun ✓' : 'Yorum yaz'}</button></div>`}`;
   }
   const hedef = () => S && S.h && (document.querySelector('#view ' + (gor === 'y' ? S.h : S.b)) || document.querySelector('#view ' + S.b));
   const kay = () => { const e = hedef(); if (!e) return; const u = document.querySelector('.hfc'), p = (document.querySelector('.brand')?.offsetHeight || 60) + 12 + (u && u.offsetParent ? u.offsetHeight : 0); scrollTo({ top: Math.max(0, scrollY + e.getBoundingClientRect().top - p), behavior: 'instant' }); };

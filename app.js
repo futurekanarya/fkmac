@@ -1197,9 +1197,9 @@ function yeniAc(){try{localStorage.setItem('fk_yeni',YSUR)}catch(e){}
 function yeniGoster(d){let ys=null;try{ys=localStorage.getItem('fk_yeni')}catch(e){return}if(ys===YSUR)return;setTimeout(()=>{if(document.querySelector('dialog[open]')||document.getElementById('tur'))return;yeniAc()},d||700)}
 /* Hareket: sekme işareti, kayma yönü, büyüyen maç kartı, sayı sayacı, canlı skor, yükleme iskeleti. Hareketi azalt açıksa hepsi kapalı. */
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches,HT=document.documentElement;
-/* Tasarım denemesi (geçici, yalnızca test sitesi): deneme.js panelindeki eski/yeni seçimi. Ana sitede hepsi eski kalır. */
+/* 28 Aralık yenilikleri telefonda kalıcı. Bilgisayarda deneme.js panelindeki eski/yeni seçimine bağlı (geçici, yalnızca test sitesi). */
 const DEN=/^tema-deneme\.|^127\.0\.0\.1$/.test(location.hostname);let DENS={};if(DEN)try{DENS=JSON.parse(localStorage.getItem('fk_den2')||'{}').s||{}}catch(e){}
-const DN=k=>DENS[k]==='y';
+const TELM=matchMedia('(max-width:760px)'),DN=k=>TELM.matches||DENS[k]==='y';
 /* hareket süresi ve eğrisi: ortak ayar seçiliyse iki süre, tek eğri */
 function HRK(ms,e){return DN('hareket')?{duration:ms<=200?160:250,easing:'cubic-bezier(.23,1,.32,1)'}:{duration:ms,easing:e}}
 function giris(el,d){if(!el||RM()||!el.animate)return;el.animate([{opacity:.6,transform:`translateX(${d*10}px)`},{opacity:1,transform:'none'}],HRK(200,'cubic-bezier(.23,1,.32,1)'))}
@@ -1613,23 +1613,32 @@ document.addEventListener('error',e=>{const i=e.target;if(!(i instanceof HTMLIma
     if (sz && !Object.keys(G).length) c.insertAdjacentHTML('beforeend', `<p class="note">${yer === 'ALL' ? TRE(`${suz} için planlanmış maç yok.`, `No ${suz} matches scheduled.`) : 'Bu seçimle planlanmış maç yok.'}</p>`);
     c.insertAdjacentHTML('beforeend', `<div class="dnfk">${Object.keys(G).map((d) => { const [t, g] = gunAd(d); return `<div class="g"><p><b>${EN && TEL ? gunKisa(d) : t}</b>${g}</p><div>${G[d].map((u) => `<button class="dnb" data-up="${UPS.indexOf(u)}"><span>${u.c}</span><b>${saat(u)}</b>${tb(u.o, 'mini')}<span class="o"><b>${TN(u.o)}</b><small>${sahaAd(u)}</small></span></button>`).join('')}</div></div>`; }).join('')}</div>`); }
 
-  /* deneme: 27 Aralık videolarından alınan üç kart. Seçilmezse çizilmez. */
+  /* 28 Aralık: sezon takvimi, kart destesi, hafta hafta sıra. Telefonda kalıcı; bilgisayarda deneme panelinden seçilirse çizilir. */
   const KAY = '<path d="M9 5l7 7-7 7"/>';
-  function takvim() { /* her maç bir kare: telefonda satırlar hafta (yeni üstte), bilgisayarda sütunlar hafta */
-    const r = $('#s-yaris'); if (!DN('takvim') || !r || $('#s-takvim')) return; const G = {}, SU = [...CATS, 'UEFA'], S = { W: 0, D: 0, L: 0 }, ad = { W: TRE('Galibiyet', 'Win'), D: TRE('Beraberlik', 'Draw'), L: TRE('Mağlubiyet', 'Loss') };
+  /* sezon takvimi: her maç bir kare, düğmeyle açılan pencerede. Telefonda satırlar hafta (yeni üstte), bilgisayarda sütunlar hafta */
+  const TKI = '<rect x="4" y="5.500" width="16" height="15" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>';
+  function takvim() {
+    if (!DN('takvim') || pg || cat !== 'ALL' || tab !== 'genel') return; const L = allM('ALL').filter((m) => m.fb != null), g = L.filter((m) => res(m) === 'W').length, ad = TRE('Sezon takvimi', 'Season calendar');
+    if (!TEL) { const h = $('#s-sonuc h2'); if (tek(h, 'szt')) h.insertAdjacentHTML('beforeend', ` <button class="lnk" data-szt>${ad}</button>`); return; }
+    const c = $('.tlf .hfp')?.closest('.card'), b = $('.tlf.kis [data-t="maclar"]');
+    if (tek(c, 'szt')) c.insertAdjacentHTML('beforeend', `<button class="dnb szd" data-szt>${cizgi(TKI, 26)}<span><b>${ad}</b><small>${TRE(`${L.length} maç, ${g} galibiyet`, `${L.length} matches, ${g} wins`)}</small></span>${cizgi('<path d="M9 5l7 7-7 7"/>', 20)}</button>`);
+    if (tek(b, 'szt')) b.insertAdjacentHTML('afterend', `<button class="btn" data-szt>${ad} ›</button>`); }
+  function takvimAc() {
+    const G = {}, SU = [...CATS, 'UEFA'], S = { W: 0, D: 0, L: 0 }, ad = { W: TRE('Galibiyet', 'Win'), D: TRE('Beraberlik', 'Draw'), L: TRE('Mağlubiyet', 'Loss') };
     allM('ALL').forEach((m) => { if (m.fb == null) return; const d = pd(m.d), k = new Date(d); k.setDate(d.getDate() - (d.getDay() + 6) % 7); const g = G[+k] = G[+k] || {}, c = m.uyl ? 'UEFA' : m.c; (g[c] = g[c] || []).push(m); S[res(m)]++; });
-    const H = Object.keys(G).sort((a, b) => (TEL ? b - a : a - b)); if (H.length < 3) return;
+    const H = Object.keys(G).sort((a, b) => (TEL ? b - a : a - b)); 
     const kare = (m) => `<button class="${res(m)}" ${mAt(m)} title="${esc(m.o)}, ${KT(m.d)}" aria-label="${m.uyl ? 'UEFA' : m.c}, ${KT(m.d)}, ${esc(m.o)}: ${SKT(m)}, ${ad[res(m)]}">${m.fb}-${m.op}</button>`;
     const sat = H.map((h) => { const D = Object.values(G[h]).flat().map((m) => pd(m.d)).sort((a, b) => a - b), a = D[0].getDate(), z = D[D.length - 1], b = z.getDate(); return `<span class="h"><b>${a === b ? a : a + '–' + b}</b>${AYK[z.getMonth()].slice(0, 3)}</span>${SU.map((c) => `<span class="g">${(G[h][c] || []).map(kare).join('')}</span>`).join('')}`; }).join('');
-    r.insertAdjacentHTML('beforebegin', `<section class="card" id="s-takvim" data-g="son ist"><h2>${TRE('Sezon takvimi', 'Season calendar')}</h2><p class="l">${['W', 'D', 'L'].map((k) => `<span><i class="${k}"></i>${S[k]} ${TRE(ad[k].toLocaleLowerCase('tr'), et(S[k], '', ...{ W: ['win', 'wins'], D: ['draw', 'draws'], L: ['loss', 'losses'] }[k]))}</span>`).join('')}</p><div class="tkv" style="--n:${H.length}"><span></span>${SU.map((c) => `<span class="t">${c}</span>`).join('')}${sat}</div><p class="note">${TRE('Soldaki sayı Fenerbahçe’nin golü. Kareye dokununca maç açılır.', 'The first number is Fenerbahçe’s goals. Tap a square to open the match.')}</p></section>`); }
+    openSheet(`<div class="ph"><h3 class="rph" style="margin:0">${TRE('Sezon takvimi', 'Season calendar')}</h3></div><div class="pb szp"><p class="l">${['W', 'D', 'L'].map((k) => `<span><i class="${k}"></i>${S[k]} ${TRE(ad[k].toLocaleLowerCase('tr'), et(S[k], '', ...{ W: ['win', 'wins'], D: ['draw', 'draws'], L: ['loss', 'losses'] }[k]))}</span>`).join('')}</p><div class="szt" style="--n:${H.length}"><span></span>${SU.map((c) => `<span class="t">${c}</span>`).join('')}${sat}</div><p class="note">${TRE('Soldaki sayı Fenerbahçe’nin golü. Kareye dokununca maç açılır.', 'The first number is Fenerbahçe’s goals. Tap a square to open the match.')}</p></div>`); }
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-szt]')) takvimAc(); });
 
   /* yeni gelenler destesi (telefon): öndeki kart sağa ya da sola atılınca en arkaya geçer */
   const DST = { i: 0, liste: false };
   function deste() {
     const c = $('#s-yeni'), k = c && $('.tfl', c); if (!DN('deste') || !TEL || !k || DST.liste || !tek(c, 'dst')) return; const B = $$('.hs.tf', k), n = B.length; if (n < 3) return; DST.i %= n;
     const d = document.createElement('div'); d.className = 'dst'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', TRE('Yeni katılan oyuncular', 'New players'));
-    d.innerHTML = `<div class="ds">${B.map((b) => { const [kl, ...p] = $('.tfr small', b).textContent.split(' · '), ar = $$('.tfr .mini', b).find((x) => $('img', x)?.alt !== 'Fenerbahçe'), ad = b.dataset.p, kc = $('.hcat', b).textContent; return `<button class="dk" data-p="${esc(ad)}" draggable="false">${avi(ad, '')}<span class="a"><small>${kc}${p.length ? ', ' + esc(p.join(', ').toLocaleLowerCase(LC)) : ''}</small><b>${esc(ad)}</b><span class="kl">${ar ? ar.outerHTML : ''}<span>${TRE('Geldiği takım', 'From')}<strong>${esc(kl)}</strong></span></span><small>${TRE('Lisans tarihi', 'Registered')}: ${$('.tfc small', b).textContent}</small></span></button>`; }).join('')}</div><div class="dn"><button data-dsy="-1" aria-label="${TRE('Önceki oyuncu', 'Previous player')}">${cizgi('<path d="M15 5l-7 7 7 7"/>', 22)}</button><span aria-live="polite"></span><button data-dsy="1" aria-label="${TRE('Sonraki oyuncu', 'Next player')}">${cizgi(KAY, 22)}</button><button class="hp" data-dsl>${TRE('Hepsini listele', 'Show as list')}</button></div>`;
-    k.replaceWith(d); const K = $$('.dk', d), dizi = () => { K.forEach((x, j) => { const s = (j - DST.i + n) % n; x.style.setProperty('--s', Math.min(s, 3)); x.style.zIndex = n - s; x.classList.toggle('gz', s > 2); x.inert = s > 0; }); $('.dn span', d).textContent = `${DST.i + 1} / ${n}`; };
+    d.innerHTML = `<div class="ds">${B.map((b) => { const [kl, ...p] = $('.tfr small', b).textContent.split(' · '), ar = $$('.tfr .mini', b).find((x) => $('img', x)?.alt !== 'Fenerbahçe'), ad = b.dataset.p, kc = $('.hcat', b).textContent; return `<button class="dsk" data-p="${esc(ad)}" draggable="false">${avi(ad, '')}<span class="a"><small>${kc}${p.length ? ', ' + esc(p.join(', ').toLocaleLowerCase(LC)) : ''}</small><b>${esc(ad)}</b><span class="kl">${ar ? ar.outerHTML : ''}<span>${TRE('Geldiği takım', 'From')}<strong>${esc(kl)}</strong></span></span><small>${TRE('Lisans tarihi', 'Registered')}: ${$('.tfc small', b).textContent}</small></span></button>`; }).join('')}</div><div class="dn"><button data-dsy="-1" aria-label="${TRE('Önceki oyuncu', 'Previous player')}">${cizgi('<path d="M15 5l-7 7 7 7"/>', 22)}</button><span aria-live="polite"></span><button data-dsy="1" aria-label="${TRE('Sonraki oyuncu', 'Next player')}">${cizgi(KAY, 22)}</button><button class="hp" data-dsl>${TRE('Hepsini listele', 'Show as list')}</button></div>`;
+    k.replaceWith(d); const K = $$('.dsk', d), dizi = () => { K.forEach((x, j) => { const s = (j - DST.i + n) % n; x.style.setProperty('--s', Math.min(s, 3)); x.style.zIndex = n - s; x.classList.toggle('gz', s > 2); x.inert = s > 0; }); $('.dn span', d).textContent = `${DST.i + 1} / ${n}`; };
     const git = (y, dx) => { const e = K[DST.i]; if (y > 0 && !RM()) { e.classList.add('ucan'); e.animate([{ transform: e.style.transform || 'none' }, { transform: `translateX(${(dx < 0 ? -1 : 1) * 118}%) rotate(${dx < 0 ? -9 : 9}deg)` }], { duration: 200, easing: 'cubic-bezier(.23,1,.32,1)' }).onfinish = () => e.classList.remove('ucan'); } e.style.transform = ''; DST.i = (DST.i + y + n) % n; dizi(); };
     dizi(); let p = null; const s = $('.ds', d);
     s.addEventListener('pointerdown', (e) => { if (e.button || !e.isPrimary) return; const x = K[DST.i]; if (!x.contains(e.target)) return; p = { x, x0: e.clientX, y0: e.clientY, t: e.timeStamp, dx: 0, on: false }; });
@@ -1750,10 +1759,10 @@ document.addEventListener('error',e=>{const i=e.target;if(!(i instanceof HTMLIma
     else if (kd) { const k = kd.dataset.dnkd; go(k); tab = 'kadro'; render(); scrollTo(0, 0); }
     else if (z) { const y = 'dnyr' in z.dataset; if (y) yer = z.dataset.dnyr; else suz = z.dataset.dnsz; const t = document.createElement('div'); t.innerHTML = fikListe(); $('.fkl').replaceWith(t.firstElementChild); DZ(); $(y ? `[data-dnyr="${yer}"]` : `[data-dnsz="${suz}"]`)?.focus({ preventScroll: true }); } });
   document.addEventListener('keydown', (e) => { if (e.key === '/' && !TEL && !e.ctrlKey && !e.metaKey && !e.target.closest('input,textarea,select,[contenteditable]') && !$('dialog[open]')) { e.preventDefault(); $('#q').focus(); } });
-  MQ.addEventListener('change', () => { TEL = MQ.matches; ustBar(); render(); });
+  MQ.addEventListener('change', () => { TEL = MQ.matches; HT.classList.toggle('hrk', DN('hareket')); ustBar(); render(); });
   HT.classList.toggle('hrk', DN('hareket'));
-  if (DEN && !EN) { /* deneme paneli: seçimleri uygular, ilgili sayfaya götürür */
-    window.FKD = { tel: () => TEL, sec(o) { DENS = o; HT.classList.toggle('hrk', DN('hareket')); render(); },
+  if (DEN && !EN && !TEL) { /* deneme paneli: seçimleri uygular, ilgili sayfaya götürür */
+    window.FKD = { sec(o) { DENS = o; HT.classList.toggle('hrk', DN('hareket')); render(); },
       yerde: (y) => !pg && (y === 'ana' ? cat === 'ALL' && tab === 'genel' && HF === 'all' : cat !== 'ALL' && tab === 'puan'),
       git(y) { PGH = []; if (y === 'ana') { HF = 'all'; goHome(); } else { const c = cat !== 'ALL' ? cat : 'U17'; go(c); tab = 'puan'; } render(); } };
     const d = document.createElement('script'); d.src = '/deneme.js'; document.head.append(d);
