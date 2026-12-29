@@ -40,7 +40,7 @@
     { b: 'Maç sayfası', u: MAC, L: [
       { t: 'Maç olayları', h: '.mpage', x: 'Goller, kartlar ve değişiklikler doğru sırada ve doğru takımın tarafında mı?' },
       { t: 'Sahadaki kadro', h: '.mpitch', x: `Kaleci üstte olmalı. Yerler doğru mu? Bir oyuncuya ${D}, sayfası açılmalı.` },
-      { t: 'Maçın oyuncusu', h: '#motm', x: 'Oylama maçtan sonra 24 saat açık. Açıksa giriş yapıp oy ver, kapandıysa sonucu gör.' },
+      { u: '/', t: 'Maçın oyuncusu', h: '#s-oy>*', x: 'Oylama maçtan sonra 24 saat açık kalır ve kartı burada çıkar. Açıksa giriş yapıp oy ver. Kart yoksa bu adımı atla, bir maçtan sonra dene.' },
       { t: 'Paylaşma', h: '.shrw', x: 'Önce linki, sonra görseli paylaş. Görselde skor ve golcüler doğru mu?' },
       { u: nx, t: 'Oynanmamış maç', h: '.uck', x: `Maç öncesi bilgilere bak. “Takvime ekle” ve “Yol tarifi”ne ${D}. Saat ve saha doğru mu?` },
       { u: nx, z: 1, t: 'Canlı skor', h: '.mpage', x: 'Maç oynanırken dene. Skor ve dakika, sayfayı yenilemeden değişmeli. Ana sayfadaki sahada da aynı skor olmalı.' }] },
