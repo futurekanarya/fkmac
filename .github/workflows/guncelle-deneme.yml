@@ -21,7 +21,7 @@ jobs:
         run: python3 otomasyon/guncelle.py
       - name: Paylaşım önizlemeleri ve site haritası
         run: |
-          python3 -c "import PIL" 2>/dev/null || python3 -m pip install -q --break-system-packages pillow || python3 -m pip install -q pillow
+          python3 -c "import PIL" 2>/dev/null || python3 -m pip install -q --break-system-packages pillow==13.0.0 || python3 -m pip install -q pillow==13.0.0
           python3 otomasyon/sayfalar.py
       - name: Denetle
         run: python3 otomasyon/dogrula.py || true

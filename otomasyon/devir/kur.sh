@@ -7,7 +7,7 @@ mkdir -p "$KOK"; cd "$KOK"
 [ -d mn ] || git clone -q -o github -b main "$REPO" mn
 cd mn; git fetch -q github '+refs/heads/*:refs/remotes/github/*'
 [ -d ../td ] || git worktree add -q -B tema-deneme ../td github/tema-deneme
-cd ..; for d in turtest devtest story; do mkdir -p $d; cp -r "$B/araclar/$d/." $d/; done; cp "$B/araclar/guncelle-bildirim.patch" .
+cd ..; for d in turtest devtest story; do mkdir -p $d; cp -r "$B/araclar/$d/." $d/; done
 [ "$KOK" = /home/claude ] || grep -rl "/home/claude" turtest devtest | xargs sed -i "s#/home/claude#$KOK#g"
 mkdir -p turtest/{site,site_td,site_an,rp,p}; chmod +x turtest/*.sh devtest/*.sh
 (cd devtest && npm init -y >/dev/null && npm i --silent wrangler@4 acorn)

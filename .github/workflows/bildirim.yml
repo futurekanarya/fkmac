@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: '${{ github.ref_name }}' }  # her zaman dalın son hâli: bildirim durumu güncel olsun
-      - run: python3 -m pip install -q pywebpush
+      - run: python3 -m pip install -q pywebpush==2.5.0
       - name: Gönder
         env:
           BILDIRIM_ANAHTAR: ${{ secrets.BILDIRIM_ANAHTAR }}
@@ -37,10 +37,11 @@ jobs:
           git add otomasyon/bildirim-durum.json
           git diff --cached --quiet && exit 0
           git commit -q -m "Bildirim durumu [CF-Pages-Skip]"
-          for i in 1 2 3; do git pull -q --rebase origin "$DAL" && git push -q origin "HEAD:$DAL" && break; sleep 5; done
+          for i in 1 2 3; do git pull -q --rebase origin "$DAL" && git push -q origin "HEAD:$DAL" && exit 0; sleep 5; done
+          echo "::error::Bildirim durumu kaydedilemedi"; exit 1
       - name: Oylamayı aç
         # yeni sonuç siteye düşünce oylama ilk ziyaretçiyi beklemeden açılır; site "oylama açıldı" bildirimini kendisi başlatır
-        if: github.event_name == 'workflow_dispatch'
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
         env:
           SITE: ${{ github.ref_name == 'main' && 'https://fkmac.com' || 'https://tema-deneme.fkmac.pages.dev' }}
         run: |

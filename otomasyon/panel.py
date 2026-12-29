@@ -325,7 +325,7 @@ const ok=(c,m)=>{if(!c){console.error(m);process.exit(1)}};
 ok(Array.isArray(DATA.M)&&Array.isArray(DATA.G)&&Array.isArray(DATA.A)&&Array.isArray(UP),'veri yapısı');
 const ids=new Set();for(const m of DATA.M){ok(!ids.has(m.id),'çift maç '+m.id);ids.add(m.id);ok(typeof m.fb==='number'||m.fb==null,'skor '+m.id)}
 for(const u of UP)ok(!ids.has(u.id),'hem fikstürde hem sonuçta: '+u.id);
-for(const g of DATA.G)ok(ids.has(g.m)||true,'gol');
+for(const g of DATA.G)ok(ids.has(g.m),'maçı olmayan gol: '+g.m);
 ok(typeof IK==='object'&&typeof CN==='object'&&typeof YAY==='object'&&typeof ASEK==='object'&&typeof POS==='object'&&typeof POS2==='object'&&typeof PH==='object','sözlükler');
 '''
     r = subprocess.run(['node', '-'], input=kod, capture_output=True, text=True, cwd=ROOT)

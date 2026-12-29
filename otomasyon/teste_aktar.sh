@@ -4,7 +4,7 @@
 # Veri çalışma klasöründen değil origin/main'den alınır: onay bekleyen değişiklik test sitesine geçmez.
 # Çağıranlar: guncelle.yml (her çalışmada) ve panel.yml (main'e panelden kayıt gelince). GH_TOKEN ve actions: write gerekir.
 SITE=https://tema-deneme.fkmac.pages.dev
-VERI="data.js form.js uyl.js kariyer.js milli.js kariyer-ek.js sitemap.xml paylas.json otomasyon/kisi.json otomasyon/og.json img/og"
+VERI="data.js form.js uyl.js kariyer.js milli.js kariyer-ek.js yayin.js sitemap.xml paylas.json otomasyon/kisi.json otomasyon/og.json img/og"
 W=$(mktemp -d)/td
 git fetch -q --depth=1 origin main && ANA=$(git rev-parse FETCH_HEAD) || { echo "main alınamadı"; exit 0; }
 for i in 1 2 3 4; do

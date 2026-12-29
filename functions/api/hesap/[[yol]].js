@@ -156,7 +156,8 @@ export async function onRequest({ request, env, params }) {
       if (!adGecerli(ad)) return hata("ad-gecersiz");
       const var_ = await db.prepare(`SELECT id FROM uye WHERE ad=? COLLATE NOCASE AND id<>?`).bind(ad, u.id).first();
       if (var_) return hata("ad-alinmis", 409);
-      await db.prepare(`UPDATE uye SET ad=? WHERE id=?`).bind(ad, u.id).run();
+      try { await db.prepare(`UPDATE uye SET ad=? WHERE id=?`).bind(ad, u.id).run(); }
+      catch (e) { if (/UNIQUE/i.test(String(e))) return hata("ad-alinmis", 409); throw e; } // iki kişi aynı anda aynı adı aldı
       return json({ ok: true, ad });
     }
     if (yol === "cikis" && m === "POST") {

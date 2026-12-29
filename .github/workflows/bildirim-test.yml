@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m pip install -q pywebpush
+      - run: python3 -m pip install -q pywebpush==2.5.0
       - name: Gönder
         env:
           BILDIRIM_ANAHTAR: ${{ secrets.BILDIRIM_ANAHTAR }}

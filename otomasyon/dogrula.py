@@ -6,7 +6,7 @@ golleri değişirse, maç silinirse, oyuncu kayıtları azalırsa ya da veri dos
 import json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-IZINLI = {'data.js', 'form.js', 'uyl.js', 'kariyer.js', 'milli.js', 'otomasyon/kisi.json', 'sitemap.xml', 'paylas.json', 'otomasyon/og.json'}
+IZINLI = {'data.js', 'form.js', 'uyl.js', 'kariyer.js', 'milli.js', 'yayin.js', 'otomasyon/kisi.json', 'sitemap.xml', 'paylas.json', 'otomasyon/og.json'}
 OG = re.compile(r'img/og/[pm]/[a-z0-9-]{1,80}\.jpg')  # paylaşım önizleme görselleri (otomasyon/sayfalar.py)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -53,7 +53,7 @@ def main():
             if len(pj.get('p', {})) < 50 or len(pj.get('m', {})) < 20: neden.append('paylas.json eksik görünüyor')
         except Exception: neden.append('paylas.json okunamadı')
     # dosyalar tarayıcıda çalışır mı
-    for f in ['data.js', 'form.js', 'uyl.js', 'kariyer.js']:
+    for f in ['data.js', 'form.js', 'uyl.js', 'kariyer.js', 'milli.js', 'yayin.js']:
         if os.path.exists(os.path.join(ROOT, f)):
             r = subprocess.run(['node', '--check', os.path.join(ROOT, f)], capture_output=True, text=True)
             if r.returncode: neden.append(f'{f} sözdizimi hatalı')
@@ -82,6 +82,12 @@ def main():
             if gE and (sorted(x[0] for x in gE) != sorted(x[0] for x in gY) or any(mi and (p, mi) not in gY for p, mi in gE)):
                 neden.append(f"bitmiş maçın golleri değişti: {m['c']} {m['d']} {m['o']}")
                 detay.append({'tur': 'gol', 'mac': etiket(n), 'once': gol_listesi(E, m['id']), 'sonra': gol_listesi(Y, m['id'])})
+            # rakip golleri: eksilmesin, yazılmış golcü kaybolmasın (yeni ad ya da dakika eklenmesi serbest)
+            rE = [adfix(g.get('p') or '') for g in E['G'] if g['m'] == m['id'] and not g.get('fb')]
+            rY = [adfix(g.get('p') or '') for g in Y['G'] if g['m'] == m['id'] and not g.get('fb')]
+            if len(rY) < len(rE) or any(p and rE.count(p) > rY.count(p) for p in rE):
+                neden.append(f"bitmiş maçın rakip golleri değişti: {m['c']} {m['d']} {m['o']}")
+                detay.append({'tur': 'gol', 'mac': etiket(n), 'once': gol_listesi(E, m['id']), 'sonra': gol_listesi(Y, m['id'])})
         if len(Y['A']) < len(E['A']): neden.append(f"oyuncu kayıtları azaldı ({len(E['A'])} → {len(Y['A'])})")
         for m in Y['M']:
             if not (0 <= m['fb'] <= 30 and 0 <= m['op'] <= 30): neden.append(f"olağan dışı skor: {m['c']} {m['d']} {m['fb']}-{m['op']}")
@@ -98,6 +104,13 @@ def main():
                 elif (m.get('fb'), m.get('op')) != (n.get('fb'), n.get('op')): neden.append(f"UEFA bitmiş maç skoru değişti: {m['d']} {m['o']}")
     except Exception as e:
         neden.append(f'uyl.js denetlenemedi ({e})')
+    # milli maçlar ve yayın linkleri: dosya okunuyor mu, kayıt kaybı var mı
+    for f, ad in (('milli.js', 'MIL'), ('yayin.js', 'YAY')):
+        try:
+            n, e = yukle(open(os.path.join(ROOT, f), encoding='utf-8').read(), ad), yukle(eski(f), ad)
+            if n is None: neden.append(f'{f} okunamadı')
+            elif e and len(n) < len(e): neden.append(f'{f} kayıtları azaldı ({len(e)} → {len(n)})')
+        except Exception as x: neden.append(f'{f} denetlenemedi ({x})')
     guvenli = not neden
     print('GÜVENLİ' if guvenli else 'ONAY GEREKİYOR:\n- ' + '\n- '.join(neden))
     gh = os.environ.get('GITHUB_OUTPUT')

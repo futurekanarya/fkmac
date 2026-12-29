@@ -343,13 +343,21 @@ def main():
             gl = canli_goller(cn)
             # gönderilen goller imzayla tutulur (dakika|golcü): silinip yeniden girilen ya da düzeltilen gol tekrar gitmez, yenisi kaçmaz
             durum.setdefault('goli', {})
-            imza = [f"{dk}|{golcu}" for dk, golcu, _, _, _ in gl]
+            # imza: golcü + kaçıncı golü (dakika yok: 23' → 24' düzeltmesi ikinci bildirim göndermez, dakikasız iki gol karışmaz)
+            imza, kac = [], {}
+            for _, golcu, _, _, _ in gl:
+                kac[golcu] = kac.get(golcu, 0) + 1
+                imza.append(f"{golcu}#{kac[golcu]}")
+            onceki = durum['gol'].get(mid, 0)
             gorulen = durum['goli'].get(mid)
-            if gorulen is None:  # eski biçim: sayıdan geç
-                gorulen = imza[:durum['gol'].get(mid, 0)]
+            if gorulen is None or any('|' in x for x in gorulen):  # eski biçim: sayıdan geç
+                gorulen = imza[:onceki]
+            # yalnızca gol sayısı arttıysa ve arttığı kadar: adı düzeltilen gol yeni gol sayılmaz
+            yeni_gol = [i for i in imza if i not in gorulen]
+            yeni_gol = set(yeni_gol[-(len(gl) - onceki):]) if len(gl) > onceki else set()
             if not ilk_kez and (tarih(mac[mid]['d']) == bugun or mid in PANEL):
                 for (dk, golcu, asist, fb, op), i in zip(gl, imza):
-                    if i not in gorulen:
+                    if i in yeni_gol:
                         gonder.append(('gol', mac[mid]['c'], gol_mesaji(mac[mid], dk, golcu, asist, fb, op), ([x for x in (golcu, asist) if x and str(x).lower() not in ('rakip', 'kk')], o_gol(mac[mid], dk, golcu, asist, fb, op))))
             durum['goli'][mid] = sorted(set(gorulen) | set(imza))[-60:]
             durum['gol'][mid] = len(gl)
@@ -442,8 +450,11 @@ def main():
                 except Exception as e:
                     print('gönderilemedi', str(e)[:120])
         if olu:
-            istek(a.api, 'sil', anahtar, {'ids': sorted(olu)})
-        print(f'{n} bildirim gönderildi, {len(olu)} geçersiz abonelik silindi')
+            try:
+                istek(a.api, 'sil', anahtar, {'ids': sorted(olu)})
+            except (SystemExit, Exception) as e:  # silinemese de durum kaydedilir: aynı bildirim bir daha gitmez
+                print('geçersiz abonelikler silinemedi:', str(e)[:160])
+        print(f'{n} bildirim gönderildi, {len(olu)} geçersiz abonelik')
     if durum is not None and not a.test and not a.ornek and not a.kuru:
         durum['sonuc'] = durum['sonuc'][-400:]; durum['gun'] = durum['gun'][-400:]; durum['ilk11'] = durum.get('ilk11', [])[-400:]
         for k in ('basla', 'devre', 'y2', 'ms', 'saat1', 'oya', 'oyk'):

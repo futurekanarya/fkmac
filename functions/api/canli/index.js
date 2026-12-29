@@ -26,7 +26,9 @@ async function hatirlat(req, env) {
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS ${T} (k TEXT PRIMARY KEY, z INTEGER NOT NULL)`).run();
   for (const u of L) {
     const r = await env.DB.prepare(`INSERT OR IGNORE INTO ${T} (k, z) VALUES (?, ?)`).bind(`saat-${u.id}-${u.z}`, Math.floor(Date.now() / 1000)).run();
-    if (r.meta && r.meta.changes) await tetikle(env, "saat-" + u.id);
+    if (!r.meta || !r.meta.changes) continue;
+    // GitHub cevap vermezse işaret silinir: bir sonraki ziyarette yeniden denenir
+    if (!(await tetikle(env, "saat-" + u.id).catch(() => false))) await env.DB.prepare(`DELETE FROM ${T} WHERE k=?`).bind(`saat-${u.id}-${u.z}`).run();
   }
 }
 
