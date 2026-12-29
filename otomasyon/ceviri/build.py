@@ -102,7 +102,7 @@ def translate(src, T, li):
 def guard(lang):
     pre = "window.FKCEVIRI=1;window.FKDIL='%s';" % lang if lang != 'tr' else ''
     langs = json.dumps(LANGS).replace('"', "'")
-    return (GUARD_MARK + pre + "if(window.FKDIL===undefined){try{window.FKDIL=localStorage.getItem('fk_dil')||'tr'}catch(e){window.FKDIL='tr'}}"
+    return (GUARD_MARK + pre + "if(window.FKDIL===undefined){try{window.FKDIL=localStorage.getItem('fk_dil')||'tr'}catch(e){window.FKDIL=(/^fkdil=(\\w+)$/.exec(window.name)||[])[1]||'tr'}}"
             "if(!window.FKCEVIRI&&" + langs + ".includes(window.FKDIL)){const s=document.createElement('script');"
             "s.src='app.'+window.FKDIL+'.js'+((document.currentScript&&document.currentScript.src.match(/\\?v=\\w+/))||[''])[0];document.head.append(s)}else\n")
 

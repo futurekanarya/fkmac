@@ -1,4 +1,4 @@
-/*FKDIL*/if(window.FKDIL===undefined){try{window.FKDIL=localStorage.getItem('fk_dil')||'tr'}catch(e){window.FKDIL='tr'}}if(!window.FKCEVIRI&&['en'].includes(window.FKDIL)){const s=document.createElement('script');s.src='app.'+window.FKDIL+'.js'+((document.currentScript&&document.currentScript.src.match(/\?v=\w+/))||[''])[0];document.head.append(s)}else
+/*FKDIL*/if(window.FKDIL===undefined){try{window.FKDIL=localStorage.getItem('fk_dil')||'tr'}catch(e){window.FKDIL=(/^fkdil=(\w+)$/.exec(window.name)||[])[1]||'tr'}}if(!window.FKCEVIRI&&['en'].includes(window.FKDIL)){const s=document.createElement('script');s.src='app.'+window.FKDIL+'.js'+((document.currentScript&&document.currentScript.src.match(/\?v=\w+/))||[''])[0];document.head.append(s)}else
 {/* iPhone'da ana ekrandan açılan uygulama: iOS sayfayı görünen alandan durum çubuğu kadar uzun sayıyor, kaydırınca üst başlıkla alt menü yerinden oynuyordu.
    Bu yüzden yalnızca orada sayfanın kendisi değil, görünen alan boyundaki body kayar; aşağıdaki kaydırma komutları ona yönlenir. */
 const KAB=navigator.standalone===true&&/iPhone/.test(navigator.userAgent)?document.body:null;
@@ -1205,7 +1205,7 @@ document.addEventListener('keydown',e=>{if(TI<0)return;if(e.key==='Escape'){e.pr
 const DILLER=[['tr','Türkçe'],['en','English']],DILAD=Object.fromEntries(DILLER),DILNOW=window.FKDIL||'tr';
 const DILSOR={en:['Read this site in English?','English']};
 function dilSheet(){stack.push(['c','dil']);openSheet(`<div class="ph"><button class="back" id="bk">← Geri</button><h3 style="margin:12px 0 4px">Dil · Language</h3></div><div class="pb"><section class="card dils">${DILLER.map(([k,l])=>`<button class="dilb${DILNOW===k?' on':''}" data-dil="${k}" lang="${k}">${l}${DILNOW===k?' <i>✓</i>':''}</button>`).join('')}</section></div>`)}
-function dilSec(k){try{localStorage.setItem('fk_dil',k);localStorage.setItem('fk_dilsor','1')}catch(e){}if(k===DILNOW){document.getElementById('dilbar')?.remove();shut();turIlk();return}location.reload()}
+function dilSec(k){try{localStorage.setItem('fk_dil',k);localStorage.setItem('fk_dilsor','1')}catch(e){window.name='fkdil='+k}if(k===DILNOW){document.getElementById('dilbar')?.remove();shut();turIlk();return}location.reload()}
 function dilOner(){try{if(localStorage.getItem('fk_dil')||localStorage.getItem('fk_dilsor'))return false}catch(e){return false}
   const L=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'tr']).map(x=>String(x).slice(0,2).toLowerCase());
   if(!L.length||L.includes('tr'))return false;const b=DILSOR[L[0]]?L[0]:'en';
@@ -1220,7 +1220,7 @@ function yeniAc(){try{localStorage.setItem('fk_yeni',YSUR)}catch(e){}
 function yeniGoster(d){let ys=null;try{ys=localStorage.getItem('fk_yeni')}catch(e){return}if(ys===YSUR)return;setTimeout(()=>{if(document.querySelector('dialog[open]')||document.getElementById('tur'))return;yeniAc()},d||700)}
 /* Hareket: sekme işareti, kayma yönü, büyüyen maç kartı, sayı sayacı, canlı skor, yükleme iskeleti. Hareketi azalt açıksa hepsi kapalı. */
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches,HT=document.documentElement;
-/* 28 Aralık yenilikleri telefonda kalıcı. Bilgisayarda deneme.js panelindeki eski/yeni seçimine bağlı (geçici, yalnızca test sitesi). */
+/* 28 Aralık yenilikleri telefonda kalıcı. Bilgisayarda testtur.js turundaki eski/yeni seçimine bağlı (geçici, yalnızca test sitesi). */
 const DEN=/^tema-deneme\.|^127\.0\.0\.1$/.test(location.hostname);let DENS={};if(DEN)try{DENS=JSON.parse(localStorage.getItem('fk_den2')||'{}').s||{}}catch(e){}
 const TELM=matchMedia('(max-width:760px)'),DN=k=>TELM.matches||DENS[k]==='y';
 /* hareket süresi ve eğrisi: ortak ayar seçiliyse iki süre, tek eğri */
@@ -1787,11 +1787,12 @@ document.addEventListener('error',e=>{const i=e.target;if(!(i instanceof HTMLIma
   document.addEventListener('keydown', (e) => { if (e.key === '/' && !TEL && !e.ctrlKey && !e.metaKey && !e.target.closest('input,textarea,select,[contenteditable]') && !$('dialog[open]')) { e.preventDefault(); $('#q').focus(); } });
   MQ.addEventListener('change', () => { TEL = MQ.matches; HT.classList.toggle('hrk', DN('hareket')); ustBar(); render(); });
   HT.classList.toggle('hrk', DN('hareket'));
-  if (DEN && !EN && !TEL) { /* deneme paneli: seçimleri uygular, ilgili sayfaya götürür */
-    window.FKD = { sec(o) { DENS = o; HT.classList.toggle('hrk', DN('hareket')); render(); },
+  if (DEN && !EN) { /* deneme turu: ilgili sayfaya götürür, seçimleri uygular */
+    window.FKF = (k) => { if (HF !== k) { HF = k; render(); } };
+    if (!TEL) window.FKD = { sec(o) { DENS = o; HT.classList.toggle('hrk', DN('hareket')); render(); },
       yerde: (y) => !pg && (y === 'ana' ? cat === 'ALL' && tab === 'genel' && HF === 'all' : cat !== 'ALL' && tab === 'puan'),
       git(y) { PGH = []; if (y === 'ana') { HF = 'all'; goHome(); } else { const c = cat !== 'ALL' ? cat : 'U17'; go(c); tab = 'puan'; } render(); } };
-    const d = document.createElement('script'); d.src = '/deneme.js'; document.head.append(d);
+    const d = document.createElement('script'); d.src = '/testtur.js'; d.dataset.m = (SIRADAKI('ALL') || {}).id || ''; document.head.append(d);
   }
   ustBar(); DZ();
 }
