@@ -1197,3 +1197,6 @@ ul.yeni i .ic{width:21px;height:21px;color:var(--yel)}
 .rpl.pdg>*{min-width:max-content}@media(max-width:350px){.rpl.pdg:not(.dar){grid-template-columns:auto auto auto;gap:5px}.rpl.pdg .btn,.rpl.pdg .fol{font-size:12px;padding:0 5px}}
 @media(max-width:760px){.szt{grid-template-columns:minmax(38px,max-content) repeat(6,minmax(0,1fr))}}
 @media(max-width:760px){.hpair2>.card:last-child>.hss>.hs,.hpair>.card>.hss>.hs{flex:1 0 auto;max-height:none}.flinks .fbb{min-width:max-content}.foot .flinks.dar{grid-template-columns:repeat(2,auto)}.ftop{flex-wrap:wrap;gap:0 8px}.ftop>*{flex:none}}
+@media(max-width:385px){.tkl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px}.tkl .lnk{grid-column:2;justify-self:start;padding:2px 0;min-height:0}.tkl .mini{grid-row:1/3}}
+.fi .fin>b{white-space:normal;overflow:visible;line-height:1.25}
+@media(max-width:335px){.tkl b{font-size:15px}}
