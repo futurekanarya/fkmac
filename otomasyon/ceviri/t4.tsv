@@ -145,7 +145,7 @@ Takip ettiklerim	Following	Gefolgt	Gevolgd	Suivis
 Takım ›	Team ›	Team ›	Team ›	Équipe ›
 Takımını seç	Pick your team	Wähle dein Team	Kies je team	Choisis ton équipe
 Tüm maçlar ›	All matches ›	Alle Spiele ›	Alle wedstrijden ›	Tous les matchs ›
-form, sıralama ve maça geri sayım burada görünür	form, standing and match countdown appear here	Form, Platzierung und Countdown erscheinen hier	vorm, stand en aftelling verschijnen hier	forme, classement et compte à rebours ici
+form, sıralama ve sıradaki maç burada görünür	form, standing and next match appear here	Form, Platzierung und Countdown erscheinen hier	vorm, stand en aftelling verschijnen hier	forme, classement et compte à rebours ici
 goller · ilk 11'ler · maçın oyuncusu	goals · line-ups · player of the match	Tore · Aufstellungen · Spieler des Spiels	goals · opstellingen · speler van de wedstrijd	buts · compositions · joueur du match
 · Maç sonu	· Full time	· Spielende	· Einde	· Fin du match
 İstatistikler	Stats	Statistiken	Statistieken	Statistiques
@@ -212,7 +212,7 @@ Seçim kapandı.	Voting has closed.	∅	∅	∅
 Skor şeridi	Score strip	∅	∅	∅
 Takımlarımızın son sonuçları hep burada. Oka dokununca hepsi açılır, skora dokununca maç sayfası gelir.	Our teams' latest results are always here. Tap the arrow to open them all, or tap a score to see the match.	∅	∅	∅
 Takımların	Your teams	∅	∅	∅
-Takımını seç; formu, sırası ve sıradaki maça kalan süre ana sayfanda dursun.	Pick your team and keep its form, position and the countdown to its next match on your home page.	∅	∅	∅
+Takımını seç; formu, sırası ve sıradaki maçı ana sayfanda dursun.	Pick your team and keep its form, position and next match on your home page.	∅	∅	∅
 Maçın oyuncusu	Player of the match	∅	∅	∅
 Maçtan sonra 24 saat boyunca en iyi oynayanı sen seçersin. Oy vermek için giriş yapman yeterli.	For 24 hours after each match you choose who played best. Just sign in to vote.	∅	∅	∅
 Haftanın bütün sonuçları, golcüleri ve öne çıkanları tek sayfada. Pazar akşamından çarşamba akşamına kadar kendi 11'ini de kurabilirsin.	All results, scorers and highlights of the week on one page. From Sunday evening to Wednesday evening you can also build your own XI.	∅	∅	∅
@@ -326,3 +326,4 @@ Evet, İngilizce de var. Dili sayfanın altındaki dil düğmesinden değiştire
 Dil · Language	Language · Dil	∅	∅	∅
 Oyuncu sayfasındaki “Takip et” düğmesiyle oyuncu seçersen burası açılır.	Follow players with the “Follow” button on their page to switch this on.	∅	∅	∅
 Hesabın:	Your account:	∅	∅	∅
+Daha az göster	Show less	∅	∅	∅
