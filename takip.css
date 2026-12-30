@@ -1215,3 +1215,5 @@ ul.yeni i .ic{width:21px;height:21px;color:var(--yel)}
 @media(max-width:389px){.phd .phi{position:relative}.phn{position:absolute;left:56px;top:calc(50% + 8px);margin:0;font-size:46px;text-shadow:0 0 3px #0a1248,0 0 3px #0a1248,0 0 6px #0a1248,0 0 6px #0a1248}}
 @media(min-width:351px) and (max-width:389px){.kad .c-no{width:24px}.kad .c-n{width:31px}.kad .c-n2{width:36px}.kad .c-e{width:26px}.kfo{gap:6px}.kfo .av{width:26px;height:26px;font-size:10px}.kad td:nth-child(2) b{font-size:12.5px;letter-spacing:-.015em}}
 @media(max-width:350px){.phd .phi{gap:12px}.phd .phi>.av{width:68px!important;height:68px!important}.phd h1{font-size:19px}.phn{left:44px;top:calc(50% + 2px)}}
+
+@media(max-width:389px){#dnf1{min-height:121px;align-items:center}}
