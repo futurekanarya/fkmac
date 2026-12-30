@@ -240,14 +240,14 @@ async function oyGecersiz(tur, k, uid) {
   oylar();
 }
 // haftanın 11'i: hafta hafta en çok seçilenler ve kimin kimi seçtiği
-const h11Bitis = (h) => Date.parse(h + 'T00:00:00Z') / 1000 + 9 * 86400 + 18 * 3600;
+const h11Yari = 'ilkyari-2026', h11Bitis = (h) => h === h11Yari ? Date.UTC(2027, 0, 17, 17) / 1000 : Date.parse(h + 'T00:00:00Z') / 1000 + 9 * 86400 + 18 * 3600;
 const H11AD = { KL: 'Kaleci', DF: 'Defans', OS: 'Orta saha', FV: 'Forvet' };
 function onbirler(L, sa) {
   const G = {}; for (const x of L) (G[x.h] = G[x.h] || []).push(x);
   const hf = (h) => { const [y, a, g] = h.split('-').map(Number), f = (n) => new Date(Date.UTC(y, a - 1, g + n)).toLocaleDateString('tr-TR', { timeZone: 'UTC', day: 'numeric', month: 'long' }); return f(0) + ' – ' + f(6); };
   return Object.keys(G).sort().reverse().map((h) => {
     const X = G[h], gc = X.filter((x) => x.gec).length, b = h11Bitis(h), acik = Date.now() / 1000 < b, k = 'h' + h;
-    return `<div class="kart oyk"><div class="oybas"><span class="kt">11</span><b>Haftanın 11'i · ${hf(h)}</b></div><p class="not" style="margin:2px 0 8px">${acik ? '<b class="acik">Açık</b> · ' + sa(b) + "'e kadar" : 'Kapandı'} · ${X.length - gc} üye seçti${gc ? ` · <b class="gecs">${gc} geçersiz</b>` : ''}</p>
+    return `<div class="kart oyk"><div class="oybas"><span class="kt">11</span><b>${h === h11Yari ? "İlk yarının en iyi 11'i · 2026-27" : "Haftanın 11'i · " + hf(h)}</b></div><p class="not" style="margin:2px 0 8px">${acik ? '<b class="acik">Açık</b> · ' + sa(b) + "'e kadar" : 'Kapandı'} · ${X.length - gc} üye seçti${gc ? ` · <b class="gecs">${gc} geçersiz</b>` : ''}</p>
       ${Object.keys(H11AD).map((z) => { const say = {}; X.filter((x) => !x.gec).forEach((x) => (x.v[z] || []).forEach((n) => { say[n] = (say[n] || 0) + 1; })); const S = Object.entries(say).sort((p, q) => q[1] - p[1] || p[0].localeCompare(q[0], 'tr')); return `<p class="h11z"><b>${H11AD[z]}</b> ${S.slice(0, 8).map(([n, c]) => `${esc(n)} <em>${c}</em>`).join(', ')}${S.length > 8 ? ` <span>+${S.length - 8} oyuncu</span>` : ''}</p>`; }).join('')}
       <button class="ikinci" data-oykim="${k}">${OYAC.has(k) ? 'Gizle' : 'Kim kimi seçti?'}</button>${OYAC.has(k) ? `<div class="oykim">${X.map((x) => oySatir('h', h, x, '', `<p class="oy11">${Object.keys(H11AD).map((z) => `<span>${(x.v[z] || []).map(esc).join(', ')}</span>`).join('')}</p>`)).join('')}</div>` : ''}</div>`;
   }).join('');

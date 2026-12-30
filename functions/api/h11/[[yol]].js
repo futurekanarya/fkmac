@@ -1,7 +1,8 @@
 // FK Maç Merkezi · haftanın 11'i (Cloudflare Pages Functions + D1)
 // Hafta pazartesi–pazar. Seçim pazar 20.00'de açılır, çarşamba 21.00'de (Türkiye) kapanır. Üye başına 1 on bir, açıkken değiştirilebilir.
+// İlk yarının 11'i de buradan yürür (h = YARI.k); o sürerken haftalık seçim açılmaz.
 // Kapanınca her bölgede en çok seçilenlerden tek bir 11 çıkar. Kimin kimi seçtiğini yalnızca yönetici, panelden görür (/api/panel/oylar).
-import { json, hata, simdi, kimOturum, ayniKaynak, veri, site, iptalTablo, SAYI, PZT, haftaBitis, haftaAday, haftaSonuc } from "../../_ortak.js";
+import { json, hata, simdi, kimOturum, ayniKaynak, veri, site, iptalTablo, SAYI, PZT, YARI, haftaAra, haftaBitis, haftaAday, haftaSonuc } from "../../_ortak.js";
 
 const ILK = "2026-12-14";   // ilk seçim haftası; öncekiler için kayıt açılmaz
 
@@ -15,7 +16,7 @@ async function sema(db, a) {
   ]);
   semaHazir = true;
 }
-const gecerli = (h) => /^\d{4}-\d\d-\d\d$/.test(h) && new Date(PZT(h) * 1000).getUTCDay() === 1;
+const gecerli = (h) => h === YARI.k || /^\d{4}-\d\d-\d\d$/.test(h) && new Date(PZT(h) * 1000).getUTCDay() === 1;
 
 export async function onRequest({ request: req, env, params }) {
   if (!env.DB) return hata("veritabani-yok", 503);
@@ -23,8 +24,8 @@ export async function onRequest({ request: req, env, params }) {
   if (!gecerli(h)) return hata("hafta", 404);
   try {
     await sema(db, a);
-    const t = simdi(), acilis = PZT(h) + 6 * 86400 + 17 * 3600, bitis = haftaBitis(h);
-    if (h < ILK || t < acilis) return req.method === "GET" ? json({ ok: true, h, acik: false, acilis, bitis, benim: null, sonuc: null }) : hata("kapali", 409);
+    const t = simdi(), acilis = h === YARI.k ? YARI.acilis : PZT(h) + 6 * 86400 + 17 * 3600, bitis = haftaBitis(h);
+    if (h < ILK || haftaAra(h) || t < acilis) return req.method === "GET" ? json({ ok: true, h, acik: false, acilis, bitis, benim: null, sonuc: null }) : hata("kapali", 409);
     const A = t < bitis ? haftaAday(await veri(req, env), h) : null, acik = !!A && Object.keys(A).length >= 22;
     const ben = await kimOturum(req, db);
     if (req.method === "GET") {

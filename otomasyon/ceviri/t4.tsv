@@ -227,7 +227,7 @@ Bütün sonuçlar, golcüler ve öne çıkanlar tek sayfada.	All results, scorer
 İlk 11, gol, maç sonucu ve takip ettiğin oyuncular. Hangisini istediğini sen seçersin.	Line-ups, goals, full-time scores and the players you follow. You choose what you want.	∅	∅	∅
 Yeni ana sayfa	New home page	∅	∅	∅
 Kısa turu başlat	Start the short tour	∅	∅	∅
-<b>Maçın oyuncusu ve haftanın 11’i</b> hesap gerektirir. Seçimin kullanıcı adınla birlikte saklanır ve sitede gösterilmez; ziyaretçiler yalnızca sonucu görür. Kayıtlara yalnızca site yönetimi erişebilir; bunun nedeni bot oylarını ve aynı kişinin birden çok hesapla oy vermesini önleyip oylamayı adil tutmaktır. Şüpheli oylar geçersiz sayılabilir. Hesabını silersen seçimlerin isimsiz kalır.	<b>Player of the match and team of the week</b> need an account. Your picks are stored with your username and are not shown on the site; visitors only see the result. Only the site team can access the records, to keep voting fair: to stop bot votes and one person voting from several accounts. Suspicious votes may be excluded. If you delete your account, your picks stay without a name.	∅	∅	∅
+<b>Maçın oyuncusu, haftanın 11’i ve ilk yarının en iyi 11’i</b> hesap gerektirir. Seçimin kullanıcı adınla birlikte saklanır ve sitede gösterilmez; ziyaretçiler yalnızca sonucu görür. Kayıtlara yalnızca site yönetimi erişebilir; bunun nedeni bot oylarını ve aynı kişinin birden çok hesapla oy vermesini önleyip oylamayı adil tutmaktır. Şüpheli oylar geçersiz sayılabilir. Hesabını silersen seçimlerin isimsiz kalır.	<b>Player of the match, team of the week and team of the first half</b> need an account. Your picks are stored with your username and are not shown on the site; visitors only see the result. Only the site team can access the records, to keep voting fair: to stop bot votes and one person voting from several accounts. Suspicious votes may be excluded. If you delete your account, your picks stay without a name.	∅	∅	∅
 Haftanın özeti ve 11’i	Week in review and team of the week	∅	∅	∅
 Skor şeridi, senin takımların, gelecek maçlar ve telefonda alt menü.	Score strip, your teams, upcoming matches and a bottom menu on phones.	∅	∅	∅
 Alt menü	Bottom menu	∅	∅	∅
@@ -327,3 +327,7 @@ Dil · Language	Language · Dil	∅	∅	∅
 Oyuncu sayfasındaki “Takip et” düğmesiyle oyuncu seçersen burası açılır.	Follow players with the “Follow” button on their page to switch this on.	∅	∅	∅
 Hesabın:	Your account:	∅	∅	∅
 Daha az göster	Show less	∅	∅	∅
+Ligin ilk yarısında oynayan oyunculardan herkes kendi 11'ini kurar, en çok seçilenler ilk yarının en iyi 11'i olur. Seçim 17 Ocak Pazar 20.00'ye kadar açık (Türkiye saati). Bu sürede haftanın 11'i seçilmez, 24 Ocak'ta yeniden başlar.	Everyone builds their own XI from the players who played in the first half of the league season, and the most picked players make the team of the first half. Picks are open until Sunday 17 January at 20:00 (Turkey time). There is no team of the week during this period; it returns on 24 January.	∅	∅	∅
+İlk yarının en iyi 11'i nasıl belli oluyor?	How is the team of the first half decided?	∅	∅	∅
+İlk yarının en iyi 11'i	Team of the first half	∅	∅	∅
+Ligin ilk yarısında oynayan gençlerimizden kendi 11’ini kur.	Build your own XI from the academy players who played in the first half of the league season.	∅	∅	∅

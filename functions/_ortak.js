@@ -34,7 +34,7 @@ export async function veri(req, env) {
   for (const x of D.M || []) {
     if (x.fb == null || !oy[x.id]) continue;
     const [g, ay, y] = x.d.split("."), [s, d] = (x.t || "12:00").split(":");
-    L[x.id] = { gun: y + ay + g, bas: Date.UTC(+y, +ay - 1, +g, +s - 3, +d) / 1000, aday: [...new Set(oy[x.id].map((z) => z[0]))], dk: Object.fromEntries(oy[x.id]) };
+    L[x.id] = { gun: y + ay + g, bas: Date.UTC(+y, +ay - 1, +g, +s - 3, +d) / 1000, c: x.c, w: +x.w || 0, aday: [...new Set(oy[x.id].map((z) => z[0]))], dk: Object.fromEntries(oy[x.id]) };
   }
   VERI = L; VERI_T = Date.now();
   return L;
@@ -58,11 +58,16 @@ export async function macSonuc(db, a, mid) {
 // ---- haftanın 11'i ----
 export const SAYI = { KL: 1, DF: 4, OS: 3, FV: 3 };
 export const PZT = (h) => { const [y, a, g] = h.split("-").map(Number); return Date.UTC(y, a - 1, g) / 1000; };
-export const haftaBitis = (h) => PZT(h) + 9 * 86400 + 18 * 3600;   // çarşamba 21.00 (Türkiye)
+// İlk yarının 11'i: haftanın 11'i ile aynı tabloda, hafta yerine bu anahtarla durur. Aynı değerler app.js ve panel.js içinde.
+export const YARI = { k: "ilkyari-2026", acilis: Date.UTC(2026, 11, 30) / 1000, bitis: Date.UTC(2027, 0, 17, 17) / 1000 };
+export const yariMac = (m) => m.w > 0 && m.w <= (m.c === "U19" ? 17 : 15) && m.bas < YARI.bitis;
+// İlk yarının 11'i sürerken haftanın 11'i açılmaz
+export const haftaAra = (h) => h >= "2026-12-28" && h <= "2027-01-11";
+export const haftaBitis = (h) => h === YARI.k ? YARI.bitis : PZT(h) + 9 * 86400 + 18 * 3600;   // çarşamba 21.00 (Türkiye)
 // O hafta süre alan oyuncularımız ve dakikaları
 export function haftaAday(V, h) {
   const a = PZT(h) - 3 * 3600, b = a + 7 * 86400, o = {};
-  for (const m of Object.values(V)) if (m.bas >= a && m.bas < b) for (const [n, d] of Object.entries(m.dk)) o[n] = (o[n] || 0) + d;
+  for (const m of Object.values(V)) if (h === YARI.k ? yariMac(m) : m.bas >= a && m.bas < b) for (const [n, d] of Object.entries(m.dk)) o[n] = (o[n] || 0) + d;
   return o;
 }
 function onbir(L, dk) {
