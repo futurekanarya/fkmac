@@ -1336,10 +1336,12 @@ const hfAd=m=>[m.h?'Fenerbahçe':m.o,m.h?m.o:'Fenerbahçe'].map(esc);
 const haftaSatir=m=>hfSatir(m,`${m.uyl?'data-u':'data-m'}="${m.id}"`,hfAd(m).join(` ${SKR(m)} `),`<b class="sc ${res(m)}">${SKR(m)}</b>`);
 const haftaUp=u=>hfSatir(u,`data-up="${UPS.indexOf(u)}"`,hfAd(u).join(' – ')+' · '+esc(TT(u.d,u.t)),`<b class="tim">${esc(TT(u.d,u.t))||'–'}</b>`);
 /* bilgisayarda iki sütun: "Sırada ne var?" kısa kalan sütuna gider, altta boşluk kalmaz */
-/* geniş ekranda ana sayfa: sıra tablosu, sayfayı kısaltıyorsa sağ sütunun altına geçer */
-function anaDenge(){const sol=document.querySelector('.ana2>div'),sag=document.querySelector('.ana2 .hpair'),k=document.querySelector('.ana2 .tlf:not(.kis)');if(!sol||!sag||!k)return;
-  if(k.parentElement!==sol)sol.insertBefore(k,sol.querySelector('.tlf.kis'));if(innerWidth<1200||document.getElementById('hfx').dataset.f!=='all')return;
-  const a=sol.offsetHeight,b=sag.offsetHeight,h=k.offsetHeight;if(h&&Math.max(a-h,b+h)<Math.max(a,b))sag.append(k)}
+/* geniş ekranda ana sayfa: sıra tablosu ve "Takımını seç", sayfayı kısaltıyorsa sağ sütunun altına geçer. Dört yerleşim ölçülür, en kısası kalır */
+function anaDenge(){const sol=document.querySelector('.ana2>div'),sag=document.querySelector('.ana2 .hpair');if(!sol||!sag)return;const k=document.querySelector('.ana2 .tlf:not(.kis)'),t=document.querySelector('.ana2 .tkb,.ana2 .tks'),f=document.activeElement;
+  const kur=(x,y)=>{if(k){if(x)sag.append(k);else if(k.parentElement!==sol)sol.insertBefore(k,sol.querySelector('.tlf.kis'))}if(t){if(y)sag.append(t);else if(t.parentElement!==sol)sol.append(t)}};
+  if(innerWidth<1200||document.getElementById('hfx').dataset.f!=='all'){sol.classList.remove('tkd');kur(false,false)}
+  else{sol.classList.remove('tkd');kur(false,false);const g=!!k&&k.offsetHeight>0;let en=1/0,s=[false,false];for(const d of g?[[false,false],[true,false],[false,true],[true,true]]:[[false,false],[false,true]]){kur(...d);sol.classList.toggle('tkd',g&&d[1]);const h=Math.max(sol.offsetHeight,sag.offsetHeight);if(h<en-4){en=h;s=d}}kur(...s);sol.classList.toggle('tkd',g&&s[1])}
+  if(f&&f!==document.activeElement&&f.isConnected)f.focus({preventScroll:true})}
 document.addEventListener('click',e=>{if(e.target.closest('[data-hf]'))setTimeout(anaDenge,0)});
 function hfDenge(){anaDenge();const a=document.querySelector('.hfsol'),b=document.querySelector('.hfsag'),o=document.querySelector('.hfiki .o5');if(!a||!b||!o||innerWidth<1000)return;o.remove();(a.offsetHeight<=b.offsetHeight?a:b).append(o)}
 addEventListener('resize',()=>{clearTimeout(hfDenge.t);hfDenge.t=setTimeout(hfDenge,150)});
