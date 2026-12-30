@@ -454,8 +454,8 @@ function tekrarlar(){if(typeof TEK==='undefined')return'';const L=[];
     return`<a class="tkk" href="${esc(u)}" target="_blank" rel="noopener"><span class="tki"><img src="img/og/m/${m.id}.jpg" alt="" loading="lazy"><i class="tkpl" aria-hidden="true"></i>${kn?`<span class="anl">${esc(kn)}</span>`:''}</span><span class="ana"><span class="hcat">${m.c}</span>${tb(hm,'mini')}<b>${m.fb==null?'':SKR(m)}</b>${tb(aw,'mini')}<small>${dt.getDate()} ${AYK[dt.getMonth()].slice(0,3)}</small></span></a>`}).join('')}</div></section>`}
 addEventListener('scroll',()=>{const h=document.querySelector('.hfc');if(h)h.classList.toggle('stuck',h.getBoundingClientRect().top<=parseFloat(getComputedStyle(h).top)+1)},{passive:true});
 document.addEventListener('click',e=>{const f=e.target.closest('[data-hf]');if(f){if(f.closest('#alt'))return altK?altKc(0):altGit(f.dataset.hf);HF=f.dataset.hf;const x=document.getElementById('hfx');if(x)x.dataset.f=HF;document.querySelectorAll('[data-hf]').forEach(b=>{const on=b.dataset.hf===HF;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});return}
-  const rt=e.target.closest('[data-rtg]');if(rt){ROPEN=!ROPEN;rt.setAttribute('aria-expanded',ROPEN);const sp=rt.closest('section').querySelector('.rsp');sp.hidden=!ROPEN;if(ROPEN&&sp.animate)sp.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],HRK(220,'ease-out'));return}
-  const s=e.target.closest('[data-ssa]');if(s){SSA=!SSA;s.setAttribute('aria-expanded',SSA);const p=s.closest('.ssr').querySelector('.ssp');if(!SSA&&!RM()&&p.animate){p.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-6px)'}],HRK(140,'cubic-bezier(.23,1,.32,1)')).onfinish=()=>{if(!SSA)p.hidden=true};return}p.getAnimations?.().forEach(a=>a.cancel());p.hidden=!SSA;if(SSA&&p.animate)p.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],HRK(220,'ease-out'))}});
+  const rt=e.target.closest('[data-rtg]');if(rt){ROPEN=!ROPEN;rt.setAttribute('aria-expanded',ROPEN);const sp=rt.closest('section').querySelector('.rsp');sp.hidden=!ROPEN;if(ROPEN&&sp.animate)sp.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],HRK(220));return}
+  const s=e.target.closest('[data-ssa]');if(s){SSA=!SSA;s.setAttribute('aria-expanded',SSA);const p=s.closest('.ssr').querySelector('.ssp');if(!SSA&&!RM()&&p.animate){p.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-6px)'}],HRK(140)).onfinish=()=>{if(!SSA)p.hidden=true};return}p.getAnimations?.().forEach(a=>a.cancel());p.hidden=!SSA;if(SSA&&p.animate)p.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],HRK(220))}});
 
 /* ===== Hesap: sadece Google ile giriş. Google'dan e-posta/ad/fotoğraf saklanmaz; profil fotoğrafını kullanıcı kendisi yükler. ===== */
 const GCID='1097890867763-78n1u5369ebec9u1b543g4pq75jptet4.apps.googleusercontent.com';
@@ -1217,7 +1217,7 @@ function turKoy(){const s=TL[TI];if(!s)return;const sp=document.querySelector('#
   box.style.cssText=`left:${lx}px;top:${ty}px;width:${bw}px`}
 let turSon=null;
 function turYer(){const E=['.tsp','.tbx'].map(x=>document.querySelector('#tur '+x)),ayni=turSon===TL[TI];turSon=TL[TI]||null;if(RM()||ayni||!E[0]||!E[0].animate)return turKoy();
-  const O=E.map(e=>e.getBoundingClientRect());turKoy();E.forEach((e,i)=>{const o=O[i],y=e.getBoundingClientRect();if(!o.width||!y.width)return;const k=[{translate:`${o.left-y.left}px ${o.top-y.top}px`},{translate:'0px 0px'}];if(!i){k[0].scale=`${o.width/y.width} ${o.height/y.height}`;k[1].scale='1 1'}e.animate(k,HRK(240,'cubic-bezier(.23,1,.32,1)'))})}
+  const O=E.map(e=>e.getBoundingClientRect());turKoy();E.forEach((e,i)=>{const o=O[i],y=e.getBoundingClientRect();if(!o.width||!y.width)return;const k=[{translate:`${o.left-y.left}px ${o.top-y.top}px`},{translate:'0px 0px'}];if(!i){k[0].scale=`${o.width/y.width} ${o.height/y.height}`;k[1].scale='1 1'}e.animate(k,HRK(240))})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tur]');if(!b){if(e.target.closest('[data-turac]')){e.preventDefault();lsS('fk_tur','');return turAc(1)}if(e.target.id==='tur'||e.target.classList?.contains('tsp'))return;return}
   const a=b.dataset.tur;if(a==='ileri'){TI++;turGoster()}else if(a==='geri'){TI=Math.max(0,TI-1);turGoster()}else if(a==='a2hs'){turKapat();a2hsSheet()}else if(a==='bil'){turKapat();bilAc()}else turKapat()},true);
 document.addEventListener('keydown',e=>{if(TI<0)return;if(e.key==='Escape'){e.preventDefault();turKapat()}else if(e.key==='ArrowRight'){TI++;turGoster()}else if(e.key==='ArrowLeft'&&TI>0){TI--;turGoster()}});
@@ -1240,12 +1240,11 @@ function yeniAc(){try{localStorage.setItem('fk_yeni',YSUR)}catch(e){}
 function yeniGoster(d){let ys=null;try{ys=localStorage.getItem('fk_yeni')}catch(e){return}if(ys===YSUR)return;setTimeout(()=>{if(document.querySelector('dialog[open]')||document.getElementById('tur'))return;yeniAc()},d||700)}
 /* Hareket: sekme işareti, kayma yönü, büyüyen maç kartı, sayı sayacı, canlı skor, yükleme iskeleti. Hareketi azalt açıksa hepsi kapalı. */
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches,HT=document.documentElement;
-/* 28 Aralık yenilikleri telefonda kalıcı. Bilgisayarda testtur.js turundaki eski/yeni seçimine bağlı (geçici, yalnızca test sitesi). */
-const DEN=/^tema-deneme\.|^127\.0\.0\.1$/.test(location.hostname);let DENS={};if(DEN)try{DENS=JSON.parse(localStorage.getItem('fk_den2')||'{}').s||{}}catch(e){}
-const TELM=matchMedia('(max-width:760px)'),DN=k=>TELM.matches||DENS[k]==='y';
-/* hareket süresi ve eğrisi: ortak ayar seçiliyse iki süre, tek eğri */
-function HRK(ms,e){return DN('hareket')?{duration:ms<=200?160:250,easing:'cubic-bezier(.23,1,.32,1)'}:{duration:ms,easing:e}}
-function giris(el,d){if(!el||RM()||!el.animate)return;el.animate([{opacity:.6,transform:`translateX(${d*10}px)`},{opacity:1,transform:'none'}],HRK(200,'cubic-bezier(.23,1,.32,1)'))}
+/* deneme turu (testtur.js) yalnızca test sitesinde yüklenir */
+const DEN=/^tema-deneme\.|^127\.0\.0\.1$/.test(location.hostname);
+/* ortak hareket ayarı: iki süre, tek eğri */
+const HRK=ms=>({duration:ms<=200?160:250,easing:'cubic-bezier(.23,1,.32,1)'});
+function giris(el,d){if(!el||RM()||!el.animate)return;el.animate([{opacity:.6,transform:`translateX(${d*10}px)`},{opacity:1,transform:'none'}],HRK(200))}
 function yonRender(d,k){render();giris(k==='hafta'?document.querySelector('.hwk'):document.getElementById('view'),d)}
 function sayfaYon(d){if(RM())return;requestAnimationFrame(()=>giris(document.getElementById('view'),d))}
 const kartAc=()=>sayfaYon(1);
@@ -1259,7 +1258,7 @@ function fotoBuyu(n,f){const e=fotoEl;if(!fotoGecer()||e.closest('[data-p]').dat
 /* kadro sıralaması değişince satırlar yeni yerine kayar */
 function siraKay(f){const S=()=>[...document.querySelectorAll('.kad tr[data-p]')],E=new Map(RM()?[]:S().map(r=>[r.dataset.p,r.getBoundingClientRect().top]));f();
   const o=t=>t>-60&&t<innerHeight+60;E.size&&S().forEach(r=>{const a=E.get(r.dataset.p),b=r.getBoundingClientRect().top;if(a==null||a===b||!(o(a)||o(b)))return;
-    r.animate([{transform:`translateY(${Math.max(-innerHeight,Math.min(innerHeight,a-b))}px)`},{transform:'none'}],HRK(260,'cubic-bezier(.23,1,.32,1)'))})}
+    r.animate([{transform:`translateY(${Math.max(-innerHeight,Math.min(innerHeight,a-b))}px)`},{transform:'none'}],HRK(260))})}
 let tbX=null,tbW=null;
 function tabBar(){const T=document.getElementById('tabs');if(!T)return;const on=T.querySelector('.tab.on');if(!on||!on.offsetWidth){tbX=null;return}
   let b=T.querySelector('.tbar');if(!b){b=document.createElement('span');b.className='tbar';b.setAttribute('aria-hidden','true');T.appendChild(b)}T.classList.add('hb');
@@ -1591,9 +1590,12 @@ async function bilKaydet(b){const st=document.getElementById('bst'),err=m=>{st.c
     const r=await fetch('/api/abone',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),p:{t,k,s,o}})}).then(x=>x.json());
     if(!r.ok)throw 0;const ilk=!bilD();lsS('fk_bil',JSON.stringify({p:{t,k,s,o}}));shut();fkToast(ilk?'Notifications are on. You can change them under “Notifications” at the bottom of the page.':'Your notification settings are saved.')}
   catch(e){err('Couldn\'t turn on, please try again in a bit.')}}
-/* takip listesi değişince bildirim aboneliğindeki oyuncular da güncellenir */
-let _bt=0;function bilTakip(){const d=bilD();if(!d||!d.p||!d.p.k.includes('oyuncu')||!bilDest())return;clearTimeout(_bt);_bt=setTimeout(async()=>{try{const reg=await navigator.serviceWorker.getRegistration('/'),sub=reg&&await reg.pushManager.getSubscription();if(!sub)return;
-  const p={...d.p,o:FOL.p.slice(0,60)};if(!p.t.length&&!p.o.length)return;const r=await fetch('/api/abone',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),p})}).then(x=>x.json());if(r.ok)lsS('fk_bil',JSON.stringify({p}))}catch(e){}},900)}
+/* abonelik sunucuya yeniden yazılır: takip listesi değişince ve haftada bir (sitede kaydı silinmiş ya da adresi değişmiş cihaz sessizce bildirimsiz kalmasın) */
+let _bt=0;function bilEsle(ms){const d=bilD();if(!d||!d.p||!bilDest()||Notification.permission!=='granted')return;clearTimeout(_bt);_bt=setTimeout(async()=>{try{const reg=await navigator.serviceWorker.getRegistration('/');if(!reg)return;
+  const p={...d.p,o:d.p.k.includes('oyuncu')?FOL.p.slice(0,60):[]};if(!p.t.length&&!p.o.length)return;const sub=(await reg.pushManager.getSubscription())||(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uB(VAPID)}));
+  const r=await fetch('/api/abone',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),p})}).then(x=>x.json());if(r.ok&&bilD()){lsS('fk_bil',JSON.stringify({p}));lsS('fk_bile',Date.now())}}catch(e){}},ms)}
+function bilTakip(){if(bilD()?.p?.k.includes('oyuncu'))bilEsle(900)}
+if(Date.now()-(+lsG('fk_bile')||0)>6048e5)bilEsle(4000);
 async function bilKapat(b){b.disabled=true;try{const reg=await navigator.serviceWorker.getRegistration('/'),sub=reg&&await reg.pushManager.getSubscription();
   if(sub){await fetch('/api/abone',{method:'DELETE',headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint})});await sub.unsubscribe()}}catch(e){}
   try{localStorage.removeItem('fk_bil')}catch(e){}shut();fkToast('Notifications turned off.')}
@@ -1622,7 +1624,7 @@ document.addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-catinfo]')){e.preventDefault();return catInfo()}
   {const b=t.closest('[data-pshare]');if(b)return shareURL(pageURL(),(pg&&pg.n||'')+' · FK Maç Merkezi',b)}
   {const b=t.closest('[data-mlink]');if(b)return shareURL(pageURL(),document.title,b)}
-  {const sb=t.closest('[data-shr]'),om=document.querySelector('.shm:not([hidden])');if(sb){const mm=sb.nextElementSibling,op=mm.hidden;mm.hidden=!op;sb.setAttribute('aria-expanded',op);if(op&&mm.animate)mm.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],HRK(160,'ease-out'));return}if(om){om.hidden=true;om.previousElementSibling.setAttribute('aria-expanded','false')}}
+  {const sb=t.closest('[data-shr]'),om=document.querySelector('.shm:not([hidden])');if(sb){const mm=sb.nextElementSibling,op=mm.hidden;mm.hidden=!op;sb.setAttribute('aria-expanded',op);if(op&&mm.animate)mm.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],HRK(160));return}if(om){om.hidden=true;om.previousElementSibling.setAttribute('aria-expanded','false')}}
   const gv=t.closest('[data-gorsel]');if(gv)return gorsel(gv.dataset.gorsel);
   const fg=t.closest('[data-fgon]');if(fg)return fotoGonder(fg.dataset.fgon);
   const fs=t.closest('[data-fgsend]');if(fs)return fotoYolla(fs.dataset.fgsend,fs);
@@ -1715,7 +1717,7 @@ document.addEventListener('error',e=>{const i=e.target;if(!(i instanceof HTMLIma
   /* sezon takvimi: her maç bir kare, düğmeyle açılan pencerede. Telefonda satırlar hafta (yeni üstte), bilgisayarda sütunlar hafta */
   const TKI = '<rect x="4" y="5.500" width="16" height="15" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>';
   function takvim() {
-    if (!DN('takvim') || pg || cat !== 'ALL' || tab !== 'genel') return; const L = allM('ALL').filter((m) => m.fb != null), g = L.filter((m) => res(m) === 'W').length, ad = TRE('Sezon takvimi', 'Season calendar');
+    if (pg || cat !== 'ALL' || tab !== 'genel') return; const L = allM('ALL').filter((m) => m.fb != null), g = L.filter((m) => res(m) === 'W').length, ad = TRE('Sezon takvimi', 'Season calendar');
     if (!TEL) { const h = $('#s-sonuc h2'); if (tek(h, 'szt')) h.insertAdjacentHTML('beforeend', ` <button class="lnk" data-szt>${ad}</button>`); return; }
     const c = $('.tlf .hfp')?.closest('.card'), b = $('.tlf.kis [data-t="maclar"]');
     if (tek(c, 'szt')) c.insertAdjacentHTML('beforeend', `<button class="dnb szd" data-szt>${cizgi(TKI, 26)}<span><b>${ad}</b><small>${TRE(`${L.length} maç, ${g} wins`, `${L.length} matches, ${g} wins`)}</small></span>${cizgi('<path d="M9 5l7 7-7 7"/>', 20)}</button>`);
@@ -1732,7 +1734,7 @@ document.addEventListener('error',e=>{const i=e.target;if(!(i instanceof HTMLIma
   /* yeni gelenler destesi (telefon): öndeki kart sağa ya da sola atılınca en arkaya geçer */
   const DST = { i: 0, liste: false };
   function deste() {
-    const c = $('#s-yeni'), k = c && $('.tfl', c); if (!DN('deste') || !TEL || !k || !tek(c, 'dst')) return; const B = $$('.hs.tf', k), n = B.length; if (n < 3) return;
+    const c = $('#s-yeni'), k = c && $('.tfl', c); if (!TEL || !k || !tek(c, 'dst')) return; const B = $$('.hs.tf', k), n = B.length; if (n < 3) return;
     if (DST.liste) { c.insertAdjacentHTML('beforeend', `<div class="dst"><div class="dn dnk"><button class="hp" data-dsk2>${TRE('Kartlara dön', 'Back to cards')}</button></div></div>`); $('[data-dsk2]', c).onclick = () => { DST.liste = false; render(); $('#s-yeni')?.scrollIntoView({ block: 'center' }); }; return; } DST.i %= n;
     const d = document.createElement('div'); d.className = 'dst'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', TRE('Yeni katılan oyuncular', 'New players'));
     d.innerHTML = `<div class="ds">${B.map((b) => { const [kl, ...p] = $('.tfr small', b).textContent.split(' · '), ar = $$('.tfr .mini', b).find((x) => $('img', x)?.alt !== 'Fenerbahçe'), ad = b.dataset.p, kc = $('.hcat', b).textContent; return `<button class="dsk" data-p="${esc(ad)}" draggable="false">${avi(ad, '')}<span class="a"><small>${kc}${p.length ? ', ' + esc(p.join(', ').toLocaleLowerCase(LC)) : ''}</small><b>${esc(ad)}</b><span class="kl">${ar ? ar.outerHTML : ''}<span>${TRE('Geldiği takım', 'From')}<strong>${esc(kl)}</strong></span></span><small>${TRE('Lisans tarihi', 'Registered')}: ${$('.tfc small', b).textContent}</small><span class="oa">${TRE('Oyuncuyu aç', 'Open player')}</span></span></button>`; }).join('')}</div><div class="dn"><button data-dsy="-1" aria-label="${TRE('Önceki oyuncu', 'Previous player')}">${cizgi('<path d="M15 5l-7 7 7 7"/>', 22)}</button><span aria-live="polite"></span><button data-dsy="1" aria-label="${TRE('Sonraki oyuncu', 'Next player')}">${cizgi(KAY, 22)}</button><button class="hp" data-dsl>${TRE('Hepsini listele', 'Show as list')}</button></div>`;
@@ -1755,7 +1757,7 @@ document.addEventListener('error',e=>{const i=e.target;if(!(i instanceof HTMLIma
     return { W, R, son }; }
   let SIS = null, SIC = '';
   function sira() {
-    if (!DN('sira') || pg || tab !== 'puan' || cat === 'ALL' || !ST[cat] || typeof FORM === 'undefined' || $('#s-sira')) return; const { W, R, son } = haftaSira(cat), FB = 'Fenerbahçe', f = R[FB]; if (!f || W.length < 3 || son.some((t) => !R[t])) return; if (SIC !== cat) { SIC = cat; SIS = null; }
+    if (pg || tab !== 'puan' || cat === 'ALL' || !ST[cat] || typeof FORM === 'undefined' || $('#s-sira')) return; const { W, R, son } = haftaSira(cat), FB = 'Fenerbahçe', f = R[FB]; if (!f || W.length < 3 || son.some((t) => !R[t])) return; if (SIC !== cat) { SIC = cat; SIS = null; }
     const N = son.length, sa = TEL ? 24 : 27, G = Math.max(250, $('#view').clientWidth - (TEL ? 32 : 40)), L = 22, RR = TEL ? 112 : 170, UST = 14, HH = UST + sa * (N - 1) + 36, x = (i) => L + i * (G - L - RR) / (W.length - 1), y = (s) => UST + (s - 1) * sa, il = f.findIndex(Boolean), a = f[il], b = f[f.length - 1], sr = (n) => TRE(`${n}.`, n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'));
     const yol = (r) => r.map((v, i) => { if (!v) return ''; if (!i || !r[i - 1]) return `M${x(i).toFixed(1)} ${y(v)}`; const o = ((x(i - 1) + x(i)) / 2).toFixed(1); return `C${o} ${y(r[i - 1])} ${o} ${y(v)} ${x(i).toFixed(1)} ${y(v)}`; }).join(''), nok = (r) => r.map((v, i) => (v ? `<circle cx="${x(i).toFixed(1)}" cy="${y(v)}" r="4"/>` : '')).join('');
     const et2 = TRE(a === b ? `Fenerbahçe ${W.length} hafta sonra da ${b}. sırada` : `Fenerbahçe ${W.length} haftada ${a}. sıradan ${b}. sıraya ${b < a ? 'geldi' : 'indi'}`, a === b ? `Fenerbahçe are still ${sr(b)} after ${W.length} matchdays` : `Fenerbahçe went from ${sr(a)} to ${sr(b)} in ${W.length} matchdays`);
@@ -1861,13 +1863,9 @@ document.addEventListener('error',e=>{const i=e.target;if(!(i instanceof HTMLIma
     else if (kd) { const k = kd.dataset.dnkd; go(k); tab = 'kadro'; render(); scrollTo(0, 0); }
     else if (z) { const y = 'dnyr' in z.dataset; if (y) yer = z.dataset.dnyr; else suz = z.dataset.dnsz; const t = document.createElement('div'); t.innerHTML = fikListe(); $('.fkl').replaceWith(t.firstElementChild); DZ(); $(y ? `[data-dnyr="${yer}"]` : `[data-dnsz="${suz}"]`)?.focus({ preventScroll: true }); } });
   document.addEventListener('keydown', (e) => { if (e.key === '/' && !TEL && !e.ctrlKey && !e.metaKey && !e.target.closest('input,textarea,select,[contenteditable]') && !$('dialog[open]')) { e.preventDefault(); $('#q').focus(); } });
-  MQ.addEventListener('change', () => { TEL = MQ.matches; HT.classList.toggle('hrk', DN('hareket')); ustBar(); render(); });
-  HT.classList.toggle('hrk', DN('hareket'));
-  if (DEN && !EN) { /* deneme turu: ilgili sayfaya götürür, seçimleri uygular */
+  MQ.addEventListener('change', () => { TEL = MQ.matches; ustBar(); render(); });
+  if (DEN && !EN) { /* deneme turu: ilgili sayfaya götürür */
     window.FKF = (k) => { if (HF !== k) { HF = k; render(); } };
-    if (!TEL) window.FKD = { sec(o) { DENS = o; HT.classList.toggle('hrk', DN('hareket')); render(); },
-      yerde: (y) => !pg && (y === 'ana' ? cat === 'ALL' && tab === 'genel' && HF === 'all' : cat !== 'ALL' && tab === 'puan'),
-      git(y) { PGH = []; if (y === 'ana') { HF = 'all'; goHome(); } else { const c = cat !== 'ALL' ? cat : 'U17'; go(c); tab = 'puan'; } render(); } };
     const d = document.createElement('script'); d.src = '/testtur.js'; d.dataset.m = (SIRADAKI('ALL') || {}).id || ''; document.head.append(d);
   }
   ustBar(); DZ();

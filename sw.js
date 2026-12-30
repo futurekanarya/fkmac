@@ -9,6 +9,7 @@ self.addEventListener('push', (e) => {
     body: d.b || '',
     icon: '/img/icon-192.png',
     tag: d.g || undefined,
+    renotify: !!d.g, // aynı maçın ikinci golü ilkinin yerine geçer ama yine ses çıkarır
     data: { u: d.u || '/' },
   }));
 });

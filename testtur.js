@@ -1,13 +1,13 @@
-/* Deneme turu (geçici). Yalnızca test sitesinde ve Türkçe sayfalarda yüklenir. Telefonda yalnızca değişen adımlar (d3: 1) sorulur, 3. tur. Cevaplar bu cihazda durur (telefon fk_tt3t, bilgisayar fk_tt2p); bilgisayardaki üç eski/yeni seçimi fk_den2'de. */
+/* Deneme turu (geçici). Yalnızca test sitesinde ve Türkçe sayfalarda yüklenir. Telefonda yalnızca değişen adımlar (d3: 1) sorulur, 3. tur. Cevaplar bu cihazda durur (telefon fk_tt3t, bilgisayar fk_tt2p). */
 (() => {
   if (document.getElementById('tt')) return;
-  const TEL = matchMedia('(max-width:760px)').matches, son1 = TEL ? 't' : 'p', AN = TEL ? 'fk_tt3t' : 'fk_tt2p', D2 = 'fk_den2', F = window.FKD;
+  const TEL = matchMedia('(max-width:760px)').matches, son1 = TEL ? 't' : 'p', AN = TEL ? 'fk_tt3t' : 'fk_tt2p';
   const oku = (k, v) => { try { return Object.assign(v, JSON.parse(localStorage.getItem(k) || '{}')); } catch (e) { return v; } }, yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const st = oku(AN, { c: {}, n: {}, i: 0, ac: 0 }), ds = oku(D2, { s: {}, n: {}, i: 0 }), eski = TEL ? { c: {}, n: {} } : oku('fk_tt1p', { c: {}, n: {} });
+  const st = oku(AN, { c: {}, n: {}, i: 0, ac: 0 }), eski = TEL ? { c: {}, n: {} } : oku('fk_tt1p', { c: {}, n: {} });
   const nm = document.currentScript?.dataset.m, nx = nm ? `/mac/${nm}/` : '/', MAC = '/mac/359322/', OY = '/oyuncu/cengiz-saidoglu/';
   const D = TEL ? 'dokun' : 'tıkla', DN = TEL ? 'dokununca' : 'tıklayınca';
   /* Adım: t başlık, x ne yapılacak, h işaretlenecek yer, u sayfa (yoksa bölümün sayfası), f ana sayfa süzgeci, k önce basılacak düğme,
-     g tasarım sorusu, z yalnızca gerçek cihazda, c yalnızca telefon (t) ya da bilgisayar (p), s eski/yeni seçimi, dis yeni sekme, bos yalnızca not */
+     g tasarım sorusu, z yalnızca gerçek cihazda, c yalnızca telefon (t) ya da bilgisayar (p), dis yeni sekme, bos yalnızca not */
   const B0 = [
     { b: 'Yeni kartlar', u: '/', L: [
       { g: 1, t: 'Sıradaki maç', h: '#s-bugun', x: `Saha çiziminde solda ev sahibi, ortada saat var. Maç başlayınca saatin yerine skor gelir. Sahaya ve alttaki üç maça ${D}, maç sayfası açılmalı.` },
@@ -28,12 +28,12 @@
       { c: 'p', t: 'Filtre çubuğu', h: '.hfc', x: 'Tümü, Takip ettiklerim, Sonuçlar, Fikstür ve İstatistikler’e sırayla tıkla. Sayfa her birinde değişmeli.' },
       { t: 'Takip ettiklerim', f: 'tak', h: '.fcard,.tkb,.tks', x: 'Bu kart eskisi gibi kaldı. Bir oyuncuyu takip et, burada görünmeli. Takibi bırakınca gitmeli.' },
       { t: 'Gol krallığı yarışı', h: '#s-yaris', x: `Bu kart da eskisi gibi kaldı. “Oyuncu seç”e ${D}, birini ekle, birini çıkar. Çizgiler değişmeli.` },
-      { c: 't', t: 'Sezon takvimi', h: '[data-szt]', x: '“Sezon takvimi”ne dokun. Her kare bir maç. Birini aç, sonra pencereyi kapat.' },
+      { t: 'Sezon takvimi', h: '[data-szt]', x: `“Sezon takvimi”ne ${D}. Her kare bir maç. Birini aç, sonra pencereyi kapat.` },
       { d3: 1, t: 'Fikstür', f: 'fik', h: '.fkl,[data-dnsz]', x: `Üstteki düğmelere ${D}. Seçilen düğme sarı olmalı, liste hemen değişmeli.` },
       { t: 'İstatistikler', f: 'ist', h: '#view .card', x: 'En alta kadar kaydır. Boş kart, taşan yazı ya da yanlış sayı var mı?' }] },
     { b: 'Takım sayfası', u: '/u17/', L: [
       { t: 'Genel', k: '#tabs [data-t=genel]', h: '.nxc', x: 'Sıradaki maç, son maçlar, sezonun ilk 11’i ve golcüler doğru mu?' },
-      { t: 'Puan durumu', k: '#tabs [data-t=puan]', h: '#view .card', x: `Tablo TFF ile aynı mı? Başlıktaki bir kısaltmaya ${D}, açıklaması çıkmalı.${TEL ? ' Altındaki hafta hafta sıra çizgisine de bak.' : ''}` },
+      { t: 'Puan durumu', k: '#tabs [data-t=puan]', h: '#view .card', x: `Tablo TFF ile aynı mı? Başlıktaki bir kısaltmaya ${D}, açıklaması çıkmalı. Altındaki hafta hafta sıra çizgisine de bak.` },
       { d3: 1, g: 1, t: 'Maçlar', k: '#tabs [data-t=maclar]', h: '.tmg', x: 'Sıradaki maç büyük, sonrakiler altında; oynanan maçlar ayrı kartta. Listenin ortasından bir maç aç, geri dön: aynı yerde kalmalısın.' },
       { d3: 1, t: 'Kadro', k: '#tabs [data-t=kadro]', h: '#view .card', x: 'Fotoğraflar her satırda görünmeli, adlar tam okunmalı. “Dk” ve “Gol” başlıkları sırayı değiştirmeli.' },
       { t: 'Oyuncu ve kaleci tabloları', k: '#tabs [data-t=oyuncu]', h: '#view .card', x: 'Goller, süreler ve kalecilerin gol yemediği maçlar doğru mu?' },
@@ -71,10 +71,6 @@
       { c: 't', z: 1, u: '/sss/', t: 'Ana ekrana ekleme', h: '[data-a2hs]', x: 'Siteyi ana ekrana ekle, oradan aç. Kaydırırken üst başlık ve alt menü yerinde kalmalı.' },
       { c: 'p', t: 'Pencereyi daraltma', x: 'Pencereyi yavaşça daralt ve genişlet. Yazılar üst üste binmemeli.' },
       { c: 'p', u: '/u17/', t: 'Klavyeyle gezme', x: 'Tab tuşuyla ilerle, yerin sarı çerçeveyle belli olmalı. Enter açmalı, Esc pencereyi kapatmalı.' }] },
-    ...(F && !TEL ? [{ b: 'Eski mi, yeni mi?', u: '/', L: [
-      { s: 'sira', y: 'puan', t: 'Hafta hafta sıra', h: '#s-sira', x: 'Puan durumunun altındaki çizgi, takımımızın her hafta kaçıncı olduğunu gösterir. Bir takım adına tıkla.' },
-      { s: 'takvim', y: 'ana', t: 'Sezon takvimi', h: '#s-sonuc', x: '“Son sonuçlar”ın yanındaki “Sezon takvimi”ne tıkla. Bütün sezon bir pencerede açılır.' },
-      { s: 'hareket', y: 'ana', t: 'Ortak hareket ayarı', x: 'Düğmeler ve pencereler aynı hızda açılıp kapanır. Fark küçük: bir pencere açıp kapat.' }] }] : []),
     { b: 'Son söz', u: '/', L: [{ d3: 1, bos: 1, t: 'Genel izlenim', x: 'Hoşuna gitmeyen, eksik ya da yavaş bulduğun bir şey var mı?' }] },
   ];
   const B = B0.map((b) => ({ ...b, L: b.L.filter((s) => !TEL || s.d3) })).filter((b) => b.L.length);
@@ -83,11 +79,11 @@
   const IK = { sol: 'm15 6-6 6 6 6', sag: 'm9 6 6 6-6 6', asa: 'm6 9 6 6 6-6', yuk: 'm6 15 6-6 6 6', x: 'M6 6l12 12M18 6 6 18' }, ik = (k) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IK[k]}"/></svg>`;
   let not = false, liste = false, kuc = !!st.kuc, isa = null; st.i = Math.max(0, Math.min(son - 1, st.i | 0));
   const d = document.createElement('div'); d.id = 'tt'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Deneme turu');
-  const sakla = () => { st.kuc = kuc; yaz(AN, st); }, S = () => L[st.i], cev = (s) => (s.s ? ds.s[s.s] : st.c[s.id]) || (s.bos && st.n[s.id] ? 'c' : ''), biten = (Q = L) => Q.filter(cev).length;
+  const sakla = () => { st.kuc = kuc; yaz(AN, st); }, S = () => L[st.i], cev = (s) => st.c[s.id] || (s.bos && st.n[s.id] ? 'c' : ''), biten = (Q = L) => Q.filter(cev).length;
   const metin = () => { const y = (f) => L.filter(f).map((s) => `- ${s.b}: ${s.t}${st.n[s.id] ? ' → ' + st.n[s.id] : ''}`).join('\n') || '-', v = (k) => (s) => st.c[s.id] === k;
-    const bak = B.map((b) => { const Q = L.filter((s) => s.b === b.b && !s.s && !s.bos), E = Q.filter((s) => !cev(s)); return !E.length ? '' : `- ${b.b}: ${E.length === Q.length ? 'hiçbiri' : E.map((s) => s.t).join(', ')}`; }).filter(Boolean).join('\n') || '-';
+    const bak = B.map((b) => { const Q = L.filter((s) => s.b === b.b && !s.bos), E = Q.filter((s) => !cev(s)); return !E.length ? '' : `- ${b.b}: ${E.length === Q.length ? 'hiçbiri' : E.map((s) => s.t).join(', ')}`; }).filter(Boolean).join('\n') || '-';
     const e1 = [...new Set([...Object.keys(eski.n), ...Object.keys(eski.c).filter((k) => eski.c[k] === 'h')])].map((k) => `- ${k.replace('/', ': ')}${eski.n[k] ? ' → ' + eski.n[k] : ''}`).join('\n');
-    return `Deneme turu ${TEL ? 3 : 2} (${TEL ? 'telefon' : 'bilgisayar'}, ${innerWidth}×${innerHeight})\n${navigator.userAgent}\n\nTASARIMI DEĞİŞSİN\n${y((s) => s.g && v('h')(s))}\n\nSORUN VAR\n${y((s) => !s.g && v('h')(s))}\n\nNOTLAR\n${y((s) => st.n[s.id] && st.c[s.id] !== 'h')}\n\nBEĞENDİM: ${L.filter((s) => s.g && v('c')(s)).map((s) => s.t).join(', ') || '-'}\nÇALIŞIYOR: ${L.filter((s) => !s.g && v('c')(s)).length}\n\nBAKMADIM\n${bak}${F && !TEL ? '\n\nESKİ / YENİ\n' + L.filter((s) => s.s).map((s) => `- ${s.t}: ${{ y: 'YENİ', e: 'ESKİ' }[ds.s[s.s]] || 'seçmedim'}`).join('\n') : ''}${e1 ? '\n\nÖNCEKİ TURDAN KALAN\n' + e1 : ''}`; };
+    return `Deneme turu ${TEL ? 3 : 2} (${TEL ? 'telefon' : 'bilgisayar'}, ${innerWidth}×${innerHeight})\n${navigator.userAgent}\n\nTASARIMI DEĞİŞSİN\n${y((s) => s.g && v('h')(s))}\n\nSORUN VAR\n${y((s) => !s.g && v('h')(s))}\n\nNOTLAR\n${y((s) => st.n[s.id] && st.c[s.id] !== 'h')}\n\nBEĞENDİM: ${L.filter((s) => s.g && v('c')(s)).map((s) => s.t).join(', ') || '-'}\nÇALIŞIYOR: ${L.filter((s) => !s.g && v('c')(s)).length}\n\nBAKMADIM\n${bak}${e1 ? '\n\nÖNCEKİ TURDAN KALAN\n' + e1 : ''}`; };
   const dug = (v, a, k = '') => `<button ${v}${k}>${a}</button>`;
   function bolumler() {
     return `<div class="u"><b class="n">${biten()}<small>/${son}</small></b><span class="a"><strong>Deneme turu</strong><small>Bir bölüm aç, istediğin adımdan başla</small></span><button data-liste aria-label="Bölümleri kapat">${ik('x')}</button></div>`
@@ -103,7 +99,7 @@
     d.innerHTML = `<div class="u"><b class="n" aria-label="${st.i + 1}. adım, toplam ${son}">${st.i + 1}<small>/${son}</small></b><span class="a"><small>${s.b}</small><strong>${s.t}</strong></span><button data-kuc aria-label="Paneli ${kuc ? 'büyüt' : 'küçült'}">${ik(kuc ? 'yuk' : 'asa')}</button><button data-kapa aria-label="Turu kapat">${ik('x')}</button></div>`
       + (kuc ? '' : `<p>${s.z ? '<em>Gerçek cihazda dene.</em> ' : ''}${s.x}</p>`
       + (not ? `<textarea rows="3" maxlength="600" aria-label="Notun" placeholder="${s.g ? 'Neresi değişsin?' : s.bos ? 'Yazabilirsin' : 'Ne oldu, nerede?'}">${kac(st.n[s.id] || '')}</textarea><button class="pr" data-tamam>Kaydet ve devam et</button>`
-        : `<div class="r">${ok('sol', st.i - 1, 'Önceki adım')}${s.s ? bas('sec', 'e', 'Eski kalsın') + bas('sec', 'y', 'Yeni olsun') : s.bos ? dug(`data-not aria-pressed="${!!st.n[s.id]}"`, 'Not yaz') : bas('c', 'c', s.g ? 'Beğendim' : 'Çalışıyor') + bas('c', 'h', s.g ? 'Değişsin' : 'Sorun var')}${ok('sag', st.i + 1, e ? 'Bölümler ve sonuçlar' : 'Sonraki adım')}</div><div class="alt">${dug('data-liste', e ? 'Sonuçları gör' : 'Bütün bölümler')}${s.bos ? '' : dug('data-goster', 'Yerini göster')}${s.bos || v === 'h' || st.n[s.id] ? '' : dug('data-not', 'Not ekle')}${!s.bos && (v === 'h' || st.n[s.id]) ? dug('data-not', 'Notu aç') : ''}</div>`));
+        : `<div class="r">${ok('sol', st.i - 1, 'Önceki adım')}${s.bos ? dug(`data-not aria-pressed="${!!st.n[s.id]}"`, 'Not yaz') : bas('c', 'c', s.g ? 'Beğendim' : 'Çalışıyor') + bas('c', 'h', s.g ? 'Değişsin' : 'Sorun var')}${ok('sag', st.i + 1, e ? 'Bölümler ve sonuçlar' : 'Sonraki adım')}</div><div class="alt">${dug('data-liste', e ? 'Sonuçları gör' : 'Bütün bölümler')}${s.bos ? '' : dug('data-goster', 'Yerini göster')}${s.bos || v === 'h' || st.n[s.id] ? '' : dug('data-not', 'Not ekle')}${!s.bos && (v === 'h' || st.n[s.id]) ? dug('data-not', 'Notu aç') : ''}</div>`));
   }
   const bul = (q) => q && [...document.querySelectorAll(q)].find((e) => e.getClientRects().length && !d.contains(e));
   const temiz = () => { isa?.classList.remove('ttis'); isa = null; d.classList.remove('ust'); };
@@ -112,7 +108,6 @@
     const q = d.getBoundingClientRect(), z = e.getBoundingClientRect(); if (z.top > q.top - 40 && z.left < q.right && z.right > q.left) d.classList.add('ust'); /* sayfanın sonundaki yer panelin altında kalmasın */ }
   /* el: kullanıcı bastı; geldi: sayfa bu adım için yeni açıldı, bir daha yönlendirme */
   function goster(el, geldi) { const s = S(); if (s.dis) { temiz(); if (el) open(s.u, '_blank'); return; } document.querySelectorAll('dialog[open]').forEach((x) => x.close());
-    if (s.s) { F.sec({ ...ds.s, [s.s]: 'y' }); if (!F.yerde(s.y)) F.git(s.y); return setTimeout(isaret, 60); }
     const u = new URL(s.u, location.origin); if (!geldi && (location.pathname !== u.pathname || (u.search && location.search !== u.search))) { st.git = 1; sakla(); location.href = u.href; return; }
     if (s.u === '/') window.FKF?.(s.f || 'all');
     const k = bul(s.k), t = k && !k.hasAttribute('aria-current') ? k : null; t?.click(); setTimeout(isaret, t ? 350 : 80); }
@@ -123,7 +118,7 @@
   const IS = {
     ac() { st.ac = 1; kuc = false; git(st.i); }, kapa() { st.ac = 0; liste = not = false; temiz(); sakla(); ciz(); }, kuc() { kuc = !kuc; not = false; sakla(); ciz(); },
     liste() { liste = !liste; not = false; ciz(); }, i: (v) => git(+v), goster: () => goster(1), not: yazdir, tamam() { notAl(); ileri(); },
-    sec(v) { ds.s[S().s] = v; yaz(D2, ds); F.sec({ ...ds.s }); ileri(); }, c(v) { st.c[S().id] = v; sakla(); v === 'h' ? yazdir() : ileri(); },
+    c(v) { st.c[S().id] = v; sakla(); v === 'h' ? yazdir() : ileri(); },
     kopya(v, b) { const m = metin(); (navigator.clipboard ? navigator.clipboard.writeText(m) : Promise.reject()).then(() => { b.textContent = 'Kopyalandı ✓'; }, () => { const t = document.createElement('textarea'); t.value = m; t.readOnly = true; t.rows = 8; t.setAttribute('aria-label', 'Sonuçlar'); b.replaceWith(t); t.focus(); t.select(); }); } };
   d.addEventListener('input', notAl);
   d.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); const k = Object.keys(IS).find((x) => x in b.dataset); if (k) IS[k](b.dataset[k], b); });

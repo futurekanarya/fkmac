@@ -1092,8 +1092,8 @@ html.kab body:has(input:focus,textarea:focus,select:focus){overscroll-behavior-y
 @media(max-width:760px){#dnbl,#dnkb{display:none}.dnmt .t{white-space:nowrap}html[lang=en] .dnmt .c small{width:78px}.dnkt[style*="--n:4"] .d b:only-child{font-size:11.5px}}
 @media(max-width:350px){.dnmt .dnb{grid-template-columns:47px 20px minmax(0,1fr) 32px;gap:6px}.dnkt[style*="--n:4"]{grid-template-columns:54px repeat(4,62px)}}
 
-/* ortak hareket ayarı (html.hrk): üç süre, iki eğri. Kapalıyken her yerdeki eski değer geçerli */
-.hrk{--h1:.16s;--h2:.25s;--h3:.4s;--e1:cubic-bezier(.23,1,.32,1);--e2:cubic-bezier(.34,1.36,.64,1)}
+/* ortak hareket ayarı: üç süre, iki eğri */
+:root{--h1:.16s;--h2:.25s;--h3:.4s;--e1:cubic-bezier(.23,1,.32,1);--e2:cubic-bezier(.34,1.36,.64,1)}
 /* sezon takvimi */
 .szp .l{display:flex;flex-wrap:wrap;gap:4px 16px;margin:4px 0 14px;font-size:14px;color:#d5dafa}.szp .l span{display:flex;align-items:center;gap:7px}.szp .l i{width:14px;height:14px;border-radius:4px}.szp .W{background:var(--win)}.szp .D{background:var(--draw)}.szp .L{background:var(--loss)}
 .szt{display:grid;grid-template-columns:44px repeat(6,minmax(0,1fr));gap:4px;align-items:stretch}.szt .t{text-align:center;font-size:13px;font-weight:700;padding-bottom:2px}.szt .h{font-size:12px;line-height:1.25;color:var(--mute);align-self:center}.szt .h b{display:block;color:#fff;font-weight:600;white-space:nowrap}
