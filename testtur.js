@@ -1,57 +1,60 @@
-/* Deneme turu (geçici). Yalnızca test sitesinde ve Türkçe sayfalarda yüklenir. Cevaplar bu cihazda durur (fk_tt2); bilgisayardaki üç eski/yeni seçimi fk_den2'de. */
+/* Deneme turu (geçici). Yalnızca test sitesinde ve Türkçe sayfalarda yüklenir. Telefonda yalnızca değişen adımlar (d3: 1) sorulur, 3. tur. Cevaplar bu cihazda durur (telefon fk_tt3t, bilgisayar fk_tt2p); bilgisayardaki üç eski/yeni seçimi fk_den2'de. */
 (() => {
   if (document.getElementById('tt')) return;
-  const TEL = matchMedia('(max-width:760px)').matches, son1 = TEL ? 't' : 'p', AN = 'fk_tt2' + son1, D2 = 'fk_den2', F = window.FKD;
+  const TEL = matchMedia('(max-width:760px)').matches, son1 = TEL ? 't' : 'p', AN = TEL ? 'fk_tt3t' : 'fk_tt2p', D2 = 'fk_den2', F = window.FKD;
   const oku = (k, v) => { try { return Object.assign(v, JSON.parse(localStorage.getItem(k) || '{}')); } catch (e) { return v; } }, yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const st = oku(AN, { c: {}, n: {}, i: 0, ac: 0 }), ds = oku(D2, { s: {}, n: {}, i: 0 }), eski = oku('fk_tt1' + son1, { c: {}, n: {} });
+  const st = oku(AN, { c: {}, n: {}, i: 0, ac: 0 }), ds = oku(D2, { s: {}, n: {}, i: 0 }), eski = TEL ? { c: {}, n: {} } : oku('fk_tt1p', { c: {}, n: {} });
   const nm = document.currentScript?.dataset.m, nx = nm ? `/mac/${nm}/` : '/', MAC = '/mac/359322/', OY = '/oyuncu/cengiz-saidoglu/';
   const D = TEL ? 'dokun' : 'tıkla', DN = TEL ? 'dokununca' : 'tıklayınca';
   /* Adım: t başlık, x ne yapılacak, h işaretlenecek yer, u sayfa (yoksa bölümün sayfası), f ana sayfa süzgeci, k önce basılacak düğme,
      g tasarım sorusu, z yalnızca gerçek cihazda, c yalnızca telefon (t) ya da bilgisayar (p), s eski/yeni seçimi, dis yeni sekme, bos yalnızca not */
-  const B = [
+  const B0 = [
     { b: 'Yeni kartlar', u: '/', L: [
       { g: 1, t: 'Sıradaki maç', h: '#s-bugun', x: `Saha çiziminde solda ev sahibi, ortada saat var. Maç başlayınca saatin yerine skor gelir. Sahaya ve alttaki üç maça ${D}, maç sayfası açılmalı.` },
       { g: 1, t: 'Haftanın özeti', h: '.hfkart', x: `Üç büyük sayı: maç, galibiyet, gol. Karta ${D}, haftanın sayfası açılmalı.` },
+      { d3: 1, g: 1, t: 'Haftanın 11’i kartı', h: '#h11 .card', x: `Artık ayrı bir kart: sahada 11 boş forma. Sarı düğmeye ya da istediğin formaya ${D}, oyuncu seç. Seçim pazar akşamından çarşamba akşamına kadar açık.` },
       { g: 1, t: 'Takımlarımızın sırası', h: '.card:has(>.hfp)', x: `Sıra, puan ve maç küçük bir tabloda. Bir takıma ${D}, takım sayfası açılmalı.` },
       { g: 1, t: 'Takımlarım', h: '.tks,.tkb', x: `U19’dan U14’e takımlarını seç. Büyük sıra, son 5 maç ve sıradaki maç çıkmalı. Armalara ${DN} o maç açılmalı.` },
       { g: 1, t: 'Son sonuçlar', f: TEL ? 'son' : 'all', h: '#s-sonuc', x: 'Maçlar gün gün ayrıldı. Golcüler burada yazmaz, “Haftanın golcüleri”nde durur.' },
       { g: 1, t: 'Akademinin golcüleri', h: '#s-gol', x: `Gol sayısı bir kez, büyük yazıyor. Aynı golde olanlar yan yana. Bir oyuncuya ${D}, sayfası açılmalı.` },
-      { g: 1, t: 'Akademiye yeni katılanlar', h: '#s-yeni', x: TEL ? 'Kartları parmağınla kaydır. “Oyuncuyu aç”a dokun, geri dön, sonra “Hepsini listele”yi dene.' : 'Bir satıra tıkla, oyuncu açılmalı. Geri dön, alttaki “oyuncunun hepsi” yazısına tıkla: liste uzamalı.' },
+      { d3: 1, g: 1, t: 'Akademiye yeni katılanlar', h: '#s-yeni', x: TEL ? '“Hepsini listele”ye dokun, sonra “Kartlara dön” ile kaydırılan kartlara geri gel.' : 'Bir satıra tıkla, oyuncu açılmalı. Geri dön, alttaki “oyuncunun hepsi” yazısına tıkla: liste uzamalı.' },
       { g: 1, t: 'Bir maçta en çok gol', h: '#s-rekor', x: `Üç gollüler ve iki gollüler ayrı. Bir satıra ${D}, o maç açılmalı.` },
-      { g: 1, t: 'İç saha ve yol tarifi', h: '.vyer', x: `Dereağzı’ndaki ilk maç günü yazar. “Yol tarifi”ne ${D}: harita doğru yeri göstermeli.` }] },
+      { d3: 1, g: 1, t: 'İç saha ve yol tarifi', h: '.vyer', x: `Dereağzı’nda önümüzdeki maçlar tarihe göre dizilir. “Yol tarifi”ne ${D}: harita doğru yeri göstermeli.` }] },
     { b: 'Ana sayfanın kalanı', u: '/', L: [
-      { t: 'Takım düğmeleri', h: '.card.head', x: `U19, U17, U16, U15 ve U14’e sırayla ${D}, sonra “Ana sayfa”ya dön.` },
-      { t: 'Arama', h: '.brand .search', x: TEL ? '“kaan” yaz. Fotoğraflı öneriler çıkmalı. Birini aç, geri dön.' : 'Klavyede / tuşuna bas, “kaan” yaz. Ok tuşlarıyla in, Enter’la aç, geri dön.' },
-      { t: 'Skor şeridi', h: '.ssr', x: `${TEL ? 'Yana kaydır' : 'Oklarla yana git'}. Sarı oka ${D}: sonuçlar golcüleriyle açılmalı, tekrar ${DN} kapanmalı.` },
+      { d3: 1, t: 'Takım düğmeleri', h: '.card.head', x: `U19, U17, U16, U15 ve U14’e sırayla ${D}. Kartın yüksekliği oynamamalı, U ile sayı aynı boyda olmalı.` },
+      { d3: 1, t: 'Arama', h: '.brand .search', x: TEL ? 'Kutuda ne arayabileceğin yazmalı. “kaan” yaz, öneriler çıkmalı.' : 'Kutuda ne arayabileceğin yazmalı. Klavyede / tuşuna bas, “kaan” yaz. Ok tuşlarıyla in, Enter’la aç, geri dön.' },
+      { d3: 1, t: 'Skor şeridi', h: '.ssr', x: `Sarı oka ${D}: gri zemin kartın üstünü tamamen kaplamalı. Tarih ile takım yazısı aynı hizada olmalı.` },
       { c: 't', t: 'Alt menü', h: '#alt', x: 'Beş simgeye sırayla dokun. Aşağı kaydırınca küçülmeli, yukarı kaydırınca geri gelmeli.' },
       { c: 'p', t: 'Filtre çubuğu', h: '.hfc', x: 'Tümü, Takip ettiklerim, Sonuçlar, Fikstür ve İstatistikler’e sırayla tıkla. Sayfa her birinde değişmeli.' },
       { t: 'Takip ettiklerim', f: 'tak', h: '.fcard,.tkb,.tks', x: 'Bu kart eskisi gibi kaldı. Bir oyuncuyu takip et, burada görünmeli. Takibi bırakınca gitmeli.' },
       { t: 'Gol krallığı yarışı', h: '#s-yaris', x: `Bu kart da eskisi gibi kaldı. “Oyuncu seç”e ${D}, birini ekle, birini çıkar. Çizgiler değişmeli.` },
       { c: 't', t: 'Sezon takvimi', h: '[data-szt]', x: '“Sezon takvimi”ne dokun. Her kare bir maç. Birini aç, sonra pencereyi kapat.' },
-      { t: 'Fikstür', f: 'fik', h: '.fkl,[data-dnsz]', x: `Takım ve iç saha, deplasman seçeneklerine ${D}. Liste hemen değişmeli.` },
+      { d3: 1, t: 'Fikstür', f: 'fik', h: '.fkl,[data-dnsz]', x: `Üstteki düğmelere ${D}. Seçilen düğme sarı olmalı, liste hemen değişmeli.` },
       { t: 'İstatistikler', f: 'ist', h: '#view .card', x: 'En alta kadar kaydır. Boş kart, taşan yazı ya da yanlış sayı var mı?' }] },
     { b: 'Takım sayfası', u: '/u17/', L: [
       { t: 'Genel', k: '#tabs [data-t=genel]', h: '.nxc', x: 'Sıradaki maç, son maçlar, sezonun ilk 11’i ve golcüler doğru mu?' },
       { t: 'Puan durumu', k: '#tabs [data-t=puan]', h: '#view .card', x: `Tablo TFF ile aynı mı? Başlıktaki bir kısaltmaya ${D}, açıklaması çıkmalı.${TEL ? ' Altındaki hafta hafta sıra çizgisine de bak.' : ''}` },
-      { t: 'Maçlar', k: '#tabs [data-t=maclar]', h: '#view .card', x: 'Listenin ortasından bir maç aç, geri dön. Aynı yerde kalmalısın.' },
-      { t: 'Kadro', k: '#tabs [data-t=kadro]', h: '#view .card', x: `“Dk” ve “Gol” başlıklarına ${D}, sıra değişmeli. Adlar tam okunmalı.` },
+      { d3: 1, g: 1, t: 'Maçlar', k: '#tabs [data-t=maclar]', h: '.tmg', x: 'Sıradaki maç büyük, sonrakiler altında; oynanan maçlar ayrı kartta. Listenin ortasından bir maç aç, geri dön: aynı yerde kalmalısın.' },
+      { d3: 1, t: 'Kadro', k: '#tabs [data-t=kadro]', h: '#view .card', x: 'Fotoğraflar her satırda görünmeli, adlar tam okunmalı. “Dk” ve “Gol” başlıkları sırayı değiştirmeli.' },
       { t: 'Oyuncu ve kaleci tabloları', k: '#tabs [data-t=oyuncu]', h: '#view .card', x: 'Goller, süreler ve kalecilerin gol yemediği maçlar doğru mu?' },
       { t: 'Takım istatistikleri', k: '#tabs [data-t=takim]', h: '#view .card', x: 'Sezon özeti ve gol dakikalarına bak. Yanlış duran sayı var mı?' }] },
     { b: 'Maç sayfası', u: MAC, L: [
       { t: 'Maç olayları', h: '.mpage', x: 'Goller, kartlar ve değişiklikler doğru sırada ve doğru takımın tarafında mı?' },
       { t: 'Sahadaki kadro', h: '.mpitch', x: `Kaleci üstte olmalı. Yerler doğru mu? Bir oyuncuya ${D}, sayfası açılmalı.` },
       { u: '/', t: 'Maçın oyuncusu', h: '#s-oy>*', x: 'Oylama maçtan sonra 24 saat açık kalır ve kartı burada çıkar. Açıksa giriş yapıp oy ver. Kart yoksa bu adımı atla, bir maçtan sonra dene.' },
-      { t: 'Paylaşma', h: '.shrw', x: 'Önce linki, sonra görseli paylaş. Görselde skor ve golcüler doğru mu?' },
+      { d3: 1, g: 1, t: 'Maç bileti görseli', h: '.shrw', x: 'Paylaş simgesinden görseli seç. Bilette skor, golcüler ve saha doğru mu? Alttaki kalın çizgiler gollerin dakikası.' },
+      { d3: 1, g: 1, u: nx, t: 'Oynanmamış maçın bileti', h: '.shrw', x: 'Bu maçın görselini de paylaş. Skor yerine başlama saati yazmalı.' },
       { u: nx, t: 'Oynanmamış maç', h: '.uck', x: `Maç öncesi bilgilere bak. “Takvime ekle” ve “Yol tarifi”ne ${D}. Saat ve saha doğru mu?` },
       { u: nx, z: 1, t: 'Canlı skor', h: '.mpage', x: 'Maç oynanırken dene. Skor ve dakika, sayfayı yenilemeden değişmeli. Ana sayfadaki sahada da aynı skor olmalı.' }] },
     { b: 'Oyuncu sayfası', u: OY, L: [
-      { t: 'Üst bölüm', h: '.phd', x: `“Takip et”, “Karşılaştır” ve “Paylaş”a ${D}. Fotoğraf, numara ve mevki doğru mu?` },
+      { d3: 1, t: 'Üst bölüm', h: '.phd', x: `Numara büyük ve sarı yazmalı. “Takip et”, “Karşılaştır” ve “Paylaş”a ${D}. Fotoğraf, numara ve mevki doğru mu?` },
       { t: 'Sezon sayıları', h: '.dnsc,.ppn', x: `“Milli takım”a ${D}, sonra “Lig”e dön. Sayılar değişmeli.` },
       { t: 'Kariyer ve maçlar', h: '#kmk', x: 'Eski takımları ve kilometre taşları doğru mu? Aşağıdan bir maç aç, geri dön.' },
       { u: '/karsilastir/?o=cengiz-saidoglu,umut-kaya', t: 'Karşılaştırma', h: '#view .card', x: 'Bir oyuncu ekle, birini çıkar. Yüksek olan sayı belirgin olmalı.' }] },
     { b: 'Haftanın sayfası', u: '/hafta/', L: [
-      { t: 'Haftanın özeti', h: '.hfb', x: 'Senin seçtiğin çizgi simgeler görünmeli. Önceki haftaya geç, geri gel, görselini paylaş.' },
-      { t: 'Haftanın 11’i', h: '.h11', x: 'Açıksa 11’ini kur ve gönder. Kapalıysa sonuç ya da açılış zamanı yazmalı.' },
+      { t: 'Haftanın özeti', h: '.hfb', x: 'Senin seçtiğin çizgi simgeler görünmeli. Önceki haftaya geç, geri gel.' },
+      { d3: 1, g: 1, t: 'Hafta görseli', h: '.hfb', x: 'Haftanın görselini paylaş. Yeni zemin forma gibi çubuklu. Sonuçlar ve golcüler doğru mu?' },
+      { t: 'Haftanın 11’i', h: '.h11', x: 'Açıksa 11’ini kur ve gönder. Kapalıysa üyelerin seçtiği 11 görünmeli.' },
       { g: 1, t: 'Sıra tablosu', h: '.card:has(>.hfp)', x: 'Ana sayfadaki yeni tablo burada da var. Bu sayfaya yakışmış mı?' }] },
     { b: 'Hesap ve bildirim', u: '/', L: [
       { z: 1, t: 'Google ile giriş', h: '#hbtn', x: `${TEL ? 'Sağ üstteki kişi simgesine dokun' : '“Giriş yap”a tıkla'} ve kendi hesabınla gir. Çıkış yapıp yeniden girmeyi de dene. Bunu ben deneyemedim.` },
@@ -72,8 +75,9 @@
       { s: 'sira', y: 'puan', t: 'Hafta hafta sıra', h: '#s-sira', x: 'Puan durumunun altındaki çizgi, takımımızın her hafta kaçıncı olduğunu gösterir. Bir takım adına tıkla.' },
       { s: 'takvim', y: 'ana', t: 'Sezon takvimi', h: '#s-sonuc', x: '“Son sonuçlar”ın yanındaki “Sezon takvimi”ne tıkla. Bütün sezon bir pencerede açılır.' },
       { s: 'hareket', y: 'ana', t: 'Ortak hareket ayarı', x: 'Düğmeler ve pencereler aynı hızda açılıp kapanır. Fark küçük: bir pencere açıp kapat.' }] }] : []),
-    { b: 'Son söz', u: '/', L: [{ bos: 1, t: 'Genel izlenim', x: 'Hoşuna gitmeyen, eksik ya da yavaş bulduğun bir şey var mı?' }] },
+    { b: 'Son söz', u: '/', L: [{ d3: 1, bos: 1, t: 'Genel izlenim', x: 'Hoşuna gitmeyen, eksik ya da yavaş bulduğun bir şey var mı?' }] },
   ];
+  const B = B0.map((b) => ({ ...b, L: b.L.filter((s) => !TEL || s.d3) })).filter((b) => b.L.length);
   const L = B.flatMap((b) => b.L.filter((s) => !s.c || s.c === son1).map((s) => ({ u: b.u, ...s, b: b.b, id: b.b + '/' + s.t })));
   const son = L.length, kac = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const IK = { sol: 'm15 6-6 6 6 6', sag: 'm9 6 6 6-6 6', asa: 'm6 9 6 6 6-6', yuk: 'm6 15 6-6 6 6', x: 'M6 6l12 12M18 6 6 18' }, ik = (k) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IK[k]}"/></svg>`;
@@ -83,7 +87,7 @@
   const metin = () => { const y = (f) => L.filter(f).map((s) => `- ${s.b}: ${s.t}${st.n[s.id] ? ' → ' + st.n[s.id] : ''}`).join('\n') || '-', v = (k) => (s) => st.c[s.id] === k;
     const bak = B.map((b) => { const Q = L.filter((s) => s.b === b.b && !s.s && !s.bos), E = Q.filter((s) => !cev(s)); return !E.length ? '' : `- ${b.b}: ${E.length === Q.length ? 'hiçbiri' : E.map((s) => s.t).join(', ')}`; }).filter(Boolean).join('\n') || '-';
     const e1 = [...new Set([...Object.keys(eski.n), ...Object.keys(eski.c).filter((k) => eski.c[k] === 'h')])].map((k) => `- ${k.replace('/', ': ')}${eski.n[k] ? ' → ' + eski.n[k] : ''}`).join('\n');
-    return `Deneme turu 2 (${TEL ? 'telefon' : 'bilgisayar'}, ${innerWidth}×${innerHeight})\n${navigator.userAgent}\n\nTASARIMI DEĞİŞSİN\n${y((s) => s.g && v('h')(s))}\n\nSORUN VAR\n${y((s) => !s.g && v('h')(s))}\n\nNOTLAR\n${y((s) => st.n[s.id] && st.c[s.id] !== 'h')}\n\nBEĞENDİM: ${L.filter((s) => s.g && v('c')(s)).map((s) => s.t).join(', ') || '-'}\nÇALIŞIYOR: ${L.filter((s) => !s.g && v('c')(s)).length}\n\nBAKMADIM\n${bak}${F && !TEL ? '\n\nESKİ / YENİ\n' + L.filter((s) => s.s).map((s) => `- ${s.t}: ${{ y: 'YENİ', e: 'ESKİ' }[ds.s[s.s]] || 'seçmedim'}`).join('\n') : ''}${e1 ? '\n\nÖNCEKİ TURDAN KALAN\n' + e1 : ''}`; };
+    return `Deneme turu ${TEL ? 3 : 2} (${TEL ? 'telefon' : 'bilgisayar'}, ${innerWidth}×${innerHeight})\n${navigator.userAgent}\n\nTASARIMI DEĞİŞSİN\n${y((s) => s.g && v('h')(s))}\n\nSORUN VAR\n${y((s) => !s.g && v('h')(s))}\n\nNOTLAR\n${y((s) => st.n[s.id] && st.c[s.id] !== 'h')}\n\nBEĞENDİM: ${L.filter((s) => s.g && v('c')(s)).map((s) => s.t).join(', ') || '-'}\nÇALIŞIYOR: ${L.filter((s) => !s.g && v('c')(s)).length}\n\nBAKMADIM\n${bak}${F && !TEL ? '\n\nESKİ / YENİ\n' + L.filter((s) => s.s).map((s) => `- ${s.t}: ${{ y: 'YENİ', e: 'ESKİ' }[ds.s[s.s]] || 'seçmedim'}`).join('\n') : ''}${e1 ? '\n\nÖNCEKİ TURDAN KALAN\n' + e1 : ''}`; };
   const dug = (v, a, k = '') => `<button ${v}${k}>${a}</button>`;
   function bolumler() {
     return `<div class="u"><b class="n">${biten()}<small>/${son}</small></b><span class="a"><strong>Deneme turu</strong><small>Bir bölüm aç, istediğin adımdan başla</small></span><button data-liste aria-label="Bölümleri kapat">${ik('x')}</button></div>`
