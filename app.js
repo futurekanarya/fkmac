@@ -1806,9 +1806,6 @@ document.addEventListener('error',e=>{const i=e.target;if(!(i instanceof HTMLIma
     const q = w.nextElementSibling; if (q?.matches('.note')) q.textContent = q.textContent.replace('Sarıyla işaretli', 'Sarı'); }
 
   /* ---- haftanın özeti ---- */
-  function onbir() { /* bilgisayar: boş saha dizilişi kendin kuracağını gösterir */
-    $$('.card.h11').forEach((c) => { const b = $('[data-h11bas]', c); if (!b || /\/11/.test(b.textContent) || !tek(c, 't9')) return; const k = $('.motk', c).textContent; c.classList.add('dn11');
-      c.innerHTML = `<div class="i"><div><h2>Haftanın 11'i</h2><p>${$('.motp', c).textContent}</p><small>${k}</small></div><div class="s" aria-hidden="true">${[[50, 14], [16, 38], [39, 38], [61, 38], [84, 38], [25, 62], [50, 62], [75, 62], [25, 86], [50, 86], [75, 86]].map(([x, y]) => `<i style="left:${x}%;top:${y}%">+</i>`).join('')}</div></div>`; $('.i>div', c).append(b); }); }
   function oneCikan() { const k = $('#hone .kml'); if (!tek(k, 'u9')) return; const R = $$('.kmr', k).map((b) => [b.dataset.p, $('small', b).textContent, b.dataset.i === 'yildiz']), a = R.filter((r) => r[2]), b = R.filter((r) => !r[2]);
     k.classList.add('dnon'); k.innerHTML = `${a.length ? `<p>${TRE('Maçın oyuncusu seçilenler', 'Players of the match')}</p><div class="y">${a.map(([n, t]) => `<button class="dnb" data-p="${esc(n)}">${avi(n, IKNO(n))}<b>${esc(n)}</b><small>${esc(t.split(' · ').pop())}</small></button>`).join('')}</div>` : ''}${b.length ? `<div class="d">${b.map(([n, t]) => `<button class="dnb" data-p="${esc(n)}"><b>${esc(n)}</b><span>${esc(t.replace(' · ', ', '))}</span></button>`).join('')}</div>` : ''}`; }
   function sorular() { const C = $$('#view>.sssg'); if (!C.length || !tek(C[0], 'u10')) return; const d = document.createElement('div'), S = [document.createElement('div'), document.createElement('div')], b = [0, 0], L = C.map((c) => [c, c.offsetHeight]); d.className = 'dnss'; d.append(...S); C[0].before(d); L.forEach(([c, h]) => { const i = b[0] <= b[1] ? 0 : 1; S[i].append(c); b[i] += h; }); }
@@ -1825,7 +1822,7 @@ document.addEventListener('error',e=>{const i=e.target;if(!(i instanceof HTMLIma
 
   const v = document.getElementById('view'), oku = new MutationObserver(() => DZ());
   DZ = () => { oku.disconnect(); const S = pg ? pg.k : 't';
-    const L = S === 't' ? [skor, sonraki, deste, yeniler, takvim, sira, fikstur, takimBas, ucListe, macSaati, sezon, golDakika, golLideri, ...(TEL ? [] : [oylama, yaris, siradaki])] : S === 'm' ? [macOyuncusu, ...(TEL ? [] : [form])] : S === 'p' ? [yol, macTablosu, sayilar, ...(TEL ? [] : [forma, kariyer])] : S === 'k' ? [oneri, kiyas] : S === 'h' ? [oneCikan, ...(TEL ? [] : [onbir])] : TEL ? [] : [sorular];
+    const L = S === 't' ? [skor, sonraki, deste, yeniler, takvim, sira, fikstur, takimBas, ucListe, macSaati, sezon, golDakika, golLideri, ...(TEL ? [] : [oylama, yaris, siradaki])] : S === 'm' ? [macOyuncusu, ...(TEL ? [] : [form])] : S === 'p' ? [yol, macTablosu, sayilar, ...(TEL ? [] : [forma, kariyer])] : S === 'k' ? [oneri, kiyas] : S === 'h' ? [oneCikan] : TEL ? [] : [sorular];
     for (const f of [...L, turkceSayi, dar]) try { f(); } catch (e) { console.error('düzen', f.name, e); } /* bir kart bozulursa eski hâliyle kalsın */
     if (!TEL && !pg && tab === 'maclar') $('#view>.grid')?.classList.add('dnyp');
     oku.observe(v, { childList: true, subtree: true }); };
