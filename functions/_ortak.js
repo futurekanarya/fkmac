@@ -74,6 +74,11 @@ function onbir(L, dk) {
   for (const x of S) if (R[x.k].length < SAYI[x.k] && !var_.has(x.n)) { R[x.k].push(x.n); var_.add(x.n); }
   // Bir oyuncu iki ayrı bölgede seçildiyse bir bölge eksik kalabilir: en çok seçilen boştakilerle tamamla
   for (const k in SAYI) for (const x of S) if (R[k].length < SAYI[k] && !var_.has(x.n)) { R[k].push(x.n); var_.add(x.n); }
+  // Sahadaki yeri: bölgesi içinde en çok hangi yere konduysa (sağ bek, stoper, sol bek gibi). En çok 4 kişi, bütün sıralar denenir
+  const sira = (A) => (A.length < 2 ? [A] : A.flatMap((x, i) => sira([...A.slice(0, i), ...A.slice(i + 1)]).map((y) => [x, ...y])));
+  for (const k in SAYI) { let en = -1, sec = R[k];
+    for (const A of sira(R[k])) { const p = A.reduce((t, n, i) => t + L.filter((v) => (v[k] || [])[i] === n).length, 0); if (p > en) { en = p; sec = A; } }
+    R[k] = sec; }
   return R;
 }
 // Geçerli seçimlerden haftanın 11'ini hesaplayıp yazar (yeterli seçim yoksa {})
