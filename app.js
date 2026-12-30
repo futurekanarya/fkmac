@@ -1038,7 +1038,7 @@ async function gorsel(kind){ftoast('Görsel hazırlanıyor…');try{await docume
   const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d');
   const bg=g.createRadialGradient(540,700,80,540,800,1300);bg.addColorStop(0,'#16258a');bg.addColorStop(.5,'#0a1356');bg.addColorStop(1,'#040930');g.fillStyle=bg;g.fillRect(0,0,1080,1920);
   const pat=await loadImg('img/y4.webp');if(pat){g.save();g.globalAlpha=.13;g.translate(540,960);g.rotate(-.21);for(let y=-1300;y<1300;y+=190){for(let x=-1700;x<1700;x+=pat.width*150/pat.height){g.drawImage(pat,x,y,pat.width*150/pat.height,150)}}g.restore()}
-  const fk=await loadImg('logos/fk.webp');g.font='900 46px Inter';const tw=g.measureText('Maç Merkezi').width,lw=fk?fk.width*62/fk.height:0,lx=540-(lw+18+tw)/2;if(fk)g.drawImage(fk,lx,128,lw,62);g.fillStyle='#fff';g.textBaseline='middle';g.fillText('Maç Merkezi',lx+lw+18,160);
+  const fk=await loadImg('logos/fk.webp');g.font='900 46px Inter';const tw=g.measureText('Maç Merkezi').width,lw=fk?fk.width*62/fk.height:0,lx=540-(lw+18+tw)/2;g.fillStyle='#fff';g.textBaseline='middle';if(kind!=='h'){if(fk)g.drawImage(fk,lx,128,lw,62);g.fillText('Maç Merkezi',lx+lw+18,160)}
   g.textAlign='center';let name='';
   if(kind==='h'){name=await gorselHafta(g,pg.w||haftaSon());if(!name)return}
   else if(kind==='o'){name=await gorselOnbir(g);if(!name)return}
@@ -1464,7 +1464,7 @@ async function gorselBilet(g,m){const X=78,W=924,Y=112,K=1022,S=1742,o=X+66,sag=
   R.filter(Boolean).forEach(q=>{g.fillStyle='#fff';g.fillRect(gx(q)+ad/2-4,yb-34,8,34)});G.forEach(x=>{if(x.d){g.fillStyle=L;g.fillRect(gx(x.d)+ad/2-5,yb-50,10,50)}});
   gYaz(g,'fkmac.com',540,1822,'700 36px Inter','#dfe5ff','center');return m.c+'-'+m.o}
 /* story görseli: haftanın özeti. Sayılar, sonuçlar, en çok gol atanlar */
-async function gorselHafta(g,k){const V=haftaVeri(k);if(!V.L.length)return'';const L=V.L.slice(0,12),n=L.length,RC={W:'#4cd08a',D:'#dfe5ff',L:'#ff8a8a'};gCubuk(g);
+async function gorselHafta(g,k){const V=haftaVeri(k);if(!V.L.length)return'';const L=V.L.slice(0,12),n=L.length,RC={W:'#4cd08a',D:'#dfe5ff',L:'#ff8a8a'};
   gKoy(g,await gArma('Fenerbahçe'),'Fenerbahçe',138,172,132);await gMarka(g,540,142,46,'#fff',1);
   const bs=TRE('Haftanın özeti','Week in review'),ta=haftaAd(k).replace(' – ','–');g.font='800 84px Inter';const w1=g.measureText(bs).width;g.font='500 44px Inter';const w2=g.measureText(ta).width,sg=w1+28+w2>660?1:0;
   if(sg){gYaz(g,bs,540,246,'800 78px Inter','#fff','center',640);gYaz(g,ta,540,316,'500 42px Inter','#dfe5ff','center')}else{gYaz(g,bs,540-(w1+28+w2)/2,262,'800 84px Inter','#fff');gYaz(g,ta,540+(w1+28+w2)/2,270,'500 44px Inter','#dfe5ff','right')}

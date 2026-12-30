@@ -53,7 +53,7 @@
       { u: '/karsilastir/?o=cengiz-saidoglu,umut-kaya', t: 'Karşılaştırma', h: '#view .card', x: 'Bir oyuncu ekle, birini çıkar. Yüksek olan sayı belirgin olmalı.' }] },
     { b: 'Haftanın sayfası', u: '/hafta/', L: [
       { t: 'Haftanın özeti', h: '.hfb', x: 'Senin seçtiğin çizgi simgeler görünmeli. Önceki haftaya geç, geri gel.' },
-      { d3: 1, g: 1, t: 'Hafta görseli', h: '.hfb', x: 'Haftanın görselini paylaş. Yeni zemin forma gibi çubuklu. Sonuçlar ve golcüler doğru mu?' },
+      { d3: 1, g: 1, t: 'Hafta görseli', h: '.hfb', x: 'Haftanın görselini paylaş. Zemin eskisi gibi, düzen yeni. Sonuçlar ve golcüler doğru mu?' },
       { t: 'Haftanın 11’i', h: '.h11', x: 'Açıksa 11’ini kur ve gönder. Kapalıysa üyelerin seçtiği 11 görünmeli.' },
       { g: 1, t: 'Sıra tablosu', h: '.card:has(>.hfp)', x: 'Ana sayfadaki yeni tablo burada da var. Bu sayfaya yakışmış mı?' }] },
     { b: 'Hesap ve bildirim', u: '/', L: [
