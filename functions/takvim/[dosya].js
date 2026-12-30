@@ -10,6 +10,7 @@ const pick = (src, name) => {
 };
 const ist = (d, t) => { const [a, b, c] = d.split("."); const [h, mi] = (t || "12:00").split(":"); return new Date(Date.UTC(+c, +b - 1, +a, +h - 3, +mi)); };
 const T = (x) => x.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+const G = (u, n) => new Date(ist(u.d, "12:00").getTime() + n * 864e5).toISOString().slice(0, 10).replace(/-/g, "");
 const E = (s) => String(s).replace(/([,;\\])/g, "\\$1");
 
 // Haritanın TFF adıyla bulamadığı sahalar: elle doğrulanan yer (app.js YER ile aynı)
@@ -23,11 +24,11 @@ function ev(u, now) {
   return [
     "BEGIN:VEVENT",
     `UID:${String(u.id || u.c + u.d + u.o).replace(/[^\w]/g, "")}@fkmac.com`,
-    `DTSTAMP:${T(now)}`, `DTSTART:${T(s)}`, `DTEND:${T(e)}`,
+    `DTSTAMP:${T(now)}`, ...(u.t ? [`DTSTART:${T(s)}`, `DTEND:${T(e)}`] : [`DTSTART;VALUE=DATE:${G(u, 0)}`, `DTEND;VALUE=DATE:${G(u, 1)}`]), // saat belli değilse bütün gün
     `SUMMARY:${E(u.c + " · " + h + " – " + a + sc)}`,
     v ? `LOCATION:${E(v)}` : "",
     `DESCRIPTION:${E((u.uyl ? "UEFA Gençlik Ligi" : LIG[u.c]) + " · FK Maç Merkezi · fkmac.com")}`,
-    u.fb == null ? "BEGIN:VALARM\r\nTRIGGER:-PT2H\r\nACTION:DISPLAY\r\nDESCRIPTION:Maç 2 saat sonra\r\nEND:VALARM" : "",
+    u.fb == null && u.t ? "BEGIN:VALARM\r\nTRIGGER:-PT2H\r\nACTION:DISPLAY\r\nDESCRIPTION:Maç 2 saat sonra\r\nEND:VALARM" : "",
     "END:VEVENT",
   ].filter(Boolean).join("\r\n");
 }

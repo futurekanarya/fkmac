@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { ref: '${{ github.ref_name }}' }
       - name: Gerekenler
-        run: python3 -c "import PIL" 2>/dev/null || python3 -m pip install -q --break-system-packages pillow || python3 -m pip install -q pillow
+        run: python3 -c "import PIL" 2>/dev/null || python3 -m pip install -q --break-system-packages pillow==13.0.0 || python3 -m pip install -q pillow==13.0.0
       - name: İstekleri uygula
         run: python3 otomasyon/panel.py | tee /tmp/ozet.txt
       - name: Yaz

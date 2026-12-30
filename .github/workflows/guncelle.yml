@@ -43,7 +43,7 @@ jobs:
       - name: Paylaşım önizlemeleri ve site haritası
         if: ${{ !inputs.kontrol && steps.g.outputs.degisti == '1' && hashFiles('otomasyon/sayfalar.py') != '' }}
         run: |
-          python3 -c "import PIL" 2>/dev/null || python3 -m pip install -q --break-system-packages pillow || python3 -m pip install -q pillow
+          python3 -c "import PIL" 2>/dev/null || python3 -m pip install -q --break-system-packages pillow==13.0.0 || python3 -m pip install -q pillow==13.0.0
           python3 otomasyon/sayfalar.py
       - name: Kontrol sonucunu kaydet
         if: ${{ inputs.kontrol }}
@@ -61,11 +61,12 @@ jobs:
         run: |
           git config user.name "fkmac-bot"; git config user.email "bildirim@fkmac.com"
           OZET=$(python3 -c "import json;r=json.load(open('otomasyon/rapor.json',encoding='utf-8'));L=r.get('yeni',[])+r.get('tamamlanan',[]);print('; '.join(L)[:300] or ('günlük kontrol' if r.get('sadece_kontrol') else 'veri güncellendi'))")
-          git add data.js form.js uyl.js kariyer.js milli.js 2>/dev/null || true
+          git add data.js form.js uyl.js kariyer.js milli.js yayin.js 2>/dev/null || true
           git add otomasyon/kisi.json sitemap.xml paylas.json otomasyon/og.json 2>/dev/null || true
           git add -A img/og 2>/dev/null || true
           git commit -q -m "Otomatik: $OZET ($(TZ=Europe/Istanbul date '+%d.%m %H:%M'))"
-          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 10; done
+          TAMAM=; for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && { TAMAM=1; break; }; sleep 10; done
+          [ -n "$TAMAM" ] || { echo "::error::Veri yayına gönderilemedi"; exit 1; }
           # açık onay isteği varsa artık gereksiz: kapat
           PR=$(gh pr list --head "$DAL" --state open --json number -q '.[0].number'); [ -n "$PR" ] && gh pr close "$PR" -c "Yeni veri denetimden geçti ve doğrudan yayına alındı." || true
       - name: Değişiklikleri dala yaz ve istek aç
@@ -77,7 +78,7 @@ jobs:
             echo "Bekleyen istekte aynı veri var, atlanıyor."; exit 0
           fi
           git checkout -B "$DAL"
-          git add data.js form.js uyl.js kariyer.js milli.js 2>/dev/null || true
+          git add data.js form.js uyl.js kariyer.js milli.js yayin.js 2>/dev/null || true
           git add otomasyon/kisi.json sitemap.xml paylas.json otomasyon/og.json 2>/dev/null || true
           git add -A img/og 2>/dev/null || true
           git commit -q -m "Otomatik veri güncellemesi $(TZ=Europe/Istanbul date '+%d.%m.%Y %H:%M')"
@@ -96,6 +97,14 @@ jobs:
       - name: Test sitesine kopyala ve bildirimi başlat
         if: ${{ !cancelled() && !inputs.kontrol }}
         run: bash otomasyon/teste_aktar.sh
+      - name: Telefon bildirimi varsa göndericiyi başlat
+        # robotun yazdığı veri diğer iş akışlarını kendiliğinden başlatmaz; maça 1 saat kala hatırlatması da buradan yakalanır
+        if: ${{ !cancelled() && !inputs.kontrol && hashFiles('.github/workflows/bildirim.yml') != '' }}
+        run: |
+          git fetch -q origin main && git worktree add -q --detach /tmp/ana origin/main
+          N=$(cd /tmp/ana && python3 otomasyon/bildirim.py --say --api https://fkmac.com | tail -1) || N=0
+          echo "gidecek bildirim: $N"
+          case "$N" in ''|*[!0-9]*|0) ;; *) gh workflow run bildirim.yml --ref main ;; esac
       - name: Mail gönder
         if: ${{ !inputs.kontrol && (env.YENI == '1' || (steps.g.outputs.hata == '1' && github.event.schedule == '30 18 * * *')) }}
         run: |

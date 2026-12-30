@@ -93,3 +93,20 @@ label.dosya{display:block;text-align:center;cursor:pointer;margin-top:14px}
 .saat b{font:900 30px Inter;color:var(--yel);font-variant-numeric:tabular-nums}.saat small{color:var(--mute);font-size:12px}
 .saat button{margin-top:6px;background:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12px}
 .ana-btn.bas{margin:0 0 14px}
+/* maçın oyuncusu oyları */
+.oybas{display:flex;align-items:center;gap:8px}.oybas b{font-size:15px;min-width:0}
+.oybas .kt{flex:none;font:800 12px Inter;background:var(--yel);color:#0b0a19;border-radius:7px;padding:3px 7px}
+.oyk .acik{color:#6ee7a8}
+.oysat{display:flex;align-items:center;gap:10px;padding:6px 0}
+.oysat .av{flex:none;width:34px;height:34px;border-radius:50%;overflow:hidden;background:var(--soft);display:grid;place-items:center;font:800 11px Inter}.oysat .av img{width:100%;height:100%;object-fit:cover}
+.oysat span:not(.av){flex:1;min-width:0}.oysat b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oysat i{display:block;height:5px;border-radius:3px;background:var(--yel);margin-top:4px;min-width:5px}
+.oysat em{flex:none;font:800 16px Inter;font-variant-numeric:tabular-nums}
+.oykim{margin-top:8px}.oy1{padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
+.oy1b{display:flex;align-items:center;gap:8px}.oy1b b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oy1b span{margin-left:auto;flex:none;max-width:60%;text-align:right;color:var(--yel);font-weight:700}
+.oy1b em,.gecs{font-style:normal;font-weight:800;color:#ff8a8a}.oy1b em{flex:none;font-size:11px;border:1px solid rgba(255,138,138,.4);border-radius:6px;padding:1px 6px}
+.oy1a{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:5px}.oy1a small{min-width:0;color:var(--mute);font-size:12px;line-height:1.5}.oy1a i{font-style:normal}.oy1a i.yeni{color:var(--yel)}
+.oy1a button{flex:none;border:1px solid var(--line);background:var(--soft);border-radius:10px;min-height:38px;padding:8px 11px;font-weight:700;font-size:12.5px}
+.oy1.gec .oy1b b,.oy1.gec .oy1b span,.oy1.gec .oy11{text-decoration:line-through;opacity:.5}
+.oy11{margin:5px 0 0;line-height:1.5}.oy11 span{display:block;color:#c9d1ff}
+.h11z{margin:0;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.55}.h11z b{display:block;font-size:12px;color:var(--mute)}.h11z em{font-style:normal;font-weight:800;color:var(--yel)}.h11z span{color:var(--mute)}

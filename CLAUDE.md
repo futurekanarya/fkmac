@@ -53,22 +53,15 @@ Fenerbahçe akademisinin maç ve oyuncu sitesi (FutureKanarya hayran sayfası). 
 
 Story şablonu: `otomasyon/devir/araclar/story/` (kurulumdan sonra `/home/claude/story/`, 1080×1920). `ph/` içine oyuncu fotoğrafları depodaki `photos/` klasöründen konur.
 
-## 26 Aralık 2026 durumu
-Yalnızca test sitesinde olanlar (ana siteye geçiş için kullanıcı onayı bekleniyor):
-1. Skor şeridi, filtre çubuğu, telefonda alt menü
-2. Takımlarım, gelecek maçlar, maç tekrarları (link yoksa görünmez)
-3. Gol krallığı yarışında oyuncu seçme
-4. Kaleci tabloları
-5. Yeni renkler ve geçişler
-6. Maç öncesi üç bilgi, kilometre taşları
-7. Haftanın özeti
-8. Haftanın 11'i (pazar 20.00 – çarşamba 21.00 TSİ; ana sitede en az 5 seçim)
-9. Maçın oyuncusu (hesaplı üye, 24 saat; ana sitede en az 5 oy) ve paneldeki Oylar
-10. Telefon bildirimleri
-Sonra: yalnızca geçenleri gösteren kısa "Yenilikler" turu.
+## 30 Aralık 2026 durumu
+Büyük güncelleme: test sitesindeki kod ana siteye alındı (skor şeridi, Takımlarım, takvim ve fikstür, gol krallığı yarışı, kaleci tabloları, haftanın özeti, haftanın 11'i, maçın oyuncusu, oyuncu karşılaştırma, telefon bildirimleri, "Yenilikler" penceresi). Ana sitede haftanın 11'i için en az 5 seçim, maçın oyuncusu için en az 5 oy gerekir.
 
-Geçiş: test sitesinin **kodu** alınır; ana sitenin veri dosyaları korunur. Alınmaz: `otomasyon/bildirim-durum.json`, `otomasyon/bildirim-test.*`, `bildirim-test.yml`, `otomasyon/panel/*`. Bildirimler geçerse ana sitedeki `guncelle.yml`e `otomasyon/devir/araclar/guncelle-bildirim.patch` uygulanır ve `otomasyon/bildirim-tetik/` içine bir dosya konur (ilk çalıştırma durumu kurar, bildirim göndermez).
+- İki sitenin kodu aynı; fark yalnızca veride ve `functions/` içindeki `PANEL_DAL` ayarında. Hafta hafta sıra, sezon takvimi ve ortak hareket ayarı telefonda da bilgisayarda da açıktır. Deneme turu (`testtur.js`) yalnızca test sitesindedir.
+- Testten ana siteye kod alınırken **alınmaz**: ana sitenin veri dosyaları (`data.js`, `form.js`, `uyl.js`, `ilk11.js`, `yayin.js`, `canli.js`), `otomasyon/bildirim-durum.json`, `otomasyon/bildirim-test.*`, `bildirim-test.yml`, `otomasyon/bildirim-tetik/`, `otomasyon/panel/*`, `testtur.js`.
+- Alt sayfaların (`u17/`, `mac/`, `oyuncu/`, `sss/`…) kabuğu `index.html` ile aynı `<style>` bölümünü taşır. `index.html` değişirse hepsine işlenir.
+- Bildirim aboneleri iki sitede ayrı tablodadır (`bildirim`, `bildirim_ana`). Cihaz aboneliğini haftada bir kendisi yeniler (`bilEsle`).
+- `otomasyon/bildirim-tetik/` içine dosya koymak göndericiyi başlatır; ilk çalıştırma yalnızca durumu kurar.
 
 Bilinen eksikler:
-- Bildirim: test sitesinde geç kalma `teste_aktar.sh` ile giderildi (26 Aralık); maç başladıktan 6 saat sonra sonuç bildirimi gitmez. Ana sitede aynı iş için yukarıdaki yama gerekir. Panelden girilen ilk 11, yayın ve canlı skor test sitesine kopyalanmaz.
-- Denenmeyen: gerçek Safari, gerçek Google girişi.
+- Maç başladıktan 6 saat sonra sonuç bildirimi gitmez. Panelden girilen ilk 11, yayın ve canlı skor test sitesine kopyalanmaz. "1 saat kala" hatırlatması, o sırada siteyi açan biri ya da çalışan bir güncelleme olmasına bağlı.
+- Denenmeyen: gerçek Safari, gerçek Google girişi, çok sayıda kişinin aynı anda kullanması.

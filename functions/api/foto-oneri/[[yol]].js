@@ -33,9 +33,11 @@ export async function onRequest({ request, env, params }) {
     if (bin.length > MAX) return json({ ok: false, hata: "buyuk" }, 413);
     if (!(await oyuncumuz(request, env, oyuncu))) return json({ ok: false, hata: "oyuncu" }, 400);
     // günde aynı oyuncu için en çok 5, toplam en çok GUNLUK öneri
-    const say = await db.prepare(`SELECT COUNT(*) n, SUM(oyuncu=?) o FROM foto_oneri WHERE zaman>?`).bind(oyuncu, Date.now() - 864e5).first();
-    if (say && (say.o >= 5 || say.n >= GUNLUK)) return json({ ok: false, hata: "cok" }, 429);
-    const r = await db.prepare(`INSERT INTO foto_oneri (oyuncu,tip,veri,zaman) VALUES (?,?,?,?)`).bind(oyuncu, m[1], bin, Date.now()).run();
+    // sayma ve yazma tek komutta: aynı anda gelen istekler sınırı aşamaz
+    const z = Date.now(), dun = z - 864e5;
+    const r = await db.prepare(`INSERT INTO foto_oneri (oyuncu,tip,veri,zaman) SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM foto_oneri WHERE zaman>?)<? AND (SELECT COUNT(*) FROM foto_oneri WHERE zaman>? AND oyuncu=?)<5`)
+      .bind(oyuncu, m[1], bin, z, dun, GUNLUK, dun, oyuncu).run();
+    if (!r.meta.changes) return json({ ok: false, hata: "cok" }, 429);
     return json({ ok: true, id: r.meta.last_row_id });
   }
   if (request.method === "GET") {

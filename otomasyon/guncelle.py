@@ -419,7 +419,7 @@ def main():
     seen = set(seen_ids)
     keep = [u for u in UP if u['c'] not in ok_cats or (u.get('id') not in seen and ddate(u['d'], u['t']).date() >= (TODAY - datetime.timedelta(days=4)).date())]
     UPn = sorted(keep + new_up, key=lambda u: (dkey(u['d']), u['t'], u['c']))
-    if jd(UPn) != jd(UP): UP = UPn; changed = True
+    if jd(UPn) != jd(UP): yayin_tasi(UP, UPn, rapor); UP = UPn; changed = True
     for c in ok_cats:
         # bir haftanın sayfası o çalışmada okunamadıysa eski satırlarını koru
         yeni_w = {r[0] for r in form_new[c]}
@@ -494,6 +494,24 @@ def main():
         kon_changed = son_kontrol()
         if kon_changed and not (uyl_changed or kar_changed): rapor['sadece_kontrol'] = True
     return rapor, changed or uyl_changed or kar_changed or kon_changed
+
+def yayin_tasi(eski, yeni, rapor):
+    """yayin.js linkleri 'tarih rakip' ile bulunur: TFF maçın gününü değiştirirse link yeni tarihe taşınır."""
+    p = os.path.join(ROOT, 'yayin.js')
+    try: s = open(p, encoding='utf-8').read()
+    except Exception: return
+    E = {u['id']: u for u in eski if u.get('id')}; ilk = s
+    for u in yeni:
+        e = E.get(u.get('id'))
+        if not e or (e['d'], e['o']) == (u['d'], u['o']): continue
+        a, b = jd(e['d'] + ' ' + e['o']), jd(u['d'] + ' ' + u['o'])
+        m = re.search(r'^' + re.escape(a) + r'\s*:\s*(\[.*?\])', s, re.M)
+        if not m or re.search(r'^' + re.escape(b) + r'\s*:', s, re.M): continue
+        if any(x is not u and (x['d'], x['o']) == (e['d'], e['o']) for x in yeni):  # o gün aynı rakiple başka maçımız var: onun linki kalsın
+            continue
+        s = s[:m.start()] + b + ':' + m.group(1) + s[m.end():]
+        rapor['uyari'].append(f"{u['c']}: {u['o']} maçının yayın linki {e['d']} → {u['d']} taşındı")
+    if s != ilk: open(p, 'w', encoding='utf-8').write(s)
 
 def son_kontrol():
     """Veri değişmese de günde bir kez (akşam) 'son kontrol' saatini data.js'e yazar; sitede 'Son kontrol' olarak görünür."""
@@ -604,9 +622,9 @@ def compare(cur, M, G, C, A, DATA):
     mid = cur['id']; out = []
     for k in ('fb', 'op', 'd', 'o', 'h'):
         if cur.get(k) != M.get(k): out.append(f'{k}: site {cur.get(k)} / TFF {M.get(k)}')
-    sg = sorted((g['p'], g['fb'], g['own']) for g in DATA['G'] if g['m'] == mid and not g['ig'])
+    sg = sorted((g['p'], g['fb'], g['own']) for g in DATA['G'] if g['m'] == mid and not g.get('ig'))
     tg = sorted((g['p'], g['fb'], g['own']) for g in G)
-    if sg != tg and not any(g['m'] == mid and g['ig'] for g in DATA['G']): out.append(f'goller farklı: site {sg} / TFF {tg}')
+    if sg != tg and not any(g['m'] == mid and g.get('ig') for g in DATA['G']): out.append(f'goller farklı: site {sg} / TFF {tg}')
     sa = sorted(tuple(a[1:]) for a in DATA['A'] if a[0] == mid)
     ta = sorted(tuple(a[1:]) for a in A)
     if sa and ta and sa != ta:

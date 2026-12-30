@@ -10,16 +10,16 @@ html{scrollbar-color:#2a3a8f #050c33}
 .fx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .fx .glow{position:absolute;left:50%;top:45%;width:120vmax;height:80vmax;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(40,70,220,.30),rgba(40,70,220,0))}
 .fx .bgr{position:absolute;inset:-30%;transform:rotate(-12deg);display:flex;flex-direction:column;justify-content:center;--h:clamp(90px,16vw,220px)}
-.fx .row{height:var(--h);background-repeat:repeat-x;background-size:auto 100%;opacity:.2;animation:fxm var(--d,90s) linear infinite}
+.fx .row{width:calc(100% + var(--h)*var(--r));height:var(--h);background-repeat:repeat-x;background-size:auto 100%;opacity:.2;animation:fxm var(--d,90s) linear infinite}
 .fx .row:nth-child(even){animation-direction:reverse}
 .fx .r1{background-image:url(img/y1.webp);--r:12.18}.fx .r2{background-image:url(img/y4.webp);--r:7.869;opacity:.25}.fx .r3{background-image:url(img/y3.webp);--r:18.41;--d:120s}
-@keyframes fxm{from{background-position-x:0}to{background-position-x:calc(var(--h) * var(--r) * -1)}}
+@keyframes fxm{to{transform:translate3d(calc(var(--h)*var(--r)*-1),0,0)}}
 .fx .vig{position:absolute;inset:0;background:radial-gradient(130% 90% at 50% 40%,transparent 45%,rgba(0,0,12,.7))}
 @media (prefers-reduced-motion:reduce){.fx .row{animation:none}}
 
 /* üst bar ve alt bilgi */
 .brand{background:rgba(5,12,51,.72)!important;border-bottom:1px solid rgba(255,255,255,.08);backdrop-filter:saturate(1.2) blur(14px);-webkit-backdrop-filter:saturate(1.2) blur(14px)}
-.brand .search input{background-color:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}
+.brand .search input{background-color:#171f45;border-color:#3c4363}
 .brand .search input::placeholder{color:#b9c4ff}
 .brand .search input:focus{border-color:#FDB91E;background-color:#0a1452;box-shadow:0 0 0 3px rgba(253,185,30,.25)}
 .brand .res{background:#0a1452}
@@ -37,17 +37,17 @@ dialog.sheet::backdrop{background:rgba(2,6,30,.7)}
 .ptc{box-shadow:0 0 0 2px #0a1452}
 
 /* seçili kategori ve sekmeler: sarı hap, lacivert yazı */
-.cat{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
-.cat.on,.cat.on:hover{background:#FDB91E!important;border-color:#FDB91E!important;color:#06103f!important}
+.cat{border-color:#424874;background:#182056}
+.cat.on{background:#FDB91E!important;border-color:#FDB91E!important;color:#06103f!important}@media(hover:hover){.cat.on:hover{background:#FDB91E!important;border-color:#FDB91E!important;color:#06103f!important}}
 .tab.on{color:#fff;border-color:#FDB91E}
 .btn{border-radius:999px}
-.btn.pri,.btn.pri:hover{background:#FDB91E;border-color:#FDB91E;color:#06103f}
-.btn.rpsend,.btn.rpsend:hover,.btn.rpsend:focus,.btn.rpsend:active{color:#06103f;box-shadow:0 8px 28px rgba(253,185,30,.3)}
+.btn.pri{background:#FDB91E;border-color:#FDB91E;color:#06103f}@media(hover:hover){.btn.pri:hover{background:#FDB91E;border-color:#FDB91E;color:#06103f}}
+.btn.rpsend,.btn.rpsend:focus,.btn.rpsend:active{color:#06103f;box-shadow:0 8px 28px rgba(253,185,30,.3)}@media(hover:hover){.btn.rpsend:hover{color:#06103f;box-shadow:0 8px 28px rgba(253,185,30,.3)}}
 .skip{color:#06103f}
 
 /* sarı zemin üstündeki yazılar */
 .lb .row:first-of-type .vv,.hcat,.hsg,.txr.g .txm,.ptg b{color:#06103f}
-.soc a:hover{color:#fff}
+@media(hover:hover){.soc a:hover{color:#fff}}
 .cmpr b.win{background:rgba(253,185,30,.22)}
 .rpg{border-color:rgba(253,185,30,.35)}
 tr.us td{background:rgba(253,185,30,.12)}
