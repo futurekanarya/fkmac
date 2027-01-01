@@ -341,8 +341,11 @@ function oyOnbirEkrani(o) {
   if (!o.G.length) return `${seg}<p class="not">${o.X.length ? 'Sayılan seçim yok.' : 'Henüz kimse 11 seçmedi. İlk seçim gelince saha burada görünür.'}</p>${oySayilmayan(o)}`;
   const { R, T } = onbirHesap(o), n = o.G.length, c = (z, ad) => (T.find((x) => x.z === z && x.n === ad) || T.find((x) => x.n === ad) || { c: 0 }).c;
   const L = T.filter((x) => x.z === OYZ), ic = L.filter((x) => R[OYZ].includes(x.n)), dis = L.filter((x) => !R[OYZ].includes(x.n)), tum = OYTUM.has('|' + OYZ);
-  const sat = (x, i) => `<li>${`<small>${i + 1}</small>`}${av(x.n)}<span><span class="oyad">${esc(x.n)}</span>${oyBar(x.c, n)}</span><b>${x.c}<small> / ${n}</small></b></li>`;
-  return `${seg}<div class="oysaha"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M24 0V15H76V0M38 0V6H62V0M38 100C38 94 62 94 62 100"/></svg>${Object.keys(R).map((z) => `<div>${R[z].map((ad) => `<button data-oymevki="${z}" aria-label="${esc(ad)}, ${c(z, ad)} oy">${av(ad)}<em>${c(z, ad)}</em><span>${esc(ad.split(/\s+/).pop())}</span></button>`).join('')}</div>`).join('')}</div>
+  const sat = (x, i) => {
+    const k = x.z + '|' + x.n, ac = OYP.has(k), A = o.G.filter((y) => (y.v[x.z] || []).includes(x.n)).sort((a, b) => !!b.bak - !!a.bak || b.z - a.z), hep = OYTUM.has(k) || A.length <= 8;
+    return `<li><button class="oysr" data-oyoyuncu="${esc(k)}" aria-expanded="${ac}"><small>${i + 1}</small>${av(x.n)}<span><span class="oyad">${esc(x.n)}</span>${oyBar(x.c, n)}</span><b>${x.c}<small> / ${n}</small></b><i class="oyok"></i></button>${ac ? `<div class="oyler">${(hep ? A : A.slice(0, 7)).map((y) => oySatir(y)).join('')}${hep ? '' : `<button class="oydaha" data-oytum="${esc(k)}">${A.length - 7} üye daha</button>`}</div>` : ''}</li>`;
+  };
+  return `${seg}<div class="oysaha"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M24 0V15H76V0M38 0V6H62V0M38 100C38 94 62 94 62 100"/></svg>${Object.keys(R).map((z) => `<div>${R[z].map((ad) => `<button data-oysaha="${z}|${esc(ad)}" aria-label="${esc(ad)}, ${c(z, ad)} oy, kim seçmiş gör">${av(ad)}<em>${c(z, ad)}</em><span>${esc(ad.split(/\s+/).pop())}</span></button>`).join('')}</div>`).join('')}</div>
   <div class="oymev" role="group" aria-label="Mevki">${Object.keys(R).map((z) => `<button data-oymevki="${z}" aria-pressed="${z === OYZ}">${POSN[z]}</button>`).join('')}</div>
   <ol class="oysira">${ic.map(sat).join('')}${dis.length ? `<li class="cizgi">${o.acik ? "Üsttekiler şu an 11'de" : "Üsttekiler 11'de"}</li>${(tum ? dis : dis.slice(0, 6)).map((x, i) => sat(x, ic.length + i)).join('')}` : ''}</ol>${!tum && dis.length > 6 ? `<button class="ikinci" data-oytum="|${OYZ}">${dis.length - 6} oyuncu daha</button>` : ''}${oySayilmayan(o)}`;
 }
@@ -366,7 +369,13 @@ function oyTikla(t) { // oylar ekranındaki dokunuşlar; karşılık bulursa tru
   else if ((v = b('oygec')) != null) { const [tur, k, uid] = v.split('|'); oyGecersiz(tur, k, +uid); }
   else if ((v = b('oybir')) != null) { OYU = OYU === v ? '' : v; oylarCiz(); }
   else if ((v = b('oytab')) != null) { OYT = v; OYU = ''; oylarCiz(); }
-  else if ((v = b('oymevki')) != null) { OYZ = v; oylarCiz(); }
+  else if ((v = b('oymevki')) != null) { OYZ = v; OYU = ''; oylarCiz(); }
+  else if ((v = b('oysaha')) != null) { // sahadaki oyuncu: kendi mevkisindeki satırı açılır ve ekrana gelir
+    const [z, ad] = v.split('|'), T = onbirHesap(OYL[S.id]).T, x = T.find((y) => y.z === z && y.n === ad) || T.find((y) => y.n === ad);
+    OYZ = x.z; OYU = ''; for (const k of [...OYP]) if (k !== '|x') OYP.delete(k); OYP.add(x.z + '|' + ad); if (x.z !== z) OYTUM.add('|' + x.z); oylarCiz();
+    const e = [...document.querySelectorAll('.oysr')].find((y) => y.dataset.oyoyuncu === x.z + '|' + ad);
+    if (e) e.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
   else return false;
   return true;
 }
