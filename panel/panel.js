@@ -221,6 +221,8 @@ function oylariTopla() {
   for (const o of OYV.oylama) ekle(o.mid, { tur: 'm', kapanis: o.kapanis, kz: o.sonuc ? JSON.parse(o.sonuc) : [] });
   for (const x of OYV.oylar) ekle(x.mid, { tur: 'm', kapanis: 0, kz: [] }).L.push({ ...x, tur: 'm', k: x.mid });
   for (const x of OYV.h11 || []) ekle('h' + x.h, { tur: 'h', h: x.h, kapanis: h11Bitis(x.h), kz: [] }).L.push({ ...x, tur: 'h', k: x.h });
+  // Açık 11 oylaması hiç seçim yokken de listede durur
+  for (const h of [h11Yari, h11AcikHafta(t)]) if (h) ekle('h' + h, { tur: 'h', h, kapanis: h11Bitis(h), kz: [] });
   const goz = new Set(Goz.al());
   for (const o of Object.values(L)) {
     o.acik = o.kapanis > t; o.G = o.L.filter((x) => !x.gec); o.X = o.L.filter((x) => x.gec);
@@ -311,9 +313,19 @@ async function oyGecersiz(tur, k, uid) {
 }
 
 // 3. 11 seçimi: öndeki 11 sahada, altında mevki sıralaması
-function onbirHesap(o) { // functions/_ortak.js onbir() ile aynı sıra: oy, süre, ad
-  const dk = {}, say = {}, yari = o.h === h11Yari, a = yari ? 0 : Date.parse(o.h + 'T00:00:00+03:00'), M = new Set(DATA.M.filter((m) => { const z = ist(m.d, m.t).getTime(); return yari ? m.w > 0 && m.w <= (m.c === 'U19' ? 17 : 15) && z < h11Bitis(o.h) * 1000 : z >= a && z < a + 7 * 86400e3; }).map((m) => m.id));
+function h11Dk(h) { // o dönemde süre alan oyuncularımız ve dakikaları
+  const dk = {}, yari = h === h11Yari, a = yari ? 0 : Date.parse(h + 'T00:00:00+03:00'), M = new Set(DATA.M.filter((m) => { const z = ist(m.d, m.t).getTime(); return yari ? m.w > 0 && m.w <= (m.c === 'U19' ? 17 : 15) && z < h11Bitis(h) * 1000 : z >= a && z < a + 7 * 86400e3; }).map((m) => m.id));
   for (const x of DATA.A) if (M.has(x[0])) dk[x[1]] = (dk[x[1]] || 0) + (+x[6] || 0);
+  return dk;
+}
+// Haftanın 11'i pazar 20.00 – çarşamba 21.00 arası açıktır; kural functions/api/h11 ile aynı (ilk yarı oylaması sürerken açılmaz, en az 22 aday)
+function h11AcikHafta(t) {
+  const g = Math.floor((t - 6 * 86400 - 17 * 3600) / 86400), h = new Date((g - (g + 3) % 7) * 864e5).toISOString().slice(0, 10);
+  if (t >= h11Bitis(h) || (h >= '2026-12-28' && h <= '2027-01-11')) return '';
+  return Object.values(h11Dk(h)).filter((d) => d > 0).length >= 22 ? h : '';
+}
+function onbirHesap(o) { // functions/_ortak.js onbir() ile aynı sıra: oy, süre, ad
+  const say = {}, dk = h11Dk(o.h);
   for (const x of o.G) for (const z in H11SAYI) for (const n of x.v[z] || []) { const k = z + '|' + n; say[k] = (say[k] || 0) + 1; }
   const T = Object.entries(say).map(([k, c]) => ({ z: k.slice(0, 2), n: k.slice(3), c })).sort((p, q) => q.c - p.c || (dk[q.n] || 0) - (dk[p.n] || 0) || p.n.localeCompare(q.n, 'tr'));
   const R = { KL: [], DF: [], OS: [], FV: [] }, V = new Set();
@@ -325,8 +337,8 @@ function onbirHesap(o) { // functions/_ortak.js onbir() ile aynı sıra: oy, sü
 }
 function oyOnbirEkrani(o) {
   const seg = oySeg([['oyuncu', 'Oyuncular'], ['uye', 'Üyeler ' + o.G.length]], 'oytab', OYT);
-  if (OYT === 'uye') return `${seg}<div class="oyler tam">${[...o.G].sort((a, b) => !!b.bak - !!a.bak || b.z - a.z).map((x) => oySatir(x)).join('') || '<p class="not">Henüz seçim yok.</p>'}</div>${oySayilmayan(o)}`;
-  if (!o.G.length) return `${seg}<p class="not">Henüz geçerli seçim yok.</p>${oySayilmayan(o)}`;
+  if (OYT === 'uye') return `${seg}<div class="oyler tam">${[...o.G].sort((a, b) => !!b.bak - !!a.bak || b.z - a.z).map((x) => oySatir(x)).join('') || '<p class="not">Henüz kimse 11 seçmedi.</p>'}</div>${oySayilmayan(o)}`;
+  if (!o.G.length) return `${seg}<p class="not">${o.X.length ? 'Sayılan seçim yok.' : 'Henüz kimse 11 seçmedi. İlk seçim gelince saha burada görünür.'}</p>${oySayilmayan(o)}`;
   const { R, T } = onbirHesap(o), n = o.G.length, c = (z, ad) => (T.find((x) => x.z === z && x.n === ad) || T.find((x) => x.n === ad) || { c: 0 }).c;
   const L = T.filter((x) => x.z === OYZ), ic = L.filter((x) => R[OYZ].includes(x.n)), dis = L.filter((x) => !R[OYZ].includes(x.n)), tum = OYTUM.has('|' + OYZ);
   const sat = (x, i) => `<li>${`<small>${i + 1}</small>`}${av(x.n)}<span><span class="oyad">${esc(x.n)}</span>${oyBar(x.c, n)}</span><b>${x.c}<small> / ${n}</small></b></li>`;
