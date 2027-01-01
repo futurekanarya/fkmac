@@ -196,61 +196,171 @@ async function oyuncuGonder(n, q, mesaj) {
   tost('Gönderilemedi: ' + (j.hata || 'bağlantı')); return false;
 }
 
-// ---------- maçın oyuncusu oyları (yalnızca yönetici görür) ----------
-let OYV = null, OYAC = new Set();
+// ---------- oylar (yalnızca yönetici görür) ----------
+let OYV = null, OYL = {}, OYS = 'hepsi', OYKAC = 12, OYP = new Set(), OYU = '', OYT = 'oyuncu', OYZ = 'KL', OYTUM = new Set();
+const h11Yari = 'ilkyari-2026', h11Bitis = (h) => h === h11Yari ? Date.UTC(2027, 0, 17, 17) / 1000 : Date.parse(h + 'T00:00:00Z') / 1000 + 9 * 86400 + 18 * 3600;
+const H11SAYI = { KL: 1, DF: 4, OS: 3, FV: 3 };
+const zt = (z, o) => new Date(z * 1000).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', ...o });
+const zsaat = (z) => zt(z, { hour: '2-digit', minute: '2-digit' }).replace(':', '.'), zgun = (z) => zt(z, { day: 'numeric', month: 'long' });
+const sureYaz = (s) => s < 3600 ? [Math.max(1, Math.round(s / 60)), 'dk'] : s < 2 * 86400 ? [Math.round(s / 3600), 'saat'] : [Math.round(s / 86400), 'gün'];
+const oyAnah = (x) => x.tur + '|' + x.k + '|' + x.uid, yeniHesap = (x) => x.olus > 0 && x.z >= x.olus && x.z - x.olus < 86400;
+const Goz = { al() { try { return JSON.parse(localStorage.getItem('fkp_oybak') || '[]'); } catch (e) { return []; } }, ekle(a) { try { localStorage.setItem('fkp_oybak', JSON.stringify([...this.al(), a].slice(-300))); } catch (e) {} } };
+
 async function oylar() {
   if (!OYV) $('#ana').innerHTML = `${ustMenu('oylar')}<p class="not">Yükleniyor…</p>`; else oylarCiz();
   const j = await api('oylar').catch(() => null);
   if (S.ekran !== 'oylar') return;
-  if (!j || !j.ok) { $('#ana').innerHTML = `${ustMenu('oylar')}<p class="durum hata">Oylar alınamadı</p><button class="ikinci" data-oyyenile>Tekrar dene</button>`; return; }
-  OYV = j; oylarCiz();
+  if (!j || !j.ok) { if (!OYV) $('#ana').innerHTML = `${ustMenu('oylar')}<p class="durum hata">Oylar alınamadı</p><button class="ikinci" data-oyyenile>Tekrar dene</button>`; return; }
+  const ilk = !OYV; OYV = j;
+  if (ilk && S.id) { oylariTopla(); const o = OYL[S.id]; if (o && o.tur === 'm' && o.K.length) OYP.add(o.K[0][0]); }
+  oylarCiz();
 }
+// Sunucudan gelen oyları oylama oylama toplar: anahtar maç numarası ya da 'h' + hafta
+function oylariTopla() {
+  const t = Date.now() / 1000, L = {}, ekle = (k, o) => (L[k] = L[k] || { k, L: [], ...o });
+  for (const o of OYV.oylama) ekle(o.mid, { tur: 'm', kapanis: o.kapanis, kz: o.sonuc ? JSON.parse(o.sonuc) : [] });
+  for (const x of OYV.oylar) ekle(x.mid, { tur: 'm', kapanis: 0, kz: [] }).L.push({ ...x, tur: 'm', k: x.mid });
+  for (const x of OYV.h11 || []) ekle('h' + x.h, { tur: 'h', h: x.h, kapanis: h11Bitis(x.h), kz: [] }).L.push({ ...x, tur: 'h', k: x.h });
+  const goz = new Set(Goz.al());
+  for (const o of Object.values(L)) {
+    o.acik = o.kapanis > t; o.G = o.L.filter((x) => !x.gec); o.X = o.L.filter((x) => x.gec);
+    if (o.tur === 'm') {
+      o.m = DATA.M.find((x) => x.id === o.k); const s = {}; for (const x of o.G) s[x.o] = (s[x.o] || 0) + 1;
+      o.K = Object.entries(s).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'tr'));
+    }
+    // Bakılacak oy: yeni hesap bu oylamada istisnaysa, ya da aynı oyuncuya bir saat içinde en az üç yeni hesaptan oy geldiyse
+    const Y = o.G.filter(yeniHesap), az = Y.length <= o.L.length / 4;
+    for (const x of Y) x.bak = !goz.has(oyAnah(x)) && o.kapanis > t - 14 * 86400 && (az || (o.tur === 'm' && Y.filter((y) => y.o === x.o && Math.abs(y.z - x.z) < 3600).length >= 3));
+  }
+  OYL = L;
+}
+const oyMac = (o) => o.m ? (o.m.h ? `Fenerbahçe ${o.m.fb}-${o.m.op} ${o.m.o}` : `${o.m.o} ${o.m.op}-${o.m.fb} Fenerbahçe`) : 'Maç ' + o.k;
+function oyBaslik(o) {
+  if (o.tur === 'm') return oyMac(o);
+  if (o.h === h11Yari) return "İlk yarının en iyi 11'i";
+  const [y, a, g] = o.h.split('-').map(Number), f = (n) => new Date(Date.UTC(y, a - 1, g + n)).toLocaleDateString('tr-TR', { timeZone: 'UTC', day: 'numeric', month: 'long' });
+  return `Haftanın 11'i, ${f(0)} – ${f(6)}`;
+}
+const oyKapanis = (o) => o.kapanis ? `${o.acik ? 'Kapanış' : 'Kapandı'}: ${zgun(o.kapanis)} ${zsaat(o.kapanis)}` : 'Kapandı';
+// rakip armaları: liste app.js'te durur, buradan bir kez okunur
+let ARMA = null;
+function armaAl() { if (ARMA) return; ARMA = {}; fetch('/app.js').then((r) => r.text()).then((t) => { const s = t.slice(t.indexOf('const LOGO={')); for (const x of s.slice(0, s.indexOf('};')).matchAll(/'([^']+)':'([\w-]+)'/g)) ARMA[x[1]] = x[2]; if (S.ekran === 'oylar' && !S.id && OYV) oylarCiz(); }).catch(() => {}); }
+
 function oylarCiz() {
-  const j = OYV, G = {}, t = Date.now() / 1000;
-  for (const o of j.oylar) (G[o.mid] = G[o.mid] || []).push(o);
-  const O = [...j.oylama.map((o) => ({ ...o, L: G[o.mid] || [] })), ...Object.keys(G).filter((id) => !j.oylama.some((o) => o.mid === id)).map((id) => ({ mid: id, kapanis: 0, L: G[id] }))];
-  const sa = (z) => new Date(z * 1000).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  const kal = (z) => { const s = z - t; return s < 3600 ? Math.max(1, Math.round(s / 60)) + ' dk' : Math.round(s / 3600) + ' saat'; };
-  $('#ana').innerHTML = `${ustMenu('oylar')}<p class="not">Kimin kime oy verdiğini yalnızca sen görürsün. Ziyaretçiler oylama kapanınca yalnızca sonucu görür.</p>${O.map((o) => {
-    const m = DATA.M.find((x) => x.id === o.mid), acik = o.kapanis > t, say = {};
-    const gc = o.L.filter((x) => x.gec).length;
-    o.L.forEach((x) => { if (!x.gec) say[x.o] = (say[x.o] || 0) + 1; });
-    const K = Object.entries(say).sort((a, b) => b[1] - a[1]), en = K.length ? K[0][1] : 1, kz = o.sonuc ? JSON.parse(o.sonuc) : [];
-    return `<div class="kart oyk"><div class="oybas"><span class="kt">${esc(m ? m.c : '')}</span><b>${m ? (m.h ? `Fenerbahçe ${m.fb}-${m.op} ${esc(m.o)}` : `${esc(m.o)} ${m.op}-${m.fb} Fenerbahçe`) : esc(o.mid)}</b></div>
-      <p class="not" style="margin:2px 0 8px">${m ? esc(m.d.slice(0, 5)) + ' · ' : ''}${acik ? `<b class="acik">Açık</b> · ${kal(o.kapanis)} kaldı` : 'Kapandı'} · ${o.L.length - gc} oy${gc ? ` · <b class="gecs">${gc} geçersiz</b>` : ''}${!acik && kz.length ? ` · Kazanan: <b>${kz.map(esc).join(', ')}</b>` : !acik && o.L.length && o.kapanis && o.sonuc != null ? ' · yeterli oy çıkmadı' : ''}</p>
-      ${K.map(([n, c]) => `<div class="oysat">${av(n)}<span><b>${esc(n)}</b><i style="width:${Math.round(c / en * 100)}%"></i></span><em>${c}</em></div>`).join('')}
-      ${o.L.length ? `<button class="ikinci" data-oykim="${esc(o.mid)}">${OYAC.has(o.mid) ? 'Gizle' : 'Kim kime oy verdi?'}</button>${OYAC.has(o.mid) ? `<div class="oykim">${o.L.map((x) => oySatir('m', o.mid, x, `<span>${esc(x.o)}</span>`)).join('')}</div>` : ''}` : ''}</div>`;
-  }).join('') || '<div class="kart"><p class="not">Henüz oylama yok. Maçın sonucu ve kadrosu siteye gelince kendiliğinden açılır.</p></div>'}${onbirler(j.h11 || [], sa)}`;
+  oylariTopla();
+  const o = OYL[S.id];
+  $('#ana').innerHTML = S.id === 'bak' ? oyBakEkrani() : o ? `<button class="geri oygeri" data-git="oylar">← Oylar</button><h1 class="oyh">${esc(oyBaslik(o))}</h1><p class="oyalt">${o.G.length} ${o.tur === 'm' ? 'oy' : 'üye seçti'}. ${oyKapanis(o)}</p>${o.tur === 'm' ? oyMacEkrani(o) : oyOnbirEkrani(o)}` : oyListe();
 }
-// bir oy: kim, kime, ne zaman, hesabı ne zaman açılmış + geçersiz say düğmesi
-const ztam = (z) => new Date(z * 1000).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-function oySatir(tur, k, x, sag, alt) {
-  const f = x.olus ? x.z - x.olus : -1, yeni = f >= 0 && f < 86400;
-  const once = f < 3600 ? Math.max(1, Math.round(f / 60)) + ' dk' : Math.round(f / 3600) + ' saat';
-  return `<div class="oy1${x.gec ? ' gec' : ''}"><div class="oy1b"><b>${x.ad ? esc(x.ad) : 'Silinmiş hesap'}</b>${x.gec ? '<em>Geçersiz</em>' : ''}${sag || ''}</div>${alt || ''}
-    <div class="oy1a"><small>Oy: ${ztam(x.z)}${x.olus ? `<br><i${yeni ? ' class="yeni"' : ''}>Hesap açılışı: ${ztam(x.olus)}${yeni ? `<br>Oydan ${once} önce açılmış` : ''}</i>` : ''}</small><button data-oygec="${tur}|${esc(k)}|${x.uid}">${x.gec ? 'Oyu geçerli say' : 'Oyu geçersiz say'}</button></div></div>`;
+const oyBar = (c, e) => `<i class="oybar"><i style="width:${e ? Math.round(c / e * 100) : 0}%"></i></i>`;
+const oySeg = (A, ad, sec) => `<div class="oyseg" role="group">${A.map(([k, l]) => `<button data-${ad}="${k}" aria-pressed="${k === sec}">${l}</button>`).join('')}</div>`;
+const oyBakilacak = () => Object.values(OYL).flatMap((o) => o.L.filter((x) => x.bak));
+
+// 1. ilk ekran: süzgeç, uyarı, oylama kartları
+function oyListe() {
+  armaAl();
+  const H = Object.values(OYL).sort((a, b) => b.acik - a.acik || b.kapanis - a.kapanis), ac = H.filter((o) => o.acik), L = OYS === 'acik' ? ac : OYS === 'biten' ? H.filter((o) => !o.acik) : H, B = oyBakilacak();
+  if (!H.length) return `${ustMenu('oylar')}<div class="kart"><p class="not">Henüz oylama yok. Maçın sonucu ve kadrosu siteye gelince kendiliğinden açılır.</p></div>`;
+  return `${ustMenu('oylar')}${oySeg([['hepsi', 'Hepsi ' + H.length], ['acik', 'Açık ' + ac.length], ['biten', 'Biten ' + (H.length - ac.length)]], 'oyseg', OYS)}
+  ${B.length ? `<button class="oyuyar" data-oybak><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3zM12 10v4M12 17.2v.1"/></svg><span><b>${B.length} oya bakman iyi olur</b><small>Hesap, oydan hemen önce açılmış</small></span><em>Bak</em></button>` : ''}
+  ${L.slice(0, OYKAC).map(oyKart).join('') || `<p class="not">${OYS === 'acik' ? 'Şu an açık oylama yok.' : 'Henüz biten oylama yok.'}</p>`}${L.length > OYKAC ? `<button class="ikinci" data-oykac>Daha eski oylamalar (${L.length - OYKAC})</button>` : ''}`;
+}
+function oyKart(o) {
+  const kal = o.acik ? sureYaz(o.kapanis - Date.now() / 1000) : null, ac = o.acik ? '<span class="oyacik">Açık</span>' : '';
+  if (o.tur === 'h') {
+    const n = new Set(o.G.flatMap((x) => Object.values(x.v).flat())).size;
+    return `<button class="oykart" data-oyac="${esc(o.k)}"><span class="oyk1"><b>${esc(oyBaslik(o))}</b>${ac}</span><span class="oyk3"><span><b>${o.G.length}</b><small>üye</small></span>${kal ? `<span><b>${kal[0]}</b><small>${kal[1]} kaldı</small></span>` : ''}<span><b>${n}</b><small>oyuncu oy aldı</small></span></span></button>`;
+  }
+  const g = o.G.length, kz = o.kz.length ? o.kz : o.K.length ? [o.K[0][0]] : [], ar = o.m && ARMA && ARMA[o.m.o], c = kz.length ? (o.K.find((x) => x[0] === kz[0]) || [0, 0])[1] : 0;
+  const alt = !g ? 'Henüz oy yok' : !o.acik && o.kapanis && !o.kz.length ? 'Yeterli oy çıkmadı' : kal ? `${kal[0]} ${kal[1]} kaldı` : '';
+  return `<button class="oykart" data-oyac="${esc(o.k)}"><span class="oyk1">${o.m ? `<span class="kt">${esc(o.m.c)}</span>` : ''}${ar ? `<img src="/logos/${ar}.webp" alt="" width="22" height="22">` : ''}<b>${esc(oyMac(o))}</b>${ac}</span>
+    ${g ? `<span class="oyk2">${av(kz[0])}<span><span class="oyad">${kz.map(esc).join(', ')}</span>${oyBar(c, g)}${alt ? `<small>${alt}</small>` : ''}</span><span class="oyyuz"><b>%${Math.round(c / g * 100)}</b><small>${g} oy</small></span></span>` : `<small class="oybos">${alt}</small>`}</button>`;
+}
+function oyBakEkrani() {
+  const B = oyBakilacak();
+  return `<button class="geri oygeri" data-git="oylar">← Oylar</button><h1 class="oyh">Bakılacak oylar</h1><p class="oyalt">Hesabı oydan hemen önce açılmış üyeler</p>${B.map((x) => `<button class="oysatir" data-oygit="${esc(oyAnah(x))}"><span><b>${esc(x.ad || 'Silinmiş hesap')}</b><small>${x.tur === 'm' ? esc(x.o) + ', ' : ''}${esc(oyBaslik(OYL[x.tur === 'm' ? x.k : 'h' + x.k]))}</small></span><small>${zgun(x.z)}</small></button>`).join('') || '<p class="not">Bakılacak oy kalmadı.</p>'}`;
+}
+
+// 2. kim kime oy verdi: oyuncuya dokununca ona oy verenler açılır
+function oyMacEkrani(o) {
+  const en = o.K.length ? o.K[0][1] : 0;
+  return `${o.K.map(([n, c], i) => {
+    const ac = OYP.has(n), A = o.G.filter((x) => x.o === n).sort((a, b) => !!b.bak - !!a.bak || b.z - a.z), tum = OYTUM.has(n) || A.length <= 8, bakV = A.some((x) => x.bak);
+    return `<div class="oygrup"><button class="oyoyuncu" data-oyoyuncu="${esc(n)}" aria-expanded="${ac}">${av(n)}<span><span class="oyad">${esc(n)}${bakV && !ac ? '<i class="oynok" title="Bakılacak oy var"></i>' : ''}</span>${oyBar(c, en)}</span><b>${c}</b></button>${ac ? `<div class="oyler">${(tum ? A : A.slice(0, 7)).map((x) => oySatir(x)).join('')}${tum ? '' : `<button class="oydaha" data-oytum="${esc(n)}">${A.length - 7} oy daha</button>`}</div>` : ''}</div>`;
+  }).join('') || '<p class="not">Henüz geçerli oy yok.</p>'}${oySayilmayan(o)}`;
+}
+function oySayilmayan(o) {
+  if (!o.X.length) return '';
+  const ac = OYP.has('|x');
+  return `<div class="oygrup"><button class="oyx" data-oyoyuncu="|x" aria-expanded="${ac}"><span>Sayılmayan ${o.tur === 'm' ? 'oylar' : 'seçimler'}</span><b>${o.X.length}</b></button>${ac ? `<div class="oyler tam">${o.X.map((x) => oySatir(x, true)).join('')}</div>` : ''}</div>`;
+}
+// bir oy: satırda üye ve saat, dokununca ayrıntı ve karar düğmeleri
+function oySatir(x, oyuncu) {
+  const a = oyAnah(x), ac = OYU === a, f = x.z - x.olus, s = yeniHesap(x) ? sureYaz(f).join(' ') : '';
+  const secim = x.tur === 'h' ? `<dl class="oysec">${Object.keys(H11SAYI).map((z) => `<div><dt>${POSN[z]}</dt><dd>${(x.v[z] || []).map(esc).join(', ')}</dd></div>`).join('')}</dl>` : '';
+  return `<div class="oybir${ac ? ' acik' : ''}"><button class="oysatir" data-oybir="${esc(a)}" aria-expanded="${ac}"><span><span class="oyad">${esc(x.ad || 'Silinmiş hesap')}</span>${x.bak ? `<small class="oybak">Hesabı oydan ${s} önce açmış</small>` : oyuncu && x.o ? `<small>${esc(x.o)}</small>` : ''}</span><small>${x.tur === 'h' ? zgun(x.z) + ' ' : ''}${zsaat(x.z)}</small></button>
+    ${ac ? `<div class="oyayr">${secim}<p>Oy: ${zgun(x.z)} ${zsaat(x.z)}${x.olus ? `<br>Hesap açılışı: ${zgun(x.olus)} ${zsaat(x.olus)}${s ? `, oydan ${s} önce` : ''}` : ''}</p><div class="oydug">${x.bak ? `<button data-oygoz="${esc(a)}">Sorun yok</button>` : ''}<button class="asil" data-oygec="${esc(a)}">${x.gec ? 'Yeniden say' : 'Bu oyu sayma'}</button></div></div>` : ''}</div>`;
 }
 async function oyGecersiz(tur, k, uid) {
   const x = (tur === 'm' ? OYV.oylar : OYV.h11).find((y) => (tur === 'm' ? y.mid : y.h) === k && y.uid === uid); if (!x) return;
   const yeni = x.gec ? 0 : 1, t = Date.now() / 1000, bit = tur === 'm' ? (OYV.oylama.find((o) => o.mid === k) || {}).kapanis : h11Bitis(k);
-  if (bit && bit <= t && !confirm(`Oylama kapandı. Bu oyu ${yeni ? 'geçersiz' : 'geçerli'} sayınca sitedeki sonuç değişebilir. Devam edilsin mi?`)) return;
-  x.gec = yeni; oylarCiz();
+  if (bit && bit <= t && !confirm(`Oylama kapandı. Bu oyu ${yeni ? 'saymazsan' : 'yeniden sayarsan'} sitedeki sonuç değişebilir. Devam edilsin mi?`)) return;
+  x.gec = yeni; OYU = ''; oylarCiz();
   const j = await api('oy-gecersiz', { tur, k, uid, gec: !!yeni }).catch(() => null);
-  if (j && j.ok) tost(yeni ? 'Oy geçersiz sayıldı' : 'Oy yeniden geçerli'); else { x.gec = yeni ? 0 : 1; tost('Kaydedilemedi, tekrar dene'); }
+  if (j && j.ok) tost(yeni ? 'Oy artık sayılmıyor' : 'Oy yeniden sayılıyor'); else { x.gec = yeni ? 0 : 1; tost('Kaydedilemedi, tekrar dene'); }
   oylar();
 }
-// haftanın 11'i: hafta hafta en çok seçilenler ve kimin kimi seçtiği
-const h11Yari = 'ilkyari-2026', h11Bitis = (h) => h === h11Yari ? Date.UTC(2027, 0, 17, 17) / 1000 : Date.parse(h + 'T00:00:00Z') / 1000 + 9 * 86400 + 18 * 3600;
-const H11AD = { KL: 'Kaleci', DF: 'Defans', OS: 'Orta saha', FV: 'Forvet' };
-function onbirler(L, sa) {
-  const G = {}; for (const x of L) (G[x.h] = G[x.h] || []).push(x);
-  const hf = (h) => { const [y, a, g] = h.split('-').map(Number), f = (n) => new Date(Date.UTC(y, a - 1, g + n)).toLocaleDateString('tr-TR', { timeZone: 'UTC', day: 'numeric', month: 'long' }); return f(0) + ' – ' + f(6); };
-  return Object.keys(G).sort().reverse().map((h) => {
-    const X = G[h], gc = X.filter((x) => x.gec).length, b = h11Bitis(h), acik = Date.now() / 1000 < b, k = 'h' + h;
-    return `<div class="kart oyk"><div class="oybas"><span class="kt">11</span><b>${h === h11Yari ? "İlk yarının en iyi 11'i · 2026-27" : "Haftanın 11'i · " + hf(h)}</b></div><p class="not" style="margin:2px 0 8px">${acik ? '<b class="acik">Açık</b> · ' + sa(b) + "'e kadar" : 'Kapandı'} · ${X.length - gc} üye seçti${gc ? ` · <b class="gecs">${gc} geçersiz</b>` : ''}</p>
-      ${Object.keys(H11AD).map((z) => { const say = {}; X.filter((x) => !x.gec).forEach((x) => (x.v[z] || []).forEach((n) => { say[n] = (say[n] || 0) + 1; })); const S = Object.entries(say).sort((p, q) => q[1] - p[1] || p[0].localeCompare(q[0], 'tr')); return `<p class="h11z"><b>${H11AD[z]}</b> ${S.slice(0, 8).map(([n, c]) => `${esc(n)} <em>${c}</em>`).join(', ')}${S.length > 8 ? ` <span>+${S.length - 8} oyuncu</span>` : ''}</p>`; }).join('')}
-      <button class="ikinci" data-oykim="${k}">${OYAC.has(k) ? 'Gizle' : 'Kim kimi seçti?'}</button>${OYAC.has(k) ? `<div class="oykim">${X.map((x) => oySatir('h', h, x, '', `<p class="oy11">${Object.keys(H11AD).map((z) => `<span>${(x.v[z] || []).map(esc).join(', ')}</span>`).join('')}</p>`)).join('')}</div>` : ''}</div>`;
-  }).join('');
+
+// 3. 11 seçimi: öndeki 11 sahada, altında mevki sıralaması
+function onbirHesap(o) { // functions/_ortak.js onbir() ile aynı sıra: oy, süre, ad
+  const dk = {}, say = {}, yari = o.h === h11Yari, a = yari ? 0 : Date.parse(o.h + 'T00:00:00+03:00'), M = new Set(DATA.M.filter((m) => { const z = ist(m.d, m.t).getTime(); return yari ? m.w > 0 && m.w <= (m.c === 'U19' ? 17 : 15) && z < h11Bitis(o.h) * 1000 : z >= a && z < a + 7 * 86400e3; }).map((m) => m.id));
+  for (const x of DATA.A) if (M.has(x[0])) dk[x[1]] = (dk[x[1]] || 0) + (+x[6] || 0);
+  for (const x of o.G) for (const z in H11SAYI) for (const n of x.v[z] || []) { const k = z + '|' + n; say[k] = (say[k] || 0) + 1; }
+  const T = Object.entries(say).map(([k, c]) => ({ z: k.slice(0, 2), n: k.slice(3), c })).sort((p, q) => q.c - p.c || (dk[q.n] || 0) - (dk[p.n] || 0) || p.n.localeCompare(q.n, 'tr'));
+  const R = { KL: [], DF: [], OS: [], FV: [] }, V = new Set();
+  for (const x of T) if (R[x.z].length < H11SAYI[x.z] && !V.has(x.n)) { R[x.z].push(x.n); V.add(x.n); }
+  for (const z in H11SAYI) for (const x of T) if (R[z].length < H11SAYI[z] && !V.has(x.n)) { R[z].push(x.n); V.add(x.n); }
+  const sira = (A) => A.length < 2 ? [A] : A.flatMap((x, i) => sira([...A.slice(0, i), ...A.slice(i + 1)]).map((y) => [x, ...y]));
+  for (const z in H11SAYI) { let en = -1, sec = R[z]; for (const A of sira(R[z])) { const p = A.reduce((t, n, i) => t + o.G.filter((x) => (x.v[z] || [])[i] === n).length, 0); if (p > en) { en = p; sec = A; } } R[z] = sec; }
+  return { R, T };
+}
+function oyOnbirEkrani(o) {
+  const seg = oySeg([['oyuncu', 'Oyuncular'], ['uye', 'Üyeler ' + o.G.length]], 'oytab', OYT);
+  if (OYT === 'uye') return `${seg}<div class="oyler tam">${[...o.G].sort((a, b) => !!b.bak - !!a.bak || b.z - a.z).map((x) => oySatir(x)).join('') || '<p class="not">Henüz seçim yok.</p>'}</div>${oySayilmayan(o)}`;
+  if (!o.G.length) return `${seg}<p class="not">Henüz geçerli seçim yok.</p>${oySayilmayan(o)}`;
+  const { R, T } = onbirHesap(o), n = o.G.length, c = (z, ad) => (T.find((x) => x.z === z && x.n === ad) || T.find((x) => x.n === ad) || { c: 0 }).c;
+  const L = T.filter((x) => x.z === OYZ), ic = L.filter((x) => R[OYZ].includes(x.n)), dis = L.filter((x) => !R[OYZ].includes(x.n)), tum = OYTUM.has('|' + OYZ);
+  const sat = (x, i) => `<li>${`<small>${i + 1}</small>`}${av(x.n)}<span><span class="oyad">${esc(x.n)}</span>${oyBar(x.c, n)}</span><b>${x.c}<small> / ${n}</small></b></li>`;
+  return `${seg}<div class="oysaha"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M24 0V15H76V0M38 0V6H62V0M38 100C38 94 62 94 62 100"/></svg>${Object.keys(R).map((z) => `<div>${R[z].map((ad) => `<button data-oymevki="${z}" aria-label="${esc(ad)}, ${c(z, ad)} oy">${av(ad)}<em>${c(z, ad)}</em><span>${esc(ad.split(/\s+/).pop())}</span></button>`).join('')}</div>`).join('')}</div>
+  <div class="oymev" role="group" aria-label="Mevki">${Object.keys(R).map((z) => `<button data-oymevki="${z}" aria-pressed="${z === OYZ}">${POSN[z]}</button>`).join('')}</div>
+  <ol class="oysira">${ic.map(sat).join('')}${dis.length ? `<li class="cizgi">${o.acik ? "Üsttekiler şu an 11'de" : "Üsttekiler 11'de"}</li>${(tum ? dis : dis.slice(0, 6)).map((x, i) => sat(x, ic.length + i)).join('')}` : ''}</ol>${!tum && dis.length > 6 ? `<button class="ikinci" data-oytum="|${OYZ}">${dis.length - 6} oyuncu daha</button>` : ''}${oySayilmayan(o)}`;
+}
+function oyAc(k, uyg) {
+  OYP = new Set(); OYTUM = new Set(); OYU = ''; OYT = 'oyuncu'; OYZ = 'KL';
+  const o = OYL[k]; if (o && o.tur === 'm' && o.K.length) OYP.add(o.K[0][0]);
+  if (uyg) uyg(); git('oylar', k);
+}
+function oyTikla(t) { // oylar ekranındaki dokunuşlar; karşılık bulursa true
+  const b = (ad) => { const e = t.closest(`[data-${ad}]`); return e ? e.dataset[ad] : null; }, degis = (K, v) => { if (K.has(v)) K.delete(v); else K.add(v); };
+  let v;
+  if (t.closest('[data-oyyenile]')) oylar();
+  else if ((v = b('oyseg')) != null) { OYS = v; OYKAC = 12; oylarCiz(); }
+  else if ((v = b('oyac')) != null) oyAc(v);
+  else if (b('oybak') != null) { const B = oyBakilacak(); if (B.length === 1) oyGit(oyAnah(B[0])); else git('oylar', 'bak'); }
+  else if ((v = b('oygit')) != null) oyGit(v);
+  else if (b('oykac') != null) { OYKAC += 20; oylarCiz(); }
+  else if ((v = b('oyoyuncu')) != null) { degis(OYP, v); OYU = ''; oylarCiz(); }
+  else if ((v = b('oytum')) != null) { OYTUM.add(v); oylarCiz(); }
+  else if ((v = b('oygoz')) != null) { Goz.ekle(v); OYU = ''; oylarCiz(); tost('Tamam, bu oy için uyarı çıkmaz'); }
+  else if ((v = b('oygec')) != null) { const [tur, k, uid] = v.split('|'); oyGecersiz(tur, k, +uid); }
+  else if ((v = b('oybir')) != null) { OYU = OYU === v ? '' : v; oylarCiz(); }
+  else if ((v = b('oytab')) != null) { OYT = v; OYU = ''; oylarCiz(); }
+  else if ((v = b('oymevki')) != null) { OYZ = v; oylarCiz(); }
+  else return false;
+  return true;
+}
+function oyGit(a) {
+  const [tur, k] = a.split('|'), x = OYL[tur === 'm' ? k : 'h' + k].L.find((y) => oyAnah(y) === a);
+  oyAc(tur === 'm' ? k : 'h' + k, () => { if (x && x.o) OYP = new Set([x.o]); else OYT = 'uye'; OYU = a; });
 }
 
 // --- canlı ---
@@ -619,12 +729,12 @@ function ciz() {
 }
 function git(ekran, id, sekme) {
   S = { ekran, id: id || '', sekme: sekme || 'canli' };
-  const h = ekran === 'mac' ? `#m/${S.id}/${S.sekme}` : ekran === 'oyuncular' ? '#o' : ekran === 'oyuncu' ? '#o/' + encodeURIComponent(S.id) : ekran === 'oylar' ? '#oylar' : '#';
+  const h = ekran === 'mac' ? `#m/${S.id}/${S.sekme}` : ekran === 'oyuncular' ? '#o' : ekran === 'oyuncu' ? '#o/' + encodeURIComponent(S.id) : ekran === 'oylar' ? '#oylar' + (S.id ? '/' + S.id : '') : '#';
   if (location.hash !== h) history.pushState(null, '', h || location.pathname);
   ciz();
 }
 function hashOku() {
-  if (location.hash === '#oylar') { S = { ekran: 'oylar', id: '', sekme: '' }; return; }
+  const oh = location.hash.match(/^#oylar(?:\/([\w-]+))?$/); if (oh) { S = { ekran: 'oylar', id: oh[1] || '', sekme: '' }; return; }
   const m = location.hash.match(/^#m\/(\d+)\/(\w+)/), o = location.hash.match(/^#o(?:\/(.+))?$/);
   if (o) { S = o[1] ? { ekran: 'oyuncu', id: decodeURIComponent(o[1]), sekme: '' } : { ekran: 'oyuncular', id: '', sekme: '' }; return; }
   S = m ? { ekran: 'mac', id: m[1], sekme: ['canli', 'ilk11', 'detay'].includes(m[2]) ? m[2] : 'canli' } : { ekran: 'liste', id: '', sekme: 'canli' };
@@ -640,9 +750,7 @@ document.addEventListener('click', (e) => {
   if (t.closest('[data-git="liste"]')) return git('liste');
   if (t.closest('[data-git="oyuncular"]')) return git('oyuncular');
   if (t.closest('[data-git="oylar"]')) return git('oylar');
-  if (t.closest('[data-oyyenile]')) return oylar();
-  const og = t.closest('[data-oygec]'); if (og) { const [a, b, c] = og.dataset.oygec.split('|'); return oyGecersiz(a, b, +c); }
-  const okm = t.closest('[data-oykim]'); if (okm) { const k = okm.dataset.oykim; if (OYAC.has(k)) OYAC.delete(k); else OYAC.add(k); return oylarCiz(); }
+  if (S.ekran === 'oylar') { oyTikla(t); return; }
   const oy = t.closest('[data-oyuncu]'); if (oy) return git('oyuncu', oy.dataset.oyuncu);
   const okt = t.closest('[data-okat]'); if (okt) { OK = okt.dataset.okat; return oyuncular(); }
   if (S.ekran === 'oyuncu') {
