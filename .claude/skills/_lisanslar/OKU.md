@@ -34,5 +34,6 @@ Tasarımda ana araç Impeccable'dır; benzerleri yalnızca kullanıcı adıyla �
 | github.com/affaan-m/ECC (MIT) | d2ea884 | 280 dolayındaki skillden siteye ve sayfaya uyan 17'si; `security-review` → `ecc-security-review` |
 | github.com/KnowifyLab/Understand-Anything (MIT) | c52a831 | `understand-anything`: yalnızca kurulum betiği; araç depo dışına kurulur |
 | github.com/OpenMontageInc/OpenMontage (AGPL-3.0) | cdf36a0 | `openmontage`: yalnızca kurulum betiği; araç depo dışına kurulur, kodu buraya alınmaz |
+| github.com/kaankiziltug/logo-design-skill (MIT) | 9e92d67 | logo-design; örnek kitaplığındaki marka logoları alınmadı |
 
 2 Ocak 2027'de eklenenlerin hepsi yalnızca adıyla çalışır. Birkaçının başına "Bu depoda" notu, `careful`, `freeze`, `guard` ve `unfreeze` dosyalarına bu deponun yolları yazıldı.
