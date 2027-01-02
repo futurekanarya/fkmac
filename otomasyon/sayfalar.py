@@ -337,6 +337,10 @@ def main():
     for u in V['UP']:
         if not u.get('id') or u['id'] in meta['m']: continue
         ev, dep = ('Fenerbahçe', u['o']) if u['h'] else (u['o'], 'Fenerbahçe')
+        if u.get('uz'):  # tarihi değişebilecek uzak maç: görsel çizilmez, tarih yazılmaz
+            lig = LIG.get(u['c'], u['c'])
+            meta['m'][u['id']] = dict(t=f"{ev} - {dep} · {u['c']} · {u['w']}. hafta | FK Maç Merkezi", d=f"{lig}, {u['w']}. hafta. Maçın tarihi, saati ve sahası belli olunca bu sayfada görünür.", i='/img/og.jpg')
+            continue
         k = dict(ust=f"{LIG.get(u['c'], u['c'])} · Gelecek maç", ev=ev, dep=dep, saat=u['t'], tarih=u['d'], alt='Türkiye saati')
         oz = hashlib.md5(json.dumps([CIZIM, k]).encode()).hexdigest()[:10]
         meta['m'][u['id']] = dict(
@@ -371,7 +375,8 @@ def main():
     U_ = ['/', '/hafta/', '/u19/', '/u17/', '/u16/', '/u15/', '/u14/', '/sss/', '/gizlilik/']
     U_ += [f'/oyuncu/{s}/' for s in sorted(meta['p'])]
     mlar = sorted(meta['m'], key=lambda i: (not i.startswith('uyl'), i))
-    U_ += [f'/mac/{i}/' for i in mlar]
+    uzak = {u.get('id') for u in V['UP'] if u.get('uz')}  # içi henüz boş sayfalar haritaya girmez
+    U_ += [f'/mac/{i}/' for i in mlar if i not in uzak]
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(
         f'<url><loc>{SITE}{u}</loc>' + (f'<lastmod>{lm[u]}</lastmod>' if lm.get(u) else '') + ('<changefreq>daily</changefreq>' if u.count('/') <= 2 and not u.startswith(('/sss', '/gizlilik')) else '') + '</url>\n' for u in U_) + '</urlset>\n'
     open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write(xml)
