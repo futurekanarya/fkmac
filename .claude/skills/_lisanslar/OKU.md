@@ -1,4 +1,4 @@
-# Skill kaynakları (26 Aralık 2026)
+# Skill kaynakları (26 Aralık 2026, son ekleme 2 Ocak 2027)
 
 Başkalarının açık kaynak skilleri; lisansları bu klasörde. Kancalar (kendiliğinden çalışan komutlar) alınmadı.
 "Yalnızca adıyla" yazanların SKILL.md başlığına `disable-model-invocation: true` eklendi; başka değişiklik yok.
@@ -23,3 +23,16 @@ Tasarımda ana araç Impeccable'dır; benzerleri yalnızca kullanıcı adıyla �
 | github.com/lucasmarkes/hairline (MIT) | 034f4bf | hairline-create, hairline-adopt; test sitesindeki boş saha çizimi (`saha.js`) bununla yapıldı |
 | github.com/21st-dev/skill (Apache-2.0) | f52b228 | 21st, 21st-registry, 21st-design-sync, 21st-video (yalnızca adıyla). `21st check` girişsiz çalışır; parça aramak ve indirmek için kullanıcının 21st.dev girişi gerekir |
 | github.com/meta/astryx (MIT) | 47c6325 | astryx (yalnızca adıyla). Tasarım belgeleri `npx @astryxdesign/cli docs <konu>` ile okunur; React gerektiren parçaları kullanılmaz |
+| github.com/mattpocock/skills (MIT) | 558baad | 19 skill; `code-review` → `matt-code-review`, `prototype` → `matt-prototype`. İş listesine herkese açık kayıt yazanlar (triage, to-spec, to-tickets, implement...) alınmadı |
+| github.com/addyosmani/agent-skills (MIT) | abeb209 | 25 skill; `test-driven-development` → `addy-test-driven-development` |
+| github.com/obra/superpowers (MIT) | 522986d | 15 skill; başlangıç kancası alınmadı |
+| github.com/multica-ai/andrej-karpathy-skills (SKILL.md: MIT) | 2c60614 | karpathy-guidelines |
+| github.com/JuliusBrussee/caveman (lisans ve NOTICE burada) | 95227c7 | 11 skill; ara sunucu ve bulut bölümleri, kancalar ve metni API'ye gönderen `caveman-compress` alınmadı |
+| github.com/garrytan/gstack (MIT) | d617f64 | careful, freeze, guard, unfreeze, deslop-shared-libs; ortak betikler `_gstack/`. Kontroller yalnızca skill çağrılınca çalışır. Kalanlar gstack'in kendi kurulumunu ister |
+| github.com/tt-a1i/archify (Apache-2.0) | faace4a | github.com/tt-a1i/archify (kod analizi modülü hariç), archify-pr |
+| github.com/cathrynlavery/diagram-design (MIT) | d11bed3 | diagram-design |
+| github.com/affaan-m/ECC (MIT) | d2ea884 | 280 dolayındaki skillden siteye ve sayfaya uyan 17'si; `security-review` → `ecc-security-review` |
+| github.com/KnowifyLab/Understand-Anything (MIT) | c52a831 | `understand-anything`: yalnızca kurulum betiği; araç depo dışına kurulur |
+| github.com/OpenMontageInc/OpenMontage (AGPL-3.0) | cdf36a0 | `openmontage`: yalnızca kurulum betiği; araç depo dışına kurulur, kodu buraya alınmaz |
+
+2 Ocak 2027'de eklenenlerin hepsi yalnızca adıyla çalışır. Birkaçının başına "Bu depoda" notu, `careful`, `freeze`, `guard` ve `unfreeze` dosyalarına bu deponun yolları yazıldı.
