@@ -54,7 +54,7 @@ export async function onRequestGet({ request, params }) {
   const cut = Date.now() - 45 * 864e5; // son 45 günün sonuçları da görünsün
   const L = [
     ...MM.filter((m) => cats.includes(m.c) && ist(m.d, m.t).getTime() > cut),
-    ...UP.filter((u) => cats.includes(u.c)),
+    ...UP.filter((u) => cats.includes(u.c) && !u.uz), // uz: tarihi değişebilecek uzak maç, aboneliğe girmez
     ...UYLUP,
   ];
   const now = new Date();

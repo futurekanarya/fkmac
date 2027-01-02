@@ -317,6 +317,10 @@ def main():
                 if old.get('n'): u['n'] = old['n']
                 elif late: u['n'] = f"{r['w']}. haftadan ertelenen maç"
                 if mid in Mi: continue  # sonucu elle (Instagram'dan) girilmiş
+                if when.date() > (TODAY + datetime.timedelta(days=35)).date():
+                    # sezonun kalanı: takım sayfasında "tarih değişebilir" notuyla görünür; saha okunmaz, bildirim ve takvim aboneliğine girmez
+                    if mid: u['uz'] = 1; new_up.append(u)
+                    continue
                 if (TODAY - datetime.timedelta(days=4)).date() <= when.date() <= (TODAY + datetime.timedelta(days=35)).date():
                     # saha: TFF maç sayfasından (önceki okumada varsa ve tarih değişmediyse yeniden okunmaz)
                     # saha: her çalışmada TFF maç sayfasından yeniden okunur (saha tarih değişmeden de değişebiliyor).
@@ -339,7 +343,7 @@ def main():
                     new_up.append(u)
                     if when < TODAY - datetime.timedelta(hours=2):
                         rapor['eksik'].append(f"{cat} · {u['d']} · {'Fenerbahçe – ' + opp if home else opp + ' – Fenerbahçe'}: oynandı ama TFF'de skor yok")
-                    if mid not in up_old:
+                    if mid not in up_old or old.get('uz'):
                         rapor['gelecek'].append(f"{cat} · {u['d']} {u['t']} · {'Fenerbahçe – ' + opp if home else opp + ' – Fenerbahçe'}")
                 continue
             # oynanmış maç

@@ -47,7 +47,7 @@ def maclar():
                       g=[p for _, p, _ in sorted(gol.get(m['id'], []))]))
     bilinen = {m['id'] for m in L}
     for m in UP:
-        if m.get('id') and m['id'] not in bilinen:
+        if m.get('id') and m['id'] not in bilinen and not m.get('uz'):
             L.append(dict(id=m['id'], c=m['c'], d=m['d'], t=m.get('t', ''), h=m.get('h'), o=m['o'], fb=None, op=None, v=m.get('v', ''), g=[]))
     for m in U.get('M', []):
         gl = [x[1] for x in m.get('g', []) if len(x) > 2 and x[2] == 1]
