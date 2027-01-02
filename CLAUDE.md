@@ -43,6 +43,13 @@ Fenerbahçe akademisinin maç ve oyuncu sitesi (FutureKanarya hayran sayfası). 
 - Ucuz modelin saydıkları ham çıktıyla karşılaştırılır; yorumu kanıt sayılmaz (27 Aralık denemesi: liste ve sayılar eksiksiz, bir yorum yanlıştı). Tarama sürerken site dosyaları değiştirilmez.
 - Veri, skor, tasarım kararı, kod, güvenlik, kullanıcıya yazı ve yayın her zaman asıl modelde kalır.
 
+## Deneme sınırı
+1. Küçük değişiklikte yalnızca değişen sayfa denenir; Kurallar 10'daki beş ekran boyu ve iki dil geçerli kalır.
+2. Bütün site taraması büyük işin sonunda bir kez yapılır; geçen deneme tekrarlanmaz.
+3. Giriş, oylama ve maç verisi gibi riskli işlerde deneme sınırı yoktur.
+4. Aynı hata üç denemede düzelmezse durulur, bulunanlar kullanıcıya yazılır.
+5. Zor hatada önce yalnızca nedeni bulunur, sonra küçük düzeltme yapılır.
+
 ## Değişiklik adımları
 1. Her yeni oturumda bir kez `bash otomasyon/devir/kur.sh`: `/home/claude/mn` (ana), `/home/claude/td` (test) ve deneme araçları kurulur. Araçların aslı `otomasyon/devir/araclar/` içinde (iki dalda aynı); kalıcı değişiklik orada yapılır, `/home/claude` altındakiler kopyadır.
 2. Yeni arayüz metni: `otomasyon/ceviri/t4.tsv` satırı `tr<TAB>en<TAB>∅<TAB>∅<TAB>∅`, sonra `ACORN=/home/claude/devtest/node_modules/acorn python3 otomasyon/ceviri/build.py .` Çevrilmemişler: `REF=HEAD python3 /home/claude/devtest/eksik.py /home/claude/td`
